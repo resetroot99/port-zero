@@ -11,7 +11,7 @@ User=root
 WorkingDirectory=/opt/portzero
 EnvironmentFile=/etc/portzero/continuum.env
 Environment=PATH=/opt/portzero-runtime/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-ExecStart=/usr/bin/env pnpm continuum serve --root /var/lib/portzero/continuum --frontier-root /var/lib/portzero/frontier --control-host 127.0.0.1 --control-port 8787 --interval 60000 --max-concurrent 3 --max-retries 3 --steps 25 --max-model-calls 50 --max-tokens 250000 --max-wall-minutes 60
+ExecStart=/usr/bin/env pnpm continuum serve --root /var/lib/portzero/continuum --frontier-root /var/lib/portzero/frontier --control-host 127.0.0.1 --control-port 8787 --interval 60000 --max-concurrent 3 --max-retries 3 --steps 25 --max-model-calls 50 --max-tokens 250000 --max-wall-minutes 60 --continuation-cooldown-ms 1800000
 Restart=always
 RestartSec=20
 KillMode=control-group

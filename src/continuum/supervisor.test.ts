@@ -59,6 +59,7 @@ class FakeAgent implements SupervisorAgent {
   constructor(
     readonly pauseEachStep = false,
     readonly failEachStep = false,
+    readonly completeEachStep = false,
   ) {}
 
   createProject(input: { inhabitantId: string; habitatId: string; id?: string }): FrontierProject {
@@ -100,6 +101,9 @@ class FakeAgent implements SupervisorAgent {
       if (this.pauseEachStep) {
         current.status = "paused";
         current.pauseReason = "max-steps";
+        current.endedAt = new Date().toISOString();
+      } else if (this.completeEachStep) {
+        current.status = "completed";
         current.endedAt = new Date().toISOString();
       }
     }
@@ -207,6 +211,24 @@ describe("continuum supervisor", () => {
     await supervisor.tick();
     expect(store.eventsSince(50).some((event) => event.type === "project.retry_exhausted")).toBe(true);
     expect(agent.stepCount).toBe(2);
+  });
+
+  it("reopens a completed project after the continuation cooldown", async () => {
+    const store = storeWithInhabitants();
+    store.setInhabitantStatus("I-002", "paused");
+    const agent = new FakeAgent(false, false, true);
+    const supervisor = new ContinuumSupervisor({
+      store,
+      maxConcurrent: 1,
+      continuationCooldownMs: 0,
+      agentFor: () => agent,
+    });
+    await supervisor.tick();
+    expect(supervisor.status().projects[0].status).toBe("completed");
+    await supervisor.tick();
+    expect(store.eventsSince(50).some((event) => event.type === "project.continued")).toBe(true);
+    expect(agent.stepCount).toBe(2);
+    expect(supervisor.status().projects[0].status).toBe("completed");
   });
 
   it("does not call a model when the host budget is exhausted", async () => {

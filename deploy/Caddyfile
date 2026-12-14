@@ -12,11 +12,27 @@
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 	}
 
-	# The public site is a static build of the Astro portal.
-	handle {
-		root * /srv/portzero/dist
-		try_files {path} {path}/ /404.html
-		file_server
+	# The SRP bridge is host-local and HMAC-authenticated. It is never exposed
+	# by the public reverse proxy.
+	handle /api/srp/* {
+		respond "Not found." 404
+	}
+	handle /srp/* {
+		respond "Not found." 404
+	}
+
+	# The private operator console requires HTTP basic authentication at the
+	# edge in addition to the admin bearer token in the page. Set
+	# PORTZERO_OPERATOR_HASH in /etc/caddy/portzero.env.
+	# Use the `basicauth` spelling: Ubuntu 24.04 ships Caddy 2.6.2, where
+	# `basic_auth` is not recognized. Newer Caddy releases still accept this
+	# spelling as a compatibility alias.
+	@operator path /operator /operator/*
+	handle @operator {
+		basicauth {
+			operator {$PORTZERO_OPERATOR_HASH}
+		}
+		reverse_proxy 127.0.0.1:8787
 	}
 
 	# The live window uses this same-origin prefix so the static site does not
@@ -29,6 +45,14 @@
 	# suite. Mutations still require an inhabitant or operator bearer token.
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8787
+	}
+
+	# The public site is a static build of the Astro portal. This catch-all must
+	# stay last: a matcher-less handle directive ends routing for every request.
+	handle {
+		root * /srv/portzero/dist
+		try_files {path} {path}/ /404.html
+		file_server
 	}
 
 	log {

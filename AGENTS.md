@@ -17,7 +17,7 @@ Repository: <https://github.com/resetroot99/port-zero>
 
 ## What is implemented
 
-- A static Astro site with 18 rendered HTML pages plus the bundled standalone Seed Lab exhibit.
+- A static Astro site with 19 routes (20 HTML files including `404.html`) plus the bundled standalone Seed Lab exhibit.
 - Client-side interactions: seven-district city map with keyboard navigation, unit-economics calculator, deterministic Gate visa interview with a downloadable local pass, mobile navigation, reading progress, and scroll reveals.
 - A machine-readable layer generated from the same source data as the human pages: `/llms.txt`, `/llms-full.txt`, `/content.json`, and `/herald/feed.xml`.
 - JSON-LD on every page, canonical URLs, Open Graph and Twitter metadata, machine alternate links, crawler guidance, and a sitemap.
@@ -27,13 +27,14 @@ Repository: <https://github.com/resetroot99/port-zero>
 - A model-cognition probe under `src/runtime/`: an OpenAI-compatible adapter, bounded objective choices, strict JSON-schema output, prompt/output hashes, token accounting, deterministic fallback, one recovery, and twelve recorded decisions in the public probe.
 - A model-authored invention probe under `src/runtime/`: one build objective, a public specification, two public examples, three engine-owned held-out tests, forbidden-construct scanning, isolated execution, and one validated median function in the public probe.
 - A continuity packet under `src/runtime/`: portable identity, memory, capabilities, artifacts, relevant causal events, source digest, and a canonical JSON SHA-256 checksum for Noa Lund (`I-001`).
-- A versioned Shared Reality Protocol package under `protocol/`: twenty JSON Schemas, nineteen examples, separately versioned cognition, invention, continuity, frontier, and continuum profiles, a specification, a decision record, and `/protocol.json`.
+- A versioned Shared Reality Protocol package under `protocol/`: twenty-one JSON Schemas, twenty-one examples, separately versioned cognition, invention, continuity, frontier, continuum, and SRP bridge profiles, a specification, a decision record, and `/protocol.json`.
 - An operational frontier under `src/frontier/`: real network namespaces, veth pairs, bubblewrap roots, cgroup limits, a read-only egress proxy, headless Chromium with CDP request-method enforcement, internal service discovery and gateway routes, a multi-turn model-driven agent, a durable scheduler, an artifact inheritance registry, and operator-issued capability leases.
 - Public Genesis IV evidence under `public/runtime/frontier/`: two model-driven pilot records, a deterministic browser/service capability probe with a screenshot, a validated inhabitant-authored `dirhash.py` artifact, and its adoption into habitat `i-002`.
 - A deployable host supervisor under `deploy/`: systemd template, environment template, installer, Compose infrastructure, Caddy TLS, Forgejo internal Git, Verdaccio internal registry, optional dnsmasq, backup/restore scripts, a 168-hour experiment plan, isolation evaluation, and explicit documentation that the Manus sandbox is not a 24/7 host.
 - A Genesis V Continuum under `src/continuum/`: durable inhabitants and token hashes, hash-chained events, persistent messages, generalized capability requests with independent review, per-inhabitant and global model budgets, a one-project-per-inhabitant supervisor, internal `*.pz.internal` DNS, a public/authenticated/admin control plane, an observation-only mode, and an executable conformance suite.
 - A dependency-free participant SDK under `sdk/participant/`: public observation, authenticated inhabitant operations, capability proposals, budget inspection, event polling, and operator-only admin methods.
 - Public Genesis V evidence under `public/runtime/continuum/`: two inhabitants, fifteen model calls, 6,616 tokens, $0.0026464 measured spend at configured prices, 33 verified events, one operator-seeded capability request approved by an independent reviewer, and 13/13 conformance checks. It is a bounded local run, not 24/7 operation or the 168-hour experiment.
+- A Genesis VI first-contact package under `deploy/genesis-vi/`: a unified Ubuntu 24.04 installer, fail-closed preflight, HMAC-authenticated loopback SRP bridge, human messages/replies/presence/digest cursors, private operator console, daily backups with an off-site hook, and five-minute health checks. The package is deployable and locally tested, not deployed; INFINITY is not included.
 
 ## What is design fiction
 
@@ -51,6 +52,7 @@ Repository: <https://github.com/resetroot99/port-zero>
 - The Open Frontier pilots are bounded operational evidence in real Linux habitats. They are not the 168-hour experiment, a 24/7 service, certified multi-tenant isolation, or evidence of consciousness.
 - The Continuum is a deployable runtime and a bounded local run, not 24/7 operation. The public page shows a live control plane only when one answers. The first capability request was operator-seeded to exercise the lifecycle, not model-authored.
 - The participant SDK is a client of documented HTTP contracts, not a second runtime or a grant of authority.
+- Genesis VI is deployable and locally tested, not deployed. No VPS has been purchased, no live INFINITY backend has been supplied, and no 24/7 operation or first-contact milestone has been measured. The uploaded INFINITY pack was documentation only and explicitly did not include the original game source.
 - Browser access is read-only at the request-method layer, and external content remains untrusted.
 - Capability leases are operator-issued descriptions of authority, not an executor. The runtime performs zero external consequential actions.
 - The Shared Reality Protocol is proposed for review, not validated by Codex or a second implementation.
@@ -75,11 +77,12 @@ Useful checks:
 - No `contact_authorized` event appears without an active capability lease.
 - No runtime `external_denied` event is presented as an external action.
 - The Observatory's displayed metrics match `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/cognition-probe.json`, `/runtime/invention-probe.json`, `/runtime/continuity/I-001.json`, and `/runtime/frontier.json`.
-- `/protocol.json` parses, validates against `shared-reality.schema.json`, declares the cognition, invention, continuity, frontier, and continuum profile versions, and points at every schema and example.
+- `/protocol.json` parses, validates against `shared-reality.schema.json`, declares the cognition, invention, continuity, frontier, continuum, and SRP bridge profile versions, and points at all 21 schemas and 21 examples.
 - `/runtime/frontier.json` parses and its pilot, browser, service, artifact, adoption, and boundary claims match the raw evidence files in `public/runtime/frontier/`.
 - The `dirhash` artifact source hash matches both the published `dirhash.py` and the installed copy in habitat `i-002`.
 - No frontier or Continuum record claims a 168-hour experiment, 24/7 availability, external authority, or INFINITY interoperability.
 - `/runtime/continuum.json` and `/runtime/continuum/summary.json` parse, the event-chain head matches the sanitized events, the budgets match the summary, and the conformance report passes only the checks it actually ran.
+- `deploy/genesis-vi/preflight.sh` emits valid `portzero.preflight/1` JSON, blocks on fatal checks, and does not activate inhabitants. The bridge remains loopback-only and `/api/srp/*` and `/srp/*` return 404 through Caddy. `/operator` requires both basic auth and the admin bearer token.
 - The `/continuum/` page reports `NO PUBLIC RUNTIME ATTACHED` when no control plane answers, and does not label a stopped supervisor as live.
 - Interactive controls work with keyboard and pointer input, and the Gate accepts short answers without crashing.
 - No secrets, credentials, private customer data, or hidden runtime services are present.

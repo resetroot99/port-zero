@@ -223,7 +223,10 @@ function experimentPlan(hours: number, inhabitants: number): Record<string, unkn
 
 async function serve(): Promise<void> {
   const store = storeFromOptions();
-  const manager = new HabitatManager({ root: frontierRoot() });
+  const manager = new HabitatManager({
+    root: frontierRoot(),
+    chromiumPath: process.env.PORTZERO_CHROMIUM_PATH || undefined,
+  });
   const prerequisites = manager.prerequisites();
   if (flag("dry-run")) {
     print({ ok: true, mode: "dry-run", prerequisites, root: store.root, frontierRoot: manager.root, inhabitants: store.listInhabitants() });
@@ -234,6 +237,7 @@ async function serve(): Promise<void> {
     throw new Error("Habitat prerequisites are not satisfied on this host.");
   }
   const adminToken = stringArg("admin-token", process.env.PORTZERO_ADMIN_TOKEN ?? "");
+  const srpToken = stringArg("srp-token", process.env.PORTZERO_SRP_TOKEN ?? "");
   const providers = buildProviders(process.env);
   const modelGateway = new ModelGateway(store, providers);
   const egress = new EgressGateway({
@@ -296,6 +300,7 @@ async function serve(): Promise<void> {
     maxRetries: numberArg("max-retries", 3),
     retryCooldownMs: numberArg("retry-cooldown-ms", 120_000),
     resumeCooldownMs: numberArg("resume-cooldown-ms", 60_000),
+    continuationCooldownMs: numberArg("continuation-cooldown-ms", 30 * 60_000),
     host: stringArg("host", hostname()),
     services: () => registry.publicList().length,
     artifacts: () => artifacts.list().length,
@@ -311,6 +316,7 @@ async function serve(): Promise<void> {
     host: stringArg("control-host", "127.0.0.1"),
     port: numberArg("control-port", 8787),
     adminToken,
+    srpToken,
     corsOrigin: stringArg("cors-origin", process.env.PORTZERO_CORS_ORIGIN ?? "*"),
     rateLimitPerMinute: numberArg("rate-limit", 180),
     resumeProject: (id) => supervisor.resume(id),
@@ -340,6 +346,7 @@ async function serve(): Promise<void> {
   console.log(`  model providers: ${providers.map((provider) => `${provider.id}(${provider.chat.model})`).join(", ")}`);
   console.log(`  internal DNS: ${dnsStarted ? `${manager.gatewayAddress}:${dns.port}` : "not started"}`);
   console.log(`  admin API: ${adminToken ? "enabled" : "disabled (set PORTZERO_ADMIN_TOKEN)"}`);
+  console.log(`  SRP bridge API: ${srpToken ? "enabled" : "disabled (set PORTZERO_SRP_TOKEN)"}`);
   console.log(`  supervisor: ${cycles > 0 ? `${cycles} bounded cycles` : `every ${supervisor.intervalMs} ms`}`);
   if (cycles > 0) {
     for (let index = 0; index < cycles; index += 1) await supervisor.tick();

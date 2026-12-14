@@ -27,6 +27,8 @@ export interface ContinuumSupervisorOptions {
   maxRetries?: number;
   retryCooldownMs?: number;
   resumeCooldownMs?: number;
+  /** How long a completed project rests before it is reopened for new work. */
+  continuationCooldownMs?: number;
   budgetCheckTokens?: number;
   host?: string;
   processStartedAt?: string;
@@ -49,6 +51,7 @@ export interface ContinuumSupervisorStatus {
   uptimeSeconds: number;
   intervalMs: number;
   maxConcurrent: number;
+  continuationCooldownMs: number;
   cycles: number;
   lastCycleAt?: string;
   inhabitants: number;
@@ -121,6 +124,7 @@ export class ContinuumSupervisor {
   readonly maxRetries: number;
   readonly retryCooldownMs: number;
   readonly resumeCooldownMs: number;
+  readonly continuationCooldownMs: number;
   readonly budgetCheckTokens: number;
   readonly host: string;
   readonly processStartedAt: string;
@@ -160,6 +164,7 @@ export class ContinuumSupervisor {
     this.maxRetries = Math.max(0, options.maxRetries ?? 3);
     this.retryCooldownMs = options.retryCooldownMs ?? 120_000;
     this.resumeCooldownMs = options.resumeCooldownMs ?? 60_000;
+    this.continuationCooldownMs = options.continuationCooldownMs ?? 30 * 60_000;
     this.budgetCheckTokens = Math.max(1, options.budgetCheckTokens ?? 2_500);
     this.host = options.host ?? "unknown";
     this.processStartedAt = options.processStartedAt ?? new Date().toISOString();
@@ -214,8 +219,25 @@ export class ContinuumSupervisor {
     project: FrontierProject,
     agent: SupervisorAgent,
   ): FrontierProject | undefined {
-    if (project.status === "active" || project.status === "completed") return project;
     const now = this.now();
+    if (project.status === "active") return project;
+    if (project.status === "completed") {
+      const due = this.nextResumeAt.get(project.id) ?? new Date(project.updatedAt).getTime() + this.continuationCooldownMs;
+      if (now < due) {
+        this.nextResumeAt.set(project.id, due);
+        return undefined;
+      }
+      const resumed = agent.resumeProject(project.id);
+      this.nextResumeAt.delete(project.id);
+      this.projects.set(inhabitant.id, resumed);
+      this.store.appendEvent(
+        "project.continued",
+        "host",
+        { projectId: project.id, previousStatus: "completed", windowReset: true },
+        inhabitant.id,
+      );
+      return resumed;
+    }
     if (project.status === "paused") {
       if (project.pauseReason === "completed") return project;
       if (project.pauseReason && !TERMINAL_PAUSES.has(project.pauseReason)) return project;
@@ -319,10 +341,11 @@ export class ContinuumSupervisor {
           inhabitant.id,
         );
       } else if (current.status === "completed") {
+        this.nextResumeAt.set(current.id, this.now() + this.continuationCooldownMs);
         this.store.appendEvent(
           "project.completed",
           inhabitant.id,
-          { projectId: current.id, steps: current.steps.length, summary: current.summary },
+          { projectId: current.id, steps: current.steps.length, summary: current.summary, continuationAfterMs: this.continuationCooldownMs },
           inhabitant.id,
         );
       } else if (current.status === "failed") {
@@ -453,6 +476,7 @@ export class ContinuumSupervisor {
       uptimeSeconds: Math.max(0, Math.floor((this.now() - new Date(this.processStartedAt).getTime()) / 1_000)),
       intervalMs: this.intervalMs,
       maxConcurrent: this.maxConcurrent,
+      continuationCooldownMs: this.continuationCooldownMs,
       cycles: this.cycles,
       lastCycleAt: this.lastCycleAt,
       inhabitants: inhabitants.length,

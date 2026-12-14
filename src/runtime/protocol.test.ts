@@ -36,11 +36,13 @@ function validate(file: string, value: unknown): boolean {
 
 describe("Shared Reality Protocol schemas", () => {
   it("compiles every schema and validates every example", () => {
-    expect(SCHEMA_FILES.length).toBe(20);
-    expect(EXAMPLE_FILES.length).toBe(19);
+    expect(SCHEMA_FILES.length).toBe(21);
+    expect(EXAMPLE_FILES.length).toBe(21);
     for (const file of EXAMPLE_FILES) {
       const example = JSON.parse(readFileSync(resolve(exampleDir, file), "utf8")) as unknown;
-      const schema = file.replace(".json", ".schema.json");
+      const schema = file.startsWith("continuum-message")
+        ? "continuum-message.schema.json"
+        : file.replace(".json", ".schema.json");
       expect(validate(schema, example)).toBe(true);
     }
   });
@@ -54,6 +56,7 @@ describe("Shared Reality Protocol schemas", () => {
     expect(manifest.profiles.continuity).toBe("0.1.0");
     expect(manifest.profiles.frontier).toBe("0.1.0");
     expect(manifest.profiles.continuum).toBe("0.1.0");
+    expect(manifest.profiles.srp).toBe("0.1.0");
     expect(manifest.schemas).toHaveLength(SCHEMA_FILES.length);
     expect(manifest.examples).toHaveLength(EXAMPLE_FILES.length);
     expect(manifest.compatibility.tests).toBe(6);
@@ -95,14 +98,22 @@ describe("Shared Reality Protocol schemas", () => {
       JSON.parse(readFileSync(resolve(exampleDir, file), "utf8")) as Record<string, unknown>;
     const inhabitant = readExample("continuum-inhabitant.json");
     const message = readExample("continuum-message.json");
+    const humanMessage = readExample("continuum-message-human.json");
     const request = readExample("capability-request.json");
     const world = readExample("continuum-world.json");
+    const bridge = readExample("srp-bridge.json");
     expect(validate("continuum-inhabitant.schema.json", inhabitant)).toBe(true);
     expect(validate("continuum-message.schema.json", message)).toBe(true);
+    expect(validate("continuum-message.schema.json", humanMessage)).toBe(true);
     expect(validate("capability-request.schema.json", request)).toBe(true);
     expect(validate("continuum-world.schema.json", world)).toBe(true);
+    expect(validate("srp-bridge.schema.json", bridge)).toBe(true);
     expect(inhabitant.tokenHash).toBeUndefined();
     expect(message.causalEventId).toMatch(/^evt-/);
+    expect(humanMessage).toMatchObject({ fromKind: "human", toKind: "inhabitant" });
+    expect(humanMessage.from).toBe("human.ali");
+    expect(bridge.authentication).toMatchObject({ type: "hmac-sha256" });
+    expect(bridge.authority).toBe("portzero-continuum");
     expect(request.decision).toMatchObject({ independent: true, status: "approved" });
     expect(world.boundaries).toMatchObject({ modelAuthority: "none", publicReadOnly: true });
   });

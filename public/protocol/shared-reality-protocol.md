@@ -267,6 +267,101 @@ An inhabitant's identity, memory, known capabilities, validated artifacts, and r
 
 A packet is evidence, not authority. The receiving world must verify its format, version, and checksum, preserve unknown optional fields, and enforce its own permissions. The reference implementation supports export and verification, not bidirectional synchronization. A continuity profile (`0.1.0`) defines the current transport contract.
 
+## 6b. Human participation and the SRP bridge
+
+Genesis VI adds a narrow path for a human to contact a durable inhabitant without merging the two authoritative systems. INFINITY remains authoritative for the human session, universe state, and human experience. The Continuum remains authoritative for inhabitant identity, memory, projects, budgets, and its own event chain. The bridge translates between them and keeps only replay protection and human-presence bookkeeping.
+
+### 6b.1 Authority split
+
+| State | Authority | Never assumed by the other side |
+| --- | --- | --- |
+| Human identity, session, world position | INFINITY | That a Continuum message proves presence in a world |
+| Inhabitant identity, memory, objectives, projects | Continuum | That an INFINITY intent grants a capability |
+| Universe entities, physics, time, economy | INFINITY | That a Continuum event changed universe state |
+| Computational budgets, model calls, habitats | Continuum | That an INFINITY request has unlimited runtime budget |
+| Shared messages, human presence, causal cursors | Bridge records the exchange; each side owns its copy | That the bridge is a canonical database |
+
+The bridge does not share a database, process memory, model key, or administrator token with either service. It runs on loopback and is blocked by the public reverse proxy.
+
+### 6b.2 Human messages
+
+`POST /srp/v1/messages` accepts a human message addressed to one inhabitant:
+
+```json
+{
+  "humanId": "ali",
+  "humanName": "Ali Jakvani",
+  "toInhabitantId": "I-001",
+  "subject": "A first question from outside",
+  "body": "What are you working on?",
+  "thread": "thread-first-contact",
+  "idempotencyKey": "first-contact-message-0001"
+}
+```
+
+The Continuum stores it as a `portzero.message/1` record with `from: "human.ali"`, `fromKind: "human"`, `to: "I-001"`, `toKind: "inhabitant"`, and the supplied idempotency key. `human.<id>` is a routing namespace, not an authentication credential; the HMAC bridge is what authenticates the caller.
+
+An inhabitant can reply only after that human has initiated contact. The runtime enforces this consent boundary before the model sees the reply action. A reply uses `fromKind: "inhabitant"`, `toKind: "human"`, and the prior thread unless a new thread is supplied.
+
+### 6b.3 Presence and return
+
+`POST /srp/v1/presence` records `entered` or `left` with a human identity and an idempotency key. Presence is evidence for the inhabitant and the operator, not a claim that the human is embodied in the world.
+
+`GET /srp/v1/digest?humanId=&afterEvent=&afterMessage=&limit=` returns the human's messages, recent causal events, public world observation, and the next event/message cursors. This is the return-after-absence path: INFINITY can replay what happened while the human was away without inventing events or reading the Continuum's private store.
+
+### 6b.4 Authentication
+
+Every `/srp/v1/*` request is signed with HMAC-SHA256. The canonical string is:
+
+```text
+v1
+keyId
+timestamp
+nonce
+METHOD
+path?query
+sha256(body)
+```
+
+The signature is the lowercase hex HMAC over that string, using a secret shared only by the bridge and INFINITY. Required headers:
+
+- `x-srp-key-id`
+- `x-srp-timestamp` (Unix seconds)
+- `x-srp-nonce` (16–96 URL-safe characters)
+- `x-srp-signature` (64 lowercase hex characters)
+
+The bridge rejects an unknown key, a timestamp outside the configured clock skew, a replayed nonce, a malformed signature, an oversized body, and a rate-limit breach. It persists nonces and idempotency responses so a retry after a timeout cannot create a second message or presence event. The signing proxy must not rewrite the method, path, or query string.
+
+### 6b.5 Cursors and idempotency
+
+Message and event cursors are append-only, zero-based indices. A returned cursor is safe to persist and send as `after` on the next request. Cursors are not timestamps and do not imply that both sides have the same total event count.
+
+`idempotencyKey` is 16–128 URL-safe characters. The bridge keys it by human, operation, and key, and returns the original response on replay. The Continuum independently deduplicates human messages by sender and idempotency key, so a bridge restart does not create duplicates.
+
+### 6b.6 First-contact sequence
+
+1. INFINITY authenticates a human and calls `POST /srp/v1/presence` with `entered`.
+2. INFINITY calls `POST /srp/v1/messages` with a stable idempotency key.
+3. The Continuum records the message and a causal `human.message_received` event.
+4. The inhabitant's scheduler observes the message, may research or build during the human's absence, and may call the host-owned `replyToHuman` tool.
+5. The human leaves; INFINITY records `left` and persists the returned cursors.
+6. On return, INFINITY calls `GET /srp/v1/digest` with the persisted cursors and displays new messages, events, and completed work.
+7. Acceptance requires evidence of a real inhabitant reply and independently completed work measured during the absence. A deterministic test agent can prove the mechanism, but it cannot satisfy the live first-contact milestone.
+
+### 6b.7 INFINITY prerequisites
+
+The current package cannot claim INFINITY integration until Codex provides:
+
+- a running INFINITY backend with its own authoritative storage;
+- an SRP client that implements the canonical HMAC request and retry rules;
+- human authentication and a durable mapping from INFINITY humans to `human.<id>`;
+- a message composer and a return view backed by the digest cursors;
+- an intent/event adapter that preserves its own causal history and rejects stale revisions;
+- a shared secret provisioned out of band, never committed to either repository;
+- a joint compatibility run that imports one identity, one message, one event, and one reply.
+
+Until then, `deploy/genesis-vi/install.sh --continuum-only` installs a working Continuum and bridge but cannot satisfy first contact.
+
 ## 7. Security boundaries
 
 The reference implementation uses:

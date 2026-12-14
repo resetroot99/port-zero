@@ -1,0 +1,20 @@
+[Unit]
+Description=Port Zero durable-state backup
+Documentation=file:/opt/portzero/deploy/genesis-vi/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=-/etc/portzero/backup.env
+EnvironmentFile=-/etc/portzero/genesis-vi.env
+Environment=RESTIC_CACHE_DIR=/var/lib/portzero/restic-cache
+ExecStart=/opt/portzero/deploy/backup.sh /var/lib/portzero/backups
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/var/lib/portzero /var/backups

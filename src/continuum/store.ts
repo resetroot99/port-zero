@@ -65,6 +65,31 @@ export interface MessageInput {
   thread?: string;
 }
 
+export interface HumanMessageInput {
+  humanId: string;
+  humanName: string;
+  to: string;
+  subject: string;
+  body: string;
+  thread?: string;
+  idempotencyKey: string;
+}
+
+export interface HumanReplyInput {
+  fromInhabitantId: string;
+  humanId: string;
+  humanName?: string;
+  subject: string;
+  body: string;
+  thread?: string;
+}
+
+export interface HumanPresenceInput {
+  humanId: string;
+  humanName: string;
+  state: "entered" | "left";
+}
+
 export interface CapabilityRequestInput {
   inhabitantId: string;
   title: string;
@@ -149,6 +174,30 @@ function validId(value: string, field: string): string {
 function validStringList(values: string[], field: string, maxItems = 20): string[] {
   if (values.length > maxItems) throw new Error(`${field} exceeds ${maxItems} entries.`);
   return values.map((value) => validText(value, field, 200));
+}
+
+const HUMAN_PREFIX = "human.";
+
+function validHumanId(value: string): string {
+  const trimmed = value.trim();
+  // The full address must fit the 80-character portzero.message/1 identifier
+  // limit: "human." is six characters.
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,71}$/.test(trimmed)) {
+    throw new Error("Human id must be 1-72 letters, digits, dots, underscores, or hyphens.");
+  }
+  return trimmed;
+}
+
+function humanAddress(id: string): string {
+  return `${HUMAN_PREFIX}${validHumanId(id)}`;
+}
+
+function validIdempotencyKey(value: string): string {
+  const trimmed = value.trim();
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{15,127}$/.test(trimmed)) {
+    throw new Error("Idempotency key must be 16-128 URL-safe characters.");
+  }
+  return trimmed;
 }
 
 export class ContinuumStore {
@@ -415,6 +464,144 @@ export class ContinuumStore {
     message.causalEventId = event.id;
     writeJson(this.messagesPath, this.messages);
     return message;
+  }
+
+  /**
+   * Record a message from an authenticated human. The SRP bridge authenticates
+   * the human upstream; this method only enforces the durable store contract
+   * and replay safety. The `human.` namespace is not a bearer credential.
+   */
+  createHumanMessage(input: HumanMessageInput): { message: ContinuumMessage; duplicate: boolean } {
+    const from = humanAddress(input.humanId);
+    const to = input.to === "all" ? "all" : this.getInhabitant(input.to).id;
+    const subject = validText(input.subject, "Subject", 200);
+    const body = validText(input.body, "Message body", 8_000);
+    const idempotencyKey = validIdempotencyKey(input.idempotencyKey);
+    const duplicate = this.messages.find(
+      (message) => message.from === from && message.idempotencyKey === idempotencyKey,
+    );
+    if (duplicate) return { message: duplicate, duplicate: true };
+    const message: ContinuumMessage = {
+      format: CONTINUUM_MESSAGE_PROTOCOL,
+      version: CONTINUUM_VERSION,
+      id: `msg-${randomBytes(8).toString("hex")}`,
+      at: new Date().toISOString(),
+      from,
+      to,
+      thread: validId(input.thread ?? `thread-${randomBytes(4).toString("hex")}`, "Thread"),
+      subject,
+      body,
+      readBy: [],
+      fromKind: "human",
+      toKind: to === "all" ? "all" : "inhabitant",
+      fromName: validText(input.humanName, "Human name", 80),
+      idempotencyKey,
+    };
+    this.messages.push(message);
+    writeJson(this.messagesPath, this.messages);
+    const event = this.record("human.message_received", from, {
+      messageId: message.id,
+      to,
+      subject,
+      thread: message.thread,
+      humanId: validHumanId(input.humanId),
+    }, to === "all" ? undefined : to);
+    message.causalEventId = event.id;
+    writeJson(this.messagesPath, this.messages);
+    return { message, duplicate: false };
+  }
+
+  /**
+   * An inhabitant may reply to a human only after that human has initiated
+   * contact. This is a host-enforced consent boundary, not a model policy.
+   */
+  createReplyToHuman(input: HumanReplyInput): ContinuumMessage {
+    const from = this.getInhabitant(input.fromInhabitantId).id;
+    const humanId = validHumanId(input.humanId);
+    const to = humanAddress(humanId);
+    const prior = this.messages.find(
+      (message) => message.from === to && (message.to === from || message.to === "all"),
+    );
+    if (!prior) throw new Error("An inhabitant can reply only to a human who has initiated contact.");
+    const subject = validText(input.subject, "Subject", 200);
+    const body = validText(input.body, "Message body", 8_000);
+    const message: ContinuumMessage = {
+      format: CONTINUUM_MESSAGE_PROTOCOL,
+      version: CONTINUUM_VERSION,
+      id: `msg-${randomBytes(8).toString("hex")}`,
+      at: new Date().toISOString(),
+      from,
+      to,
+      thread: validId(input.thread ?? prior.thread, "Thread"),
+      subject,
+      body,
+      readBy: [],
+      fromKind: "inhabitant",
+      toKind: "human",
+      toName: input.humanName ? validText(input.humanName, "Human name", 80) : prior.fromName,
+    };
+    this.messages.push(message);
+    writeJson(this.messagesPath, this.messages);
+    const event = this.record("message.sent", from, {
+      messageId: message.id,
+      to,
+      subject,
+      thread: message.thread,
+      humanId,
+    }, from);
+    message.causalEventId = event.id;
+    writeJson(this.messagesPath, this.messages);
+    return message;
+  }
+
+  listHumanMessages(humanId: string, options: { after?: number; limit?: number } = {}): {
+    messages: ContinuumMessage[];
+    cursor: number;
+    total: number;
+  } {
+    const address = humanAddress(humanId);
+    const after = Math.min(Math.max(Math.trunc(options.after ?? 0), 0), this.messages.length);
+    const limit = Math.min(Math.max(Math.trunc(options.limit ?? 50), 1), 200);
+    const messages: ContinuumMessage[] = [];
+    let cursor = after;
+    while (cursor < this.messages.length && messages.length < limit) {
+      const message = this.messages[cursor];
+      cursor += 1;
+      if (message.from === address || message.to === address) messages.push(message);
+    }
+    return { messages, cursor, total: this.messages.length };
+  }
+
+  listEventsPage(options: { after?: number; limit?: number } = {}): {
+    events: ContinuumEvent[];
+    cursor: number;
+    total: number;
+  } {
+    const after = Math.min(Math.max(Math.trunc(options.after ?? 0), 0), this.events.length);
+    const limit = Math.min(Math.max(Math.trunc(options.limit ?? 100), 1), 500);
+    return {
+      events: this.events.slice(after, after + limit),
+      cursor: after + Math.min(limit, this.events.length - after),
+      total: this.events.length,
+    };
+  }
+
+  get messageCursor(): number {
+    return this.messages.length;
+  }
+
+  get eventCursor(): number {
+    return this.events.length;
+  }
+
+  recordHumanPresence(input: HumanPresenceInput): ContinuumEvent {
+    const humanId = validHumanId(input.humanId);
+    const name = validText(input.humanName, "Human name", 80);
+    if (!["entered", "left"].includes(input.state)) throw new Error("Presence state must be entered or left.");
+    return this.record(`human.${input.state}`, humanAddress(humanId), {
+      humanId,
+      name,
+    });
   }
 
   listMessages(inhabitantId: string, options: { box?: "inbox" | "sent" | "all"; unreadOnly?: boolean; limit?: number } = {}): ContinuumMessage[] {

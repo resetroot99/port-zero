@@ -50,10 +50,23 @@ describe("deployment package", () => {
     const caddy = text("Caddyfile");
     expect(caddy).toContain("root * /srv/portzero/dist");
     expect(caddy).toContain("handle_path /continuum-api/*");
+    expect(caddy).toContain("basicauth {");
     expect(caddy).toContain("reverse_proxy 127.0.0.1:8787");
     expect(caddy).toContain("handle /api/*");
     expect(caddy).toContain("Strict-Transport-Security");
     expect(caddy).toContain("try_files {path} {path}/ /404.html");
+    expect(caddy.indexOf("handle_path /continuum-api/*")).toBeLessThan(caddy.indexOf("handle /api/*"));
+    expect(caddy.indexOf("handle /api/*")).toBeLessThan(caddy.indexOf("handle {"));
+  });
+
+  it("keeps the SRP bridge private and puts basic auth in front of the operator console", () => {
+    const caddy = text("Caddyfile");
+    expect(caddy).toContain("handle /api/srp/*");
+    expect(caddy).toContain("handle /srp/*");
+    expect(caddy.match(/respond "Not found\." 404/g)).toHaveLength(2);
+    expect(caddy).toContain("@operator path /operator /operator/*");
+    expect(caddy).toContain("basicauth {");
+    expect(caddy).toContain("operator {$PORTZERO_OPERATOR_HASH}");
   });
 
   it("parses the internal service configuration and documents discovery names", () => {
@@ -77,19 +90,89 @@ describe("deployment package", () => {
     expect(dns).toContain("no-resolv");
   });
 
-  it("keeps model keys as environment references and declares hard budgets", () => {
+  it("keeps model keys as environment references and declares Genesis VI hard budgets", () => {
     const env = text("continuum.env.example");
     expect(env).toContain("PORTZERO_ADMIN_TOKEN=replace-with-a-32-byte-random-token");
-    expect(env).toContain("PORTZERO_GLOBAL_TOKEN_LIMIT=5000000");
-    expect(env).toContain("PORTZERO_GLOBAL_USD_LIMIT=100");
+    expect(env).toContain("PORTZERO_SRP_TOKEN=replace-with-a-32-byte-random-token");
+    expect(env).toContain("PORTZERO_GLOBAL_TOKEN_LIMIT=2000000");
+    expect(env).toContain("PORTZERO_GLOBAL_USD_LIMIT=15");
     expect(env).toContain("PORTZERO_INHABITANT_TOKEN_LIMIT=1000000");
-    expect(env).toContain("PORTZERO_INHABITANT_USD_LIMIT=25");
+    expect(env).toContain("PORTZERO_INHABITANT_USD_LIMIT=7.5");
     const line = env.split("\n").find((entry) => entry.startsWith("PORTZERO_MODELS_JSON="));
     expect(line).toBeTruthy();
     const models = JSON.parse(line!.slice("PORTZERO_MODELS_JSON=".length)) as Array<Record<string, unknown>>;
     expect(models).toHaveLength(2);
     expect(models.every((model) => typeof model.apiKeyEnv === "string")).toBe(true);
     expect(JSON.stringify(models)).not.toMatch(/sk-[a-zA-Z0-9]/);
+  });
+
+  it("ships a hardened loopback bridge and scheduled backup and health units", () => {
+    const bridge = text("genesis-vi/portzero-bridge.service");
+    expect(bridge).toContain("After=network-online.target portzero-continuum.service");
+    expect(bridge).toContain("User=portzero-bridge");
+    expect(bridge).toContain("EnvironmentFile=/etc/portzero/bridge.env");
+    expect(bridge).toContain("pnpm bridge serve");
+    expect(bridge).toContain("NoNewPrivileges=true");
+    expect(bridge).toContain("ProtectSystem=strict");
+    expect(bridge).toContain("ReadWritePaths=/var/lib/portzero/bridge");
+
+    const bridgeEnv = text("genesis-vi/bridge.env.example");
+    expect(bridgeEnv).toContain("PORTZERO_BRIDGE_HOST=127.0.0.1");
+    expect(bridgeEnv).toContain("PORTZERO_BRIDGE_PORT=8788");
+    expect(bridgeEnv).toContain("PORTZERO_SRP_TOKEN=replace-with-the-continuum-srp-token");
+    expect(bridgeEnv).toContain("PORTZERO_SRP_BRIDGE_SECRET=replace-with-a-48-byte-random-secret");
+    expect(bridgeEnv).not.toMatch(/PORTZERO_ADMIN_TOKEN=/);
+
+    const backup = text("genesis-vi/portzero-backup.service");
+    expect(backup).toContain("EnvironmentFile=-/etc/portzero/backup.env");
+    expect(backup).toContain("EnvironmentFile=-/etc/portzero/genesis-vi.env");
+    expect(backup).toContain("RESTIC_CACHE_DIR=/var/lib/portzero/restic-cache");
+    expect(backup).toContain("ProtectHome=read-only");
+    const backupTimer = text("genesis-vi/portzero-backup.timer");
+    expect(backupTimer).toContain("OnCalendar=*-*-* 03:30:00 UTC");
+    expect(backupTimer).toContain("Persistent=true");
+    const healthTimer = text("genesis-vi/portzero-healthcheck.timer");
+    expect(healthTimer).toContain("OnUnitActiveSec=5min");
+
+    const hostEnv = text("genesis-vi/genesis-vi.env.example");
+    expect(hostEnv).toContain("PORTZERO_OPERATOR_HASH=replace-with-a-caddy-bcrypt-hash");
+    expect(hostEnv).toContain("PORTZERO_INFINITY_BASE_URL=https://infinity.example.org");
+    expect(hostEnv).toContain("PORTZERO_OFFSITE_SCRIPT=");
+  });
+
+  it("keeps the one-command installer pinned and refuses to guess an INFINITY backend", () => {
+    const install = text("genesis-vi/install.sh");
+    expect(install).toContain('NODE_VERSION="${PORTZERO_NODE_VERSION:-22.23.4}"');
+    expect(install).toContain('PNPM_VERSION="${PORTZERO_PNPM_VERSION:-11.25.0}"');
+    expect(install).toContain("SHASUMS256");
+    expect(install).toContain("--continuum-only");
+    expect(install).toContain("PORTZERO_INFINITY_BASE_URL");
+    expect(install).toContain("portzero-bridge.service");
+    expect(install).toContain("portzero-healthcheck.timer");
+    expect(install).toContain("install -d -m 750 /var/log/caddy");
+    expect(install).toContain("preflight.sh");
+
+    const preflight = text("genesis-vi/preflight.sh");
+    expect(preflight).toContain("portzero.preflight/1");
+    expect(preflight).toContain("--allow-non-ubuntu");
+    expect(preflight).toContain("--no-fail");
+    expect(preflight).toContain("backup-drill");
+    expect(preflight).toContain("restore-drill");
+    expect(preflight).toContain("infinity");
+    expect(preflight).toContain("srp-token");
+    expect(preflight).toContain("optional model/provider placeholders");
+    expect(install).toContain('export PORTZERO_INFINITY_BASE_URL="${INFINITY_URL}"');
+
+    const healthcheck = text("genesis-vi/healthcheck.sh");
+    expect(healthcheck).toContain("/var/lib/portzero/health/latest.json");
+    expect(healthcheck).toContain("portzero-bridge");
+    expect(healthcheck).toContain("disk");
+
+    const guide = text("genesis-vi/README.md");
+    expect(guide).toContain("$12.32/month");
+    expect(guide).toContain("$6.95/TB/month");
+    expect(guide).toContain("first-contact");
+    expect(guide).toContain("No VPS has been purchased");
   });
 
   it("plans a 168-hour experiment without claiming it ran", () => {
@@ -137,6 +220,51 @@ describe("deployment package", () => {
       expect(readFileSync(join(state, "services/forgejo/data/marker"), "utf8")).toBe("internal-git\n");
       const safety = readdirSync(temp).filter((name) => name.startsWith("state.before-restore-"));
       expect(safety).toHaveLength(0);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  });
+
+  it("invokes an executable off-site hook with the archive and checksum", () => {
+    const temp = mkdtempSync(join(tmpdir(), "portzero-offsite-"));
+    const state = join(temp, "state");
+    const backups = join(temp, "backups");
+    const hookOutput = join(temp, "hook.log");
+    const hook = join(temp, "offsite.sh");
+    try {
+      mkdirSync(join(state, "continuum"), { recursive: true });
+      writeFileSync(join(state, "continuum/state.json"), "{}\n");
+      writeFileSync(hook, `#!/usr/bin/env bash\nprintf '%s\\n%s\\n' "$1" "$2" > "${hookOutput}"\n`);
+      execFileSync("chmod", ["+x", hook]);
+      execFileSync("bash", [resolve(DEPLOY, "backup.sh"), backups], {
+        cwd: ROOT,
+        env: { ...process.env, PORTZERO_STATE_ROOT: state, PORTZERO_OFFSITE_SCRIPT: hook },
+      });
+      const [archive, checksum] = readFileSync(hookOutput, "utf8").trim().split("\n");
+      expect(archive).toMatch(/^.*portzero-\d{8}T\d{6}Z\.tar\.gz$/);
+      expect(checksum).toBe(`${archive}.sha256`);
+      expect(existsSync(checksum)).toBe(true);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a non-executable off-site hook instead of silently skipping replication", () => {
+    const temp = mkdtempSync(join(tmpdir(), "portzero-offsite-bad-"));
+    const state = join(temp, "state");
+    const backups = join(temp, "backups");
+    const hook = join(temp, "offsite.sh");
+    try {
+      mkdirSync(join(state, "continuum"), { recursive: true });
+      writeFileSync(join(state, "continuum/state.json"), "{}\n");
+      writeFileSync(hook, "#!/usr/bin/env bash\nexit 0\n");
+      expect(() =>
+        execFileSync("bash", [resolve(DEPLOY, "backup.sh"), backups], {
+          cwd: ROOT,
+          env: { ...process.env, PORTZERO_STATE_ROOT: state, PORTZERO_OFFSITE_SCRIPT: hook },
+          stdio: "pipe",
+        }),
+      ).toThrow();
     } finally {
       rmSync(temp, { recursive: true, force: true });
     }

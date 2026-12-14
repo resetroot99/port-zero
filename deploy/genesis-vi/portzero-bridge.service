@@ -1,0 +1,37 @@
+[Unit]
+Description=Port Zero SRP bridge — authenticated INFINITY ↔ Continuum exchange
+Documentation=file:/opt/portzero/deploy/genesis-vi/README.md
+After=network-online.target portzero-continuum.service
+Wants=network-online.target portzero-continuum.service
+ConditionPathExists=/opt/portzero/package.json
+
+[Service]
+Type=simple
+User=portzero-bridge
+Group=portzero-bridge
+WorkingDirectory=/opt/portzero
+EnvironmentFile=/etc/portzero/bridge.env
+Environment=PATH=/opt/portzero-runtime/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=HOME=/var/lib/portzero/bridge
+Environment=XDG_CACHE_HOME=/var/lib/portzero/bridge/.cache
+ExecStart=/usr/bin/env pnpm bridge serve --state /var/lib/portzero/bridge/state.json
+Restart=always
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+ReadWritePaths=/var/lib/portzero/bridge
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

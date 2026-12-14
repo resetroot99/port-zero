@@ -459,7 +459,7 @@ ${documentLines}
 - [Continuum evidence](${absoluteUrl(site, "/runtime/continuum/summary.json")}): the bounded local Genesis V run, its event chain, actual model spend, and explicit limits.
 - [Continuum conformance](${absoluteUrl(site, "/runtime/continuum/conformance.json")}): executable Shared Reality Protocol checks against the local control plane.
 - [Participant SDK](${SITE.sourceRepository}/tree/main/sdk/participant): a dependency-free TypeScript client, wire types, and an external-agent example.
-- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's twenty schemas, nineteen examples, and compatibility command.
+- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's twenty-one schemas, twenty-one examples, and compatibility command.
 - [Protocol package](${absoluteUrl(site, "/protocol/README.md")}): the Codex integration sequence, boundaries, and versioning rules.
 - [Source repository](${SITE.sourceRepository}): the complete Astro source, Genesis engine, tests, and audit guide.
 - [Sitemap](${absoluteUrl(site, "/sitemap.xml")}): the indexable page list.

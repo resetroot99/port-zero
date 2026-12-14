@@ -150,4 +150,36 @@ describe("continuum control plane", () => {
     const listed = (await list.json()) as { inhabitants: { tokenHash?: string }[] };
     expect(JSON.stringify(listed)).not.toContain("tokenHash");
   });
+
+  it("serves a private operator console and suspends every active inhabitant", async () => {
+    const { store } = makeStore();
+    const control = await plane(store);
+    const base = `http://${control.address.host}:${control.address.port}`;
+    const page = await fetch(`${base}/operator`);
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    expect(html).toContain("Private operator console");
+    expect(html).toContain("Suspend all inhabitants");
+    expect(html).not.toContain("admin-test-token");
+
+    const denied = await fetch(`${base}/api/admin/runtime/suspend`, { method: "POST" });
+    expect(denied.status).toBe(401);
+    const suspended = await fetch(`${base}/api/admin/runtime/suspend`, {
+      method: "POST",
+      headers: { authorization: "Bearer admin-test-token" },
+    });
+    expect(suspended.status).toBe(200);
+    const suspendedBody = (await suspended.json()) as { suspended: string[] };
+    expect(suspendedBody.suspended.sort()).toEqual(["I-001", "I-002"]);
+    expect(store.listInhabitants().every((entry) => entry.status === "paused")).toBe(true);
+    expect(store.eventCount("runtime.suspended")).toBe(1);
+
+    const resumed = await fetch(`${base}/api/admin/runtime/resume`, {
+      method: "POST",
+      headers: { authorization: "Bearer admin-test-token" },
+    });
+    expect(resumed.status).toBe(200);
+    expect(store.listInhabitants().every((entry) => entry.status === "active")).toBe(true);
+    expect(store.eventCount("runtime.resumed")).toBe(1);
+  });
 });

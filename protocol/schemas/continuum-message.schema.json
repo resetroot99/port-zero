@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/continuum-message.schema.json",
   "title": "Continuum Message",
-  "description": "A durable message between inhabitants, linked to a causal event.",
+  "description": "A durable message between inhabitants or between a human and an inhabitant, linked to a causal event. Human participant fields are optional so every portzero.message/1 record written before Genesis VI remains valid.",
   "type": "object",
   "required": [
     "format",
@@ -31,7 +31,12 @@
       "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$" },
       "uniqueItems": true
     },
-    "causalEventId": { "type": "string", "pattern": "^evt-[a-zA-Z0-9]+$" }
+    "causalEventId": { "type": "string", "pattern": "^evt-[a-zA-Z0-9]+$" },
+    "fromKind": { "type": "string", "enum": ["inhabitant", "human"] },
+    "toKind": { "type": "string", "enum": ["inhabitant", "human", "all"] },
+    "fromName": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "toName": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "idempotencyKey": { "type": "string", "minLength": 16, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" }
   },
   "additionalProperties": false
 }

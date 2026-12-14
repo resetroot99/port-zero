@@ -53,6 +53,18 @@ export interface ContinuumMessage {
   body: string;
   readBy: string[];
   causalEventId?: string;
+  /**
+   * Optional participant metadata. Older messages and messages between two
+   * inhabitants omit these fields and remain valid under portzero.message/1.
+   * A human participant is addressed as `human.<humanId>`; the prefix is a
+   * routing namespace, not an authentication credential.
+   */
+  fromKind?: "inhabitant" | "human";
+  toKind?: "inhabitant" | "human" | "all";
+  fromName?: string;
+  toName?: string;
+  /** Stable key supplied by the authenticated SRP bridge for replay safety. */
+  idempotencyKey?: string;
 }
 
 export interface CapabilityRequest {

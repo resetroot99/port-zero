@@ -14,6 +14,7 @@ export interface ControlPlaneOptions {
   host?: string;
   port?: number;
   adminToken?: string;
+  srpToken?: string;
   corsOrigin?: string;
   rateLimitPerMinute?: number;
   bodyLimitBytes?: number;
@@ -64,6 +65,7 @@ export class ContinuumControlPlane {
   readonly host: string;
   port: number;
   readonly adminToken: string;
+  readonly srpToken: string;
   readonly corsOrigin: string;
   readonly rateLimitPerMinute: number;
   readonly bodyLimitBytes: number;
@@ -81,6 +83,7 @@ export class ContinuumControlPlane {
     this.host = options.host ?? "127.0.0.1";
     this.port = options.port ?? 8787;
     this.adminToken = options.adminToken ?? "";
+    this.srpToken = options.srpToken ?? "";
     this.corsOrigin = options.corsOrigin ?? "*";
     this.rateLimitPerMinute = Math.max(1, options.rateLimitPerMinute ?? 180);
     this.bodyLimitBytes = Math.max(1_024, options.bodyLimitBytes ?? 64 * 1024);
@@ -183,6 +186,20 @@ export class ContinuumControlPlane {
     if (!this.isAdmin(request)) throw new HttpError(401, "A valid operator bearer token is required.");
   }
 
+  private isSrp(request: IncomingMessage): boolean {
+    if (!this.srpToken) return false;
+    const header = request.headers["x-port-zero-srp-token"];
+    const provided = Array.isArray(header) ? header[0] ?? "" : header ?? "";
+    const expected = Buffer.from(createHash("sha256").update(this.srpToken).digest("hex"), "hex");
+    const actual = Buffer.from(createHash("sha256").update(provided).digest("hex"), "hex");
+    return expected.length === actual.length && timingSafeEqual(expected, actual);
+  }
+
+  private requireSrp(request: IncomingMessage): void {
+    if (!this.srpToken) throw new HttpError(503, "SRP API is disabled. Set PORTZERO_SRP_TOKEN on the host.");
+    if (!this.isSrp(request)) throw new HttpError(401, "A valid SRP service credential is required.");
+  }
+
   private requireInhabitant(request: IncomingMessage): InhabitantRecord {
     const inhabitant = this.store.authenticate(this.bearer(request));
     if (!inhabitant) throw new HttpError(401, "A valid inhabitant bearer token is required.");
@@ -242,6 +259,140 @@ export class ContinuumControlPlane {
     return status as "under_review" | "approved" | "rejected" | "implemented";
   }
 
+  private queryInteger(url: URL, name: string, fallback: number): number {
+    const raw = url.searchParams.get(name);
+    if (raw === null || raw === "") return fallback;
+    const parsed = Number.parseInt(raw, 10);
+    if (!Number.isFinite(parsed) || parsed < 0) throw new HttpError(400, `${name} must be a non-negative integer.`);
+    return parsed;
+  }
+
+  /**
+   * Internal SRP endpoints are called only by the separately supervised bridge
+   * over loopback. The bridge authenticates INFINITY with HMAC; the control
+   * plane authenticates the bridge with a distinct service credential. Neither
+   * credential is exposed through Caddy.
+   */
+  private async handleSrp(
+    request: IncomingMessage,
+    response: ServerResponse,
+    method: string,
+    path: string,
+    url: URL,
+    head: boolean,
+  ): Promise<void> {
+    this.requireSrp(request);
+    if (path === "/api/srp/v1/health" && (method === "GET" || method === "HEAD")) {
+      return this.send(response, 200, {
+        ok: true,
+        format: "portzero.srp-control/1",
+        version: "0.1.0",
+        service: "portzero-continuum-srp",
+        eventChain: this.store.verify(),
+        cursors: { events: this.store.eventCursor, messages: this.store.messageCursor },
+      }, head);
+    }
+    if (path === "/api/srp/v1/capabilities" && (method === "GET" || method === "HEAD")) {
+      return this.send(response, 200, {
+        ok: true,
+        protocol: "portzero.srp-bridge/1",
+        version: "0.1.0",
+        authority: "portzero-continuum",
+        endpoints: ["messages", "events", "digest", "presence", "inhabitants"],
+        cursorSemantics: "append-only zero-based indices; a returned cursor is safe to persist",
+      }, head);
+    }
+    if (path === "/api/srp/v1/inhabitants" && (method === "GET" || method === "HEAD")) {
+      return this.send(response, 200, {
+        inhabitants: this.store.listInhabitants().map((entry) => ({
+          id: entry.id,
+          name: entry.name,
+          status: entry.status,
+          habitatId: entry.habitatId,
+          model: entry.model,
+        })),
+      }, head);
+    }
+    if (path === "/api/srp/v1/messages" && method === "POST") {
+      const body = await this.body(request);
+      const result = this.store.createHumanMessage({
+        humanId: this.string(body, "humanId", 72),
+        humanName: this.string(body, "humanName", 80),
+        to: this.string(body, "to", 80),
+        subject: this.string(body, "subject", 200),
+        body: this.string(body, "body", 8_000),
+        thread: this.optionalString(body, "thread", 80),
+        idempotencyKey: this.string(body, "idempotencyKey", 128),
+      });
+      return this.send(response, result.duplicate ? 200 : 201, {
+        ok: true,
+        duplicate: result.duplicate,
+        message: result.message,
+      });
+    }
+    if (path === "/api/srp/v1/messages" && (method === "GET" || method === "HEAD")) {
+      const humanId = url.searchParams.get("humanId") ?? "";
+      if (!humanId) throw new HttpError(400, "humanId is required.");
+      const page = this.store.listHumanMessages(humanId, {
+        after: this.queryInteger(url, "after", 0),
+        limit: this.queryInteger(url, "limit", 50),
+      });
+      return this.send(response, 200, {
+        ok: true,
+        humanId,
+        messages: page.messages,
+        cursor: page.cursor,
+        total: page.total,
+      }, head);
+    }
+    if (path === "/api/srp/v1/events" && (method === "GET" || method === "HEAD")) {
+      const page = this.store.listEventsPage({
+        after: this.queryInteger(url, "after", 0),
+        limit: this.queryInteger(url, "limit", 100),
+      });
+      return this.send(response, 200, {
+        ok: true,
+        events: page.events,
+        cursor: page.cursor,
+        total: page.total,
+      }, head);
+    }
+    if (path === "/api/srp/v1/digest" && (method === "GET" || method === "HEAD")) {
+      const humanId = url.searchParams.get("humanId") ?? "";
+      if (!humanId) throw new HttpError(400, "humanId is required.");
+      const events = this.store.listEventsPage({
+        after: this.queryInteger(url, "afterEvent", 0),
+        limit: this.queryInteger(url, "limit", 100),
+      });
+      const messages = this.store.listHumanMessages(humanId, {
+        after: this.queryInteger(url, "afterMessage", 0),
+        limit: this.queryInteger(url, "limit", 50),
+      });
+      return this.send(response, 200, {
+        ok: true,
+        format: "portzero.srp-digest/1",
+        generatedAt: new Date().toISOString(),
+        humanId,
+        world: this.worldProvider(),
+        messages: messages.messages,
+        events: events.events,
+        cursors: { events: events.cursor, messages: messages.cursor },
+      }, head);
+    }
+    if (path === "/api/srp/v1/presence" && method === "POST") {
+      const body = await this.body(request);
+      const state = this.string(body, "state", 20);
+      if (!["entered", "left"].includes(state)) throw new HttpError(400, "state must be entered or left.");
+      const event = this.store.recordHumanPresence({
+        humanId: this.string(body, "humanId", 72),
+        humanName: this.string(body, "humanName", 80),
+        state: state as "entered" | "left",
+      });
+      return this.send(response, 201, { ok: true, event });
+    }
+    throw new HttpError(404, "Unknown SRP route.");
+  }
+
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const method = (request.method ?? "GET").toUpperCase();
     if (method === "OPTIONS") {
@@ -255,9 +406,13 @@ export class ContinuumControlPlane {
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const head = method === "HEAD";
 
+    if (path.startsWith("/api/srp/")) {
+      return this.handleSrp(request, response, method, path, url, head);
+    }
+
     if (method === "GET" || method === "HEAD") {
-      if (path === "/" || path === "/dashboard") {
-        const html = dashboardHtml();
+      if (path === "/" || path === "/dashboard" || path === "/operator") {
+        const html = path === "/operator" ? operatorHtml() : dashboardHtml();
         response.writeHead(200, {
           ...this.headers(),
           "content-type": "text/html; charset=utf-8",
@@ -440,6 +595,38 @@ export class ContinuumControlPlane {
         warning: "This token is shown once. Store it in the external agent's secret manager.",
       });
     }
+    if (path === "/api/admin/runtime/suspend") {
+      this.requireAdmin(request);
+      const changed = this.store
+        .listInhabitants()
+        .filter((entry) => entry.status === "active")
+        .map((entry) => this.store.setInhabitantStatus(entry.id, "paused"));
+      this.store.appendEvent("runtime.suspended", "operator", {
+        reason: "operator emergency suspension",
+        inhabitants: changed.map((entry) => entry.id),
+      });
+      return this.send(response, 200, {
+        ok: true,
+        suspended: changed.map((entry) => entry.id),
+        note: "No new project steps will be selected while inhabitants are paused. Existing durable state is preserved.",
+      });
+    }
+    if (path === "/api/admin/runtime/resume") {
+      this.requireAdmin(request);
+      const changed = this.store
+        .listInhabitants()
+        .filter((entry) => entry.status === "paused")
+        .map((entry) => this.store.setInhabitantStatus(entry.id, "active"));
+      this.store.appendEvent("runtime.resumed", "operator", {
+        reason: "operator resumed paused inhabitants",
+        inhabitants: changed.map((entry) => entry.id),
+      });
+      return this.send(response, 200, {
+        ok: true,
+        resumed: changed.map((entry) => entry.id),
+        note: "The supervisor will select these inhabitants on a later cycle, subject to budgets.",
+      });
+    }
     const statusMatch = path.match(/^\/api\/admin\/inhabitants\/([A-Za-z0-9._-]+)\/status$/);
     if (statusMatch) {
       this.requireAdmin(request);
@@ -476,6 +663,182 @@ export class ContinuumControlPlane {
     }
     throw new HttpError(404, "Unknown route.");
   }
+}
+
+export function operatorHtml(): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Port Zero — private operator console</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0d0d0c; --paper:#181716; --ink:#eee9de; --muted:#9c9588; --amber:#d6a34a; --red:#d46a5d; --green:#7fb685; --line:#35312b; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    main { max-width:1180px; margin:0 auto; padding:1.6rem 1rem 4rem; }
+    h1 { font:400 clamp(1.8rem,4vw,3.2rem)/1 Georgia,serif; margin:.2rem 0 .5rem; }
+    h2 { font:400 1.35rem/1.2 Georgia,serif; margin:2rem 0 .6rem; color:var(--amber); }
+    .row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+    input { background:#111; color:var(--ink); border:1px solid var(--line); padding:.55rem .65rem; min-width:min(420px,100%); }
+    button { background:#211f1b; color:var(--ink); border:1px solid var(--line); padding:.5rem .7rem; cursor:pointer; }
+    button:hover { border-color:var(--amber); }
+    button.danger { border-color:#6b332e; color:#f0b1a8; }
+    .badge { display:inline-block; border:1px solid var(--line); padding:.2rem .55rem; color:var(--amber); text-transform:uppercase; letter-spacing:.1em; font-size:.7rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin:1rem 0; }
+    .card { background:var(--paper); padding:.8rem; min-height:78px; }
+    .card strong { display:block; color:var(--amber); font:400 1.7rem/1 Georgia,serif; }
+    .muted { color:var(--muted); }
+    table { width:100%; border-collapse:collapse; background:var(--paper); border:1px solid var(--line); }
+    th, td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:400; }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--paper); border:1px solid var(--line); padding:.8rem; max-height:22rem; overflow:auto; }
+    .ok { color:var(--green); } .bad { color:var(--red); }
+  </style>
+</head>
+<body>
+<main>
+  <p class="badge" id="state">operator token required</p>
+  <h1>Private operator console</h1>
+  <p class="muted">This page is not part of the public Observatory. It reads and controls the local Continuum admin API. The token stays in this browser tab's session storage and is never written to the server.</p>
+  <div class="row">
+    <input id="token" type="password" autocomplete="off" placeholder="PORTZERO_ADMIN_TOKEN">
+    <button onclick="connect()">Connect</button>
+    <button onclick="refresh()">Refresh</button>
+    <button class="danger" onclick="suspendAll()">Suspend all inhabitants</button>
+    <button onclick="resumeAll()">Resume paused inhabitants</button>
+  </div>
+  <div class="grid" id="metrics"></div>
+  <h2>Inhabitants</h2>
+  <table><thead><tr><th>id</th><th>name</th><th>status</th><th>habitat</th><th>model</th><th>action</th></tr></thead><tbody id="inhabitants"></tbody></table>
+  <h2>Projects</h2>
+  <table><thead><tr><th>id</th><th>inhabitant</th><th>status</th><th>steps</th><th>objective</th><th>action</th></tr></thead><tbody id="projects"></tbody></table>
+  <h2>Budgets</h2>
+  <table><thead><tr><th>inhabitant</th><th>tokens</th><th>USD</th><th>status</th></tr></thead><tbody id="budgets"></tbody></table>
+  <h2>Capability requests</h2>
+  <table><thead><tr><th>id</th><th>inhabitant</th><th>title</th><th>kind</th><th>status</th></tr></thead><tbody id="capabilities"></tbody></table>
+  <h2>Raw status</h2>
+  <pre id="raw">Connect with the operator token.</pre>
+</main>
+<script>
+let token = sessionStorage.getItem('pz-admin-token') || '';
+document.getElementById('token').value = token;
+const state = document.getElementById('state');
+const raw = document.getElementById('raw');
+const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path, options) {
+  const init = Object.assign({}, options || {});
+  init.headers = Object.assign({'accept':'application/json'}, init.headers || {}, {authorization:'Bearer ' + token});
+  if (init.body) init.headers['content-type'] = 'application/json';
+  const response = await fetch(path, init);
+  const text = await response.text();
+  let data;
+  try { data = text ? JSON.parse(text) : {}; } catch (error) { throw new Error('Invalid JSON from ' + path); }
+  if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+  return data;
+}
+function connect() {
+  token = document.getElementById('token').value.trim();
+  sessionStorage.setItem('pz-admin-token', token);
+  refresh();
+}
+function row(cells) {
+  const tr = document.createElement('tr');
+  for (const cell of cells) {
+    const td = document.createElement('td');
+    if (cell instanceof Node) td.append(cell); else td.innerHTML = cell;
+    tr.append(td);
+  }
+  return tr;
+}
+function actionButton(label, handler, danger) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  if (danger) button.className = 'danger';
+  button.onclick = handler;
+  return button;
+}
+async function refresh() {
+  if (!token) { state.textContent = 'operator token required'; return; }
+  try {
+    const [status, inhabitants, capabilities] = await Promise.all([
+      api('/api/admin/status'),
+      api('/api/admin/inhabitants'),
+      api('/api/admin/capabilities')
+    ]);
+    state.textContent = 'operator connected';
+    state.className = 'badge ok';
+    const supervisor = status.supervisor || {};
+    const chain = status.eventChain || {};
+    const metrics = [
+      ['supervisor', supervisor.running ? 'running' : 'stopped'],
+      ['inhabitants', inhabitants.inhabitants.length],
+      ['active', inhabitants.inhabitants.filter((item) => item.status === 'active').length],
+      ['projects', (supervisor.projects || []).length],
+      ['events', chain.eventCount || 0],
+      ['chain', chain.ok ? 'verified' : 'BROKEN']
+    ];
+    const metricsBox = document.getElementById('metrics');
+    metricsBox.replaceChildren();
+    for (const pair of metrics) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const strong = document.createElement('strong');
+      strong.textContent = String(pair[1]);
+      const span = document.createElement('span');
+      span.className = 'muted';
+      span.textContent = pair[0];
+      card.append(strong, span);
+      metricsBox.append(card);
+    }
+    const inhabitantRows = document.getElementById('inhabitants');
+    inhabitantRows.replaceChildren();
+    for (const item of inhabitants.inhabitants) {
+      const next = item.status === 'active' ? 'paused' : 'active';
+      const button = actionButton(next === 'paused' ? 'Pause' : 'Activate', async () => {
+        if (!confirm('Set ' + item.id + ' to ' + next + '?')) return;
+        await api('/api/admin/inhabitants/' + encodeURIComponent(item.id) + '/status', {method:'POST', body:JSON.stringify({status:next})});
+        refresh();
+      }, next === 'paused');
+      inhabitantRows.append(row([esc(item.id), esc(item.name), esc(item.status), esc(item.habitatId), esc((item.model||{}).model), button]));
+    }
+    const projectRows = document.getElementById('projects');
+    projectRows.replaceChildren();
+    for (const project of supervisor.projects || []) {
+      const button = actionButton('Resume', async () => {
+        await api('/api/admin/projects/' + encodeURIComponent(project.id) + '/resume', {method:'POST'});
+        refresh();
+      });
+      projectRows.append(row([esc(project.id), esc(project.inhabitantId), esc(project.status), esc(project.steps), esc(project.objective || ''), button]));
+    }
+    const budgetRows = document.getElementById('budgets');
+    budgetRows.replaceChildren();
+    for (const budget of status.budgets || []) {
+      budgetRows.append(row([esc(budget.inhabitantId), esc(budget.tokensUsed + ' / ' + budget.tokenLimit), esc('$' + Number(budget.usdUsed).toFixed(4) + ' / $' + Number(budget.usdLimit).toFixed(2)), esc(budget.status)]));
+    }
+    const capabilityRows = document.getElementById('capabilities');
+    capabilityRows.replaceChildren();
+    for (const request of capabilities.requests || []) {
+      capabilityRows.append(row([esc(request.id), esc(request.inhabitantId), esc(request.title), esc(request.kind), esc(request.status)]));
+    }
+    raw.textContent = JSON.stringify({status, inhabitants, capabilities}, null, 2);
+  } catch (error) {
+    state.textContent = 'operator error';
+    state.className = 'badge bad';
+    raw.textContent = String(error);
+  }
+}
+async function suspendAll() {
+  if (!confirm('Emergency suspension: pause every active inhabitant? Durable state is preserved.')) return;
+  try { await api('/api/admin/runtime/suspend', {method:'POST'}); refresh(); } catch (error) { alert(String(error)); }
+}
+async function resumeAll() {
+  if (!confirm('Resume every paused inhabitant subject to the configured budgets?')) return;
+  try { await api('/api/admin/runtime/resume', {method:'POST'}); refresh(); } catch (error) { alert(String(error)); }
+}
+if (token) refresh();
+</script>
+</body>
+</html>`;
 }
 
 export function dashboardHtml(): string {

@@ -1,5 +1,25 @@
 # Changelog
 
+## Additive human-participation and SRP bridge profile 0.1.0 — 2026-12-14
+
+- Extended `continuum-message.schema.json` with optional `fromKind`, `toKind`,
+  `fromName`, `toName`, and `idempotencyKey` fields. Older inhabitant-only
+  messages remain valid without them.
+- New `continuum-message-human.json` example for a human-to-inhabitant first
+  contact, addressed as `human.<id>`.
+- New `srp-bridge.schema.json` and `srp-bridge.json` for the authenticated
+  `GET /srp/v1/capabilities` handshake, including the HMAC canonical request,
+  required headers, clock skew, endpoints, and cursor semantics.
+- New SRP §6b defining the authority split, human messages, consent-bounded
+  replies, presence, digest/return cursors, HMAC replay protection,
+  idempotency, first-contact sequence, and INFINITY prerequisites.
+- The reference bridge keeps only nonce, idempotency, and human-presence
+  state. INFINITY and the Continuum remain authoritative for their own state.
+- The profile is additive and does not change the base protocol, the
+  deterministic baseline, or any prior Genesis evidence. It is proposed for
+  review, not validated by a second implementation. No live INFINITY session
+  or 24/7 operation is claimed.
+
 ## Additive continuum profile 0.1.0 — 2026-12-14
 
 - New `continuum-inhabitant.schema.json`, `continuum-message.schema.json`,

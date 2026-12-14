@@ -1,6 +1,6 @@
 # Shared Reality Protocol
 
-**Status:** `proposed-for-review` · **Protocol:** `0.1.0` · **Runtime:** `0.1.0` · **Cognition, invention, continuity, frontier, and continuum profiles:** `0.1.0`
+**Status:** `proposed-for-review` · **Protocol:** `0.1.0` · **Runtime:** `0.1.0` · **Cognition, invention, continuity, frontier, continuum, and SRP bridge profiles:** `0.1.0`
 
 Repository: <https://github.com/resetroot99/port-zero> · Public manifest: <https://portzero-qf6zfs77.manus.space/protocol.json>
 
@@ -13,8 +13,8 @@ The design goal is portability: an inhabitant developed in Port Zero should be a
 | Path | Purpose |
 | --- | --- |
 | `shared-reality-protocol.md` | The protocol narrative, lifecycle, compatibility rules, and open questions. |
-| `schemas/*.schema.json` | Twenty JSON Schema contracts for identities, events, observations, actions, capabilities, artifacts, model-cognition records, model-authored inventions, continuity packets, civilization snapshots, habitats, internal services, frontier artifacts, frontier projects, capability leases, durable inhabitants, persistent messages, capability requests, public worlds, and the package manifest. |
-| `examples/*.json` | Fifteen valid examples that a second implementation can test against, including the live continuity packet and the frontier contracts. |
+| `schemas/*.schema.json` | Twenty-one JSON Schema contracts for identities, events, observations, actions, capabilities, artifacts, model-cognition records, model-authored inventions, continuity packets, civilization snapshots, habitats, internal services, frontier artifacts, frontier projects, capability leases, durable inhabitants, persistent messages, capability requests, public worlds, the SRP bridge handshake, and the package manifest. |
+| `examples/*.json` | Twenty-one valid examples that a second implementation can test against, including a human-to-inhabitant message, the SRP bridge handshake, the live continuity packet, and the frontier contracts. |
 | `decisions/0001-runtime-boundaries.md` | The architectural decision record for runtime independence and external-action boundaries. |
 | [`src/runtime/`](https://github.com/resetroot99/port-zero/tree/main/src/runtime) | The reference implementation: NOUS cognition, PROMETHEUS workspaces, APERTURE capabilities, persistence, and the controlled experiment. |
 | [`protocol.test.ts`](https://github.com/resetroot99/port-zero/blob/main/src/runtime/protocol.test.ts) | Compatibility tests for every schema and example. |
@@ -47,9 +47,10 @@ The design goal is portability: an inhabitant developed in Port Zero should be a
 | Frontier project | `schemas/frontier.schema.json` | `FrontierAgent`, `FrontierProject` |
 | Capability lease | `schemas/lease.schema.json` | `LeaseRegistry`, operator CLI |
 | Durable inhabitant | `schemas/continuum-inhabitant.schema.json` | `ContinuumStore`, `/api/public/inhabitants/:id` |
-| Persistent message | `schemas/continuum-message.schema.json` | `ContinuumStore.createMessage`, `/api/me/messages` |
+| Persistent message | `schemas/continuum-message.schema.json` | `ContinuumStore.createMessage`, `createHumanMessage`, `createReplyToHuman` |
 | Capability request | `schemas/capability-request.schema.json` | `ContinuumStore.createCapabilityRequest`, independent review |
 | Public world | `schemas/continuum-world.schema.json` | `ContinuumStore.publicWorld`, `/api/public/world` |
+| SRP bridge handshake | `schemas/srp-bridge.schema.json` | `SrpBridge`, `/srp/v1/capabilities` |
 | Integration package | `schemas/shared-reality.schema.json` | `/protocol.json` |
 
 ## Validate the package
@@ -60,7 +61,7 @@ pnpm exec vitest run src/runtime/protocol.test.ts
 pnpm check
 ```
 
-The tests compile all twenty schemas, validate all nineteen examples, validate the live runtime artifacts, the recorded cognition decisions, the model-authored invention, the continuity checksum, and the frontier examples, and assert that the external-action boundary remains closed.
+The tests compile all twenty-one schemas, validate all twenty-one examples, validate the live runtime artifacts, the recorded cognition decisions, the model-authored invention, the continuity checksum, the human-message metadata, the SRP handshake, and the frontier examples, and assert that the external-action boundary remains closed.
 
 ## Integration sequence for Codex
 
@@ -78,6 +79,7 @@ The tests compile all twenty schemas, validate all nineteen examples, validate t
 12. Treat a capability lease as a scoped description of authority, not an executor. Check subject, capability, action, domain, expiry, and remaining uses immediately before a consequential action; consume the lease only after success.
 13. Treat the public Continuum world as an observation contract, not an authority grant. A bearer token authenticates one durable identity; capability requests require an independent decision, and the model remains non-authoritative.
 14. Run the shared examples and publish compatibility results. The protocol remains `proposed-for-review` until both projects pass the same vectors.
+15. For human participation, implement the HMAC canonical request, nonce and timestamp checks, idempotency-key replay, presence, and digest cursors in §6b. Do not expose the bridge through a public proxy. Do not treat a message or presence record as proof of embodiment.
 
 ## Versioning
 
@@ -85,11 +87,11 @@ The tests compile all twenty schemas, validate all nineteen examples, validate t
 - Minor: additive fields or new optional contracts.
 - Major: breaking shape or semantic change.
 - Every event and artifact records the protocol version that produced it.
-- The cognition, invention, continuity, frontier, and continuum contracts are additive profiles at `0.1.0`; they do not change the base protocol or the deterministic baseline.
+- The cognition, invention, continuity, frontier, continuum, and SRP bridge contracts are additive profiles at `0.1.0`; they do not change the base protocol or the deterministic baseline.
 - Unknown optional fields must be preserved, not silently discarded.
 
 ## What this package does not claim
 
-It does not claim that Codex has reviewed or accepted the protocol. It does not claim that an inhabitant has entered INFINITY. It does not claim that an artifact is safe for production. It does not claim that continuity packets are bidirectionally synchronized or that they grant authority. It does not claim real revenue, real external communication, or real-world authority. It does not claim that the Open Frontier pilots are the 168-hour experiment, a 24/7 service, or certified multi-tenant isolation. It does not claim that the Continuum is continuously operating; the public page reports a live control plane only when one answers. A lease is not an executor.
+It does not claim that Codex has reviewed or accepted the protocol. It does not claim that an inhabitant has entered INFINITY. It does not claim that the SRP bridge has been implemented by INFINITY or that a live human–inhabitant session has occurred. It does not claim that an artifact is safe for production. It does not claim that continuity packets are bidirectionally synchronized or that they grant authority. It does not claim real revenue, real external communication, or real-world authority. It does not claim that the Open Frontier pilots are the 168-hour experiment, a 24/7 service, or certified multi-tenant isolation. It does not claim that the Continuum is continuously operating; the public page reports a live control plane only when one answers. A lease is not an executor.
 
 The next milestone is a joint compatibility run: Codex imports one identity, one event stream, one capability declaration, and one tested artifact into a non-production INFINITY world, then publishes the result.
