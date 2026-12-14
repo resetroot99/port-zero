@@ -14,6 +14,9 @@ export interface ControlPlaneOptions {
   host?: string;
   port?: number;
   adminToken?: string;
+  /** Read-only operator credential for status/dashboard reads. */
+  operatorReadToken?: string;
+  srpToken?: string;
   corsOrigin?: string;
   rateLimitPerMinute?: number;
   bodyLimitBytes?: number;
@@ -21,6 +24,10 @@ export interface ControlPlaneOptions {
   infinityTravelerId?: string;
   infinityInhabitantId?: string;
   readOnly?: boolean;
+  modelProviders?: () => unknown;
+  setProviderWeight?: (providerId: string, weight: number) => unknown;
+  resources?: () => unknown;
+  wake?: (reason: string) => void;
 }
 
 class HttpError extends Error {
@@ -67,6 +74,8 @@ export class ContinuumControlPlane {
   readonly host: string;
   port: number;
   readonly adminToken: string;
+  readonly operatorReadToken: string;
+  readonly srpToken: string;
   readonly corsOrigin: string;
   readonly rateLimitPerMinute: number;
   readonly bodyLimitBytes: number;
@@ -77,6 +86,10 @@ export class ContinuumControlPlane {
   private readonly infinityTravelerId?: string;
   private readonly infinityInhabitantId: string;
   private readonly readOnly: boolean;
+  private readonly modelProviders?: () => unknown;
+  private readonly setProviderWeight?: (providerId: string, weight: number) => unknown;
+  private readonly resources?: () => unknown;
+  private readonly wake?: (reason: string) => void;
   private server?: Server;
   private readonly buckets = new Map<string, Bucket>();
   private readonly startedAt = new Date().toISOString();
@@ -87,6 +100,8 @@ export class ContinuumControlPlane {
     this.host = options.host ?? "127.0.0.1";
     this.port = options.port ?? 8787;
     this.adminToken = options.adminToken ?? "";
+    this.operatorReadToken = options.operatorReadToken ?? "";
+    this.srpToken = options.srpToken ?? "";
     this.corsOrigin = options.corsOrigin ?? "*";
     this.rateLimitPerMinute = Math.max(1, options.rateLimitPerMinute ?? 180);
     this.bodyLimitBytes = Math.max(1_024, options.bodyLimitBytes ?? 64 * 1024);
@@ -98,6 +113,10 @@ export class ContinuumControlPlane {
     this.infinityInhabitantId = options.infinityInhabitantId || "I-001";
     this.readOnly = options.readOnly ?? false;
     if (this.infinityTravelerId === this.infinityInhabitantId) throw new Error("The INFINITY relay must have a separate identity.");
+    this.modelProviders = options.modelProviders;
+    this.setProviderWeight = options.setProviderWeight;
+    this.resources = options.resources;
+    this.wake = options.wake;
   }
 
   get running(): boolean {
@@ -191,6 +210,36 @@ export class ContinuumControlPlane {
   private requireAdmin(request: IncomingMessage): void {
     if (!this.adminToken) throw new HttpError(503, "Admin API is disabled. Set PORTZERO_ADMIN_TOKEN on the host.");
     if (!this.isAdmin(request)) throw new HttpError(401, "A valid operator bearer token is required.");
+  }
+
+  private isOperatorRead(request: IncomingMessage): boolean {
+    if (this.isAdmin(request)) return true;
+    if (!this.operatorReadToken) return false;
+    const provided = this.bearer(request);
+    const expected = Buffer.from(createHash("sha256").update(this.operatorReadToken).digest("hex"), "hex");
+    const actual = Buffer.from(createHash("sha256").update(provided).digest("hex"), "hex");
+    return expected.length === actual.length && timingSafeEqual(expected, actual);
+  }
+
+  private requireOperatorRead(request: IncomingMessage): void {
+    if (!this.adminToken && !this.operatorReadToken) {
+      throw new HttpError(503, "Operator API is disabled. Set PORTZERO_ADMIN_TOKEN or PORTZERO_OPERATOR_READ_TOKEN.");
+    }
+    if (!this.isOperatorRead(request)) throw new HttpError(401, "A valid operator read or admin bearer token is required.");
+  }
+
+  private isSrp(request: IncomingMessage): boolean {
+    if (!this.srpToken) return false;
+    const header = request.headers["x-port-zero-srp-token"];
+    const provided = Array.isArray(header) ? header[0] ?? "" : header ?? "";
+    const expected = Buffer.from(createHash("sha256").update(this.srpToken).digest("hex"), "hex");
+    const actual = Buffer.from(createHash("sha256").update(provided).digest("hex"), "hex");
+    return expected.length === actual.length && timingSafeEqual(expected, actual);
+  }
+
+  private requireSrp(request: IncomingMessage): void {
+    if (!this.srpToken) throw new HttpError(503, "SRP API is disabled. Set PORTZERO_SRP_TOKEN on the host.");
+    if (!this.isSrp(request)) throw new HttpError(401, "A valid SRP service credential is required.");
   }
 
   private requireInhabitant(request: IncomingMessage): InhabitantRecord {
@@ -293,11 +342,156 @@ export class ContinuumControlPlane {
     return value as string[];
   }
 
+  private optionalNumber(body: Record<string, unknown>, key: string): number | undefined {
+    const value = body[key];
+    if (value === undefined || value === null) return undefined;
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+      throw new HttpError(400, `${key} must be a non-negative finite number.`);
+    }
+    return value;
+  }
+
   private capabilityDecision(status: string): "under_review" | "approved" | "rejected" | "implemented" {
     if (!["under_review", "approved", "rejected", "implemented"].includes(status)) {
       throw new HttpError(400, "status must be under_review, approved, rejected, or implemented.");
     }
     return status as "under_review" | "approved" | "rejected" | "implemented";
+  }
+
+  private queryInteger(url: URL, name: string, fallback: number): number {
+    const raw = url.searchParams.get(name);
+    if (raw === null || raw === "") return fallback;
+    const parsed = Number.parseInt(raw, 10);
+    if (!Number.isFinite(parsed) || parsed < 0) throw new HttpError(400, `${name} must be a non-negative integer.`);
+    return parsed;
+  }
+
+  /**
+   * Internal SRP endpoints are called only by the separately supervised bridge
+   * over loopback. The bridge authenticates INFINITY with HMAC; the control
+   * plane authenticates the bridge with a distinct service credential. Neither
+   * credential is exposed through Caddy.
+   */
+  private async handleSrp(
+    request: IncomingMessage,
+    response: ServerResponse,
+    method: string,
+    path: string,
+    url: URL,
+    head: boolean,
+  ): Promise<void> {
+    this.requireSrp(request);
+    if (path === "/api/srp/v1/health" && (method === "GET" || method === "HEAD")) {
+      return this.send(response, 200, {
+        ok: true,
+        format: "portzero.srp-control/1",
+        version: "0.1.0",
+        service: "portzero-continuum-srp",
+        eventChain: this.store.verify(),
+        cursors: { events: this.store.eventCursor, messages: this.store.messageCursor },
+      }, head);
+    }
+    if (path === "/api/srp/v1/capabilities" && (method === "GET" || method === "HEAD")) {
+      return this.send(response, 200, {
+        ok: true,
+        protocol: "portzero.srp-bridge/1",
+        version: "0.1.0",
+        authority: "portzero-continuum",
+        endpoints: ["messages", "events", "digest", "presence", "inhabitants"],
+        cursorSemantics: "append-only zero-based indices; a returned cursor is safe to persist",
+      }, head);
+    }
+    if (path === "/api/srp/v1/inhabitants" && (method === "GET" || method === "HEAD")) {
+      return this.send(response, 200, {
+        inhabitants: this.store.listInhabitants().map((entry) => ({
+          id: entry.id,
+          name: entry.name,
+          status: entry.status,
+          habitatId: entry.habitatId,
+          model: entry.model,
+        })),
+      }, head);
+    }
+    if (path === "/api/srp/v1/messages" && method === "POST") {
+      const body = await this.body(request);
+      const result = this.store.createHumanMessage({
+        humanId: this.string(body, "humanId", 72),
+        humanName: this.string(body, "humanName", 80),
+        to: this.string(body, "to", 80),
+        subject: this.string(body, "subject", 200),
+        body: this.string(body, "body", 8_000),
+        thread: this.optionalString(body, "thread", 80),
+        idempotencyKey: this.string(body, "idempotencyKey", 128),
+      });
+      this.wake?.("srp.human.message");
+      return this.send(response, result.duplicate ? 200 : 201, {
+        ok: true,
+        duplicate: result.duplicate,
+        message: result.message,
+      });
+    }
+    if (path === "/api/srp/v1/messages" && (method === "GET" || method === "HEAD")) {
+      const humanId = url.searchParams.get("humanId") ?? "";
+      if (!humanId) throw new HttpError(400, "humanId is required.");
+      const page = this.store.listHumanMessages(humanId, {
+        after: this.queryInteger(url, "after", 0),
+        limit: this.queryInteger(url, "limit", 50),
+      });
+      return this.send(response, 200, {
+        ok: true,
+        humanId,
+        messages: page.messages,
+        cursor: page.cursor,
+        total: page.total,
+      }, head);
+    }
+    if (path === "/api/srp/v1/events" && (method === "GET" || method === "HEAD")) {
+      const page = this.store.listEventsPage({
+        after: this.queryInteger(url, "after", 0),
+        limit: this.queryInteger(url, "limit", 100),
+      });
+      return this.send(response, 200, {
+        ok: true,
+        events: page.events,
+        cursor: page.cursor,
+        total: page.total,
+      }, head);
+    }
+    if (path === "/api/srp/v1/digest" && (method === "GET" || method === "HEAD")) {
+      const humanId = url.searchParams.get("humanId") ?? "";
+      if (!humanId) throw new HttpError(400, "humanId is required.");
+      const events = this.store.listEventsPage({
+        after: this.queryInteger(url, "afterEvent", 0),
+        limit: this.queryInteger(url, "limit", 100),
+      });
+      const messages = this.store.listHumanMessages(humanId, {
+        after: this.queryInteger(url, "afterMessage", 0),
+        limit: this.queryInteger(url, "limit", 50),
+      });
+      return this.send(response, 200, {
+        ok: true,
+        format: "portzero.srp-digest/1",
+        generatedAt: new Date().toISOString(),
+        humanId,
+        world: this.worldProvider(),
+        messages: messages.messages,
+        events: events.events,
+        cursors: { events: events.cursor, messages: messages.cursor },
+      }, head);
+    }
+    if (path === "/api/srp/v1/presence" && method === "POST") {
+      const body = await this.body(request);
+      const state = this.string(body, "state", 20);
+      if (!["entered", "left"].includes(state)) throw new HttpError(400, "state must be entered or left.");
+      const event = this.store.recordHumanPresence({
+        humanId: this.string(body, "humanId", 72),
+        humanName: this.string(body, "humanName", 80),
+        state: state as "entered" | "left",
+      });
+      this.wake?.("srp.human.presence");
+      return this.send(response, 201, { ok: true, event });
+    }
+    throw new HttpError(404, "Unknown SRP route.");
   }
 
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -315,9 +509,13 @@ export class ContinuumControlPlane {
     const head = method === "HEAD";
     if (path === "/api/integration/infinity/v1") return this.infinity(request, response, url, method);
 
+    if (path.startsWith("/api/srp/")) {
+      return this.handleSrp(request, response, method, path, url, head);
+    }
+
     if (method === "GET" || method === "HEAD") {
-      if (path === "/" || path === "/dashboard") {
-        const html = dashboardHtml();
+      if (path === "/" || path === "/dashboard" || path === "/operator") {
+        const html = path === "/operator" ? operatorHtml() : dashboardHtml();
         response.writeHead(200, {
           ...this.headers(),
           "content-type": "text/html; charset=utf-8",
@@ -338,6 +536,7 @@ export class ContinuumControlPlane {
           processStartedAt: this.startedAt,
           eventChain: this.store.verify(),
           supervisor: this.supervisorStatus(),
+          experiment: this.store.experimentStatus(),
         }, head);
       }
       if (path === "/api/public/events") {
@@ -421,22 +620,37 @@ export class ContinuumControlPlane {
         return this.send(response, 200, this.worldProvider(), head);
       }
       if (path === "/api/admin/inhabitants") {
-        this.requireAdmin(request);
+        this.requireOperatorRead(request);
         return this.send(response, 200, {
           inhabitants: this.store.listInhabitants().map((entry) => publicInhabitant(this.store, entry.id)),
         }, head);
       }
       if (path === "/api/admin/capabilities") {
-        this.requireAdmin(request);
+        this.requireOperatorRead(request);
         return this.send(response, 200, { requests: this.store.listCapabilityRequests() }, head);
       }
+      if (path === "/api/admin/providers") {
+        this.requireOperatorRead(request);
+        return this.send(response, 200, { providers: this.modelProviders?.() ?? [] }, head);
+      }
+      if (path === "/api/admin/resources") {
+        this.requireOperatorRead(request);
+        return this.send(response, 200, { resources: this.resources?.() ?? {} }, head);
+      }
+      if (path === "/api/admin/experiment") {
+        this.requireOperatorRead(request);
+        return this.send(response, 200, { experiment: this.store.experimentStatus() }, head);
+      }
       if (path === "/api/admin/status") {
-        this.requireAdmin(request);
+        this.requireOperatorRead(request);
         return this.send(response, 200, {
           supervisor: this.supervisorStatus(),
           eventChain: this.store.verify(),
           state: this.store.stateView,
           budgets: this.store.listInhabitants().map((entry) => this.store.budgetStatus(entry.id)),
+          experiment: this.store.experimentStatus(),
+          providers: this.modelProviders?.() ?? [],
+          resources: this.resources?.() ?? {},
         }, head);
       }
       throw new HttpError(404, "Unknown route.");
@@ -478,6 +692,57 @@ export class ContinuumControlPlane {
       });
       return this.send(response, 201, { request: requestRecord });
     }
+    if (path === "/api/admin/experiment/start") {
+      this.requireAdmin(request);
+      const body = await this.body(request);
+      const durationHours = this.optionalNumber(body, "durationHours");
+      const hardUsdLimit = this.optionalNumber(body, "hardUsdLimit");
+      const experiment = this.store.startExperiment({
+        durationHours: durationHours === undefined ? undefined : Math.trunc(durationHours),
+        hardUsdLimit,
+      });
+      this.wake?.("operator.experiment.started");
+      return this.send(response, 201, {
+        ok: true,
+        experiment,
+        status: this.store.experimentStatus(),
+      });
+    }
+    if (path === "/api/admin/experiment/stop") {
+      this.requireAdmin(request);
+      const body = await this.body(request);
+      const reason = this.optionalString(body, "reason", 500) ?? "operator stopped the experiment";
+      const experiment = this.store.stopExperiment(reason, "operator", false);
+      this.wake?.("operator.experiment.stopped");
+      return this.send(response, 200, {
+        ok: true,
+        experiment,
+        status: this.store.experimentStatus(),
+      });
+    }
+    const budgetMatch = path.match(/^\/api\/admin\/budgets\/([A-Za-z0-9._-]+)$/);
+    if (budgetMatch) {
+      this.requireAdmin(request);
+      const body = await this.body(request);
+      const budget = this.store.setBudgetLimits(budgetMatch[1], {
+        tokenLimit: this.optionalNumber(body, "tokenLimit"),
+        usdLimit: this.optionalNumber(body, "usdLimit"),
+        activate: body.activate === true,
+      });
+      return this.send(response, 200, { budget, status: this.store.budgetStatus(budget.inhabitantId) });
+    }
+    const providerMatch = path.match(/^\/api\/admin\/providers\/([A-Za-z0-9._-]+)\/weight$/);
+    if (providerMatch) {
+      this.requireAdmin(request);
+      if (!this.setProviderWeight) throw new HttpError(503, "No model gateway is attached to this control plane.");
+      const body = await this.body(request);
+      const weight = this.optionalNumber(body, "weight");
+      if (weight === undefined) throw new HttpError(400, "weight is required.");
+      return this.send(response, 200, {
+        provider: this.setProviderWeight(providerMatch[1], weight),
+        providers: this.modelProviders?.() ?? [],
+      });
+    }
     if (path === "/api/admin/inhabitants") {
       this.requireAdmin(request);
       const body = await this.body(request);
@@ -501,13 +766,49 @@ export class ContinuumControlPlane {
         warning: "This token is shown once. Store it in the external agent's secret manager.",
       });
     }
+    if (path === "/api/admin/runtime/suspend") {
+      this.requireAdmin(request);
+      const changed = this.store
+        .listInhabitants()
+        .filter((entry) => entry.status === "active")
+        .map((entry) => this.store.setInhabitantStatus(entry.id, "paused"));
+      this.store.appendEvent("runtime.suspended", "operator", {
+        reason: "operator emergency suspension",
+        inhabitants: changed.map((entry) => entry.id),
+      });
+      this.wake?.("operator.suspended");
+      return this.send(response, 200, {
+        ok: true,
+        suspended: changed.map((entry) => entry.id),
+        note: "No new project steps will be selected while inhabitants are paused. Existing durable state is preserved.",
+      });
+    }
+    if (path === "/api/admin/runtime/resume") {
+      this.requireAdmin(request);
+      const changed = this.store
+        .listInhabitants()
+        .filter((entry) => entry.status === "paused")
+        .map((entry) => this.store.setInhabitantStatus(entry.id, "active"));
+      this.store.appendEvent("runtime.resumed", "operator", {
+        reason: "operator resumed paused inhabitants",
+        inhabitants: changed.map((entry) => entry.id),
+      });
+      this.wake?.("operator.resumed");
+      return this.send(response, 200, {
+        ok: true,
+        resumed: changed.map((entry) => entry.id),
+        note: "The supervisor will select these inhabitants on a later cycle, subject to budgets.",
+      });
+    }
     const statusMatch = path.match(/^\/api\/admin\/inhabitants\/([A-Za-z0-9._-]+)\/status$/);
     if (statusMatch) {
       this.requireAdmin(request);
       const body = await this.body(request);
       const status = this.string(body, "status", 20);
       if (!["active", "paused", "retired"].includes(status)) throw new HttpError(400, "status must be active, paused, or retired.");
-      return this.send(response, 200, { inhabitant: publicInhabitant(this.store, this.store.setInhabitantStatus(statusMatch[1], status as InhabitantStatus).id) });
+      const inhabitant = this.store.setInhabitantStatus(statusMatch[1], status as InhabitantStatus);
+      this.wake?.("operator.inhabitant.status");
+      return this.send(response, 200, { inhabitant: publicInhabitant(this.store, inhabitant.id) });
     }
     const capabilityMatch = path.match(/^\/api\/admin\/capabilities\/(cap-[A-Za-z0-9]+)\/decide$/);
     if (capabilityMatch) {
@@ -516,29 +817,292 @@ export class ContinuumControlPlane {
       const status = this.capabilityDecision(this.string(body, "status", 30));
       const reviewer = this.string(body, "reviewer", 80);
       const note = this.string(body, "note", 2_000);
-      return this.send(response, 200, {
-        request: this.store.decideCapabilityRequest(capabilityMatch[1], {
+      const decided = this.store.decideCapabilityRequest(capabilityMatch[1], {
           reviewer,
           status,
           note,
-        }),
-      });
+        });
+      this.wake?.("operator.capability.decision");
+      return this.send(response, 200, { request: decided });
     }
     const resumeMatch = path.match(/^\/api\/admin\/projects\/([A-Za-z0-9._-]+)\/resume$/);
     if (resumeMatch) {
       this.requireAdmin(request);
       if (!this.resumeProject) throw new HttpError(503, "No supervisor is attached to this control plane.");
-      return this.send(response, 200, { project: await this.resumeProject(resumeMatch[1]) });
+      const project = await this.resumeProject(resumeMatch[1]);
+      this.wake?.("operator.project.resume");
+      return this.send(response, 200, { project });
     }
     if (path === "/api/admin/runtime/recover") {
       this.requireAdmin(request);
       this.store.markRecovery();
+      this.wake?.("operator.recovery");
       return this.send(response, 200, { ok: true, eventChain: this.store.verify(), state: this.store.stateView });
     }
     throw new HttpError(404, "Unknown route.");
   }
 }
 
+export function operatorHtml(): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Port Zero — private operator console</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0d0d0c; --paper:#181716; --ink:#eee9de; --muted:#9c9588; --amber:#d6a34a; --red:#d46a5d; --green:#7fb685; --line:#35312b; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    main { max-width:1280px; margin:0 auto; padding:1.6rem 1rem 4rem; }
+    h1 { font:400 clamp(1.8rem,4vw,3.2rem)/1 Georgia,serif; margin:.2rem 0 .5rem; }
+    h2 { font:400 1.35rem/1.2 Georgia,serif; margin:2rem 0 .6rem; color:var(--amber); }
+    .row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+    input { background:#111; color:var(--ink); border:1px solid var(--line); padding:.55rem .65rem; min-width:min(420px,100%); }
+    button { background:#211f1b; color:var(--ink); border:1px solid var(--line); padding:.5rem .7rem; cursor:pointer; }
+    button:hover { border-color:var(--amber); }
+    button.danger { border-color:#6b332e; color:#f0b1a8; }
+    .badge { display:inline-block; border:1px solid var(--line); padding:.2rem .55rem; color:var(--amber); text-transform:uppercase; letter-spacing:.1em; font-size:.7rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin:1rem 0; }
+    .card { background:var(--paper); padding:.8rem; min-height:78px; }
+    .card strong { display:block; color:var(--amber); font:400 1.55rem/1.15 Georgia,serif; overflow-wrap:anywhere; }
+    .muted { color:var(--muted); }
+    .notice { border-left:2px solid var(--amber); padding:.5rem .8rem; background:var(--paper); margin:1rem 0; }
+    table { width:100%; border-collapse:collapse; background:var(--paper); border:1px solid var(--line); }
+    th, td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:400; }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--paper); border:1px solid var(--line); padding:.8rem; max-height:22rem; overflow:auto; }
+    .ok { color:var(--green); } .bad { color:var(--red); }
+  </style>
+</head>
+<body>
+<main>
+  <p class="badge" id="state">operator token required</p>
+  <h1>Private operator console</h1>
+  <p class="muted">Not part of the public Observatory. The admin token can mutate state; the read-only token can inspect it. Tokens stay in this browser tab's session storage and are never written to the server.</p>
+  <div class="row">
+    <input id="token" type="password" autocomplete="off" placeholder="PORTZERO_ADMIN_TOKEN or PORTZERO_OPERATOR_READ_TOKEN">
+    <button onclick="connect()">Connect</button>
+    <button onclick="refresh()">Refresh</button>
+    <button class="danger" onclick="suspendAll()">Suspend all inhabitants</button>
+    <button onclick="resumeAll()">Resume paused inhabitants</button>
+  </div>
+  <div class="grid" id="metrics"></div>
+  <h2>Bounded experiment</h2>
+  <div class="notice" id="experiment">Connect to inspect the experiment ledger.</div>
+  <div class="row">
+    <button onclick="startExperiment()">Start bounded experiment</button>
+    <button class="danger" onclick="stopExperiment()">Stop experiment</button>
+  </div>
+  <h2>Model providers</h2>
+  <table><thead><tr><th>id</th><th>model</th><th>weight</th><th>input $/M</th><th>output $/M</th><th>action</th></tr></thead><tbody id="providers"></tbody></table>
+  <h2>Inhabitants</h2>
+  <div class="row"><button onclick="createInhabitant()">Create inhabitant</button></div>
+  <table><thead><tr><th>id</th><th>name</th><th>status</th><th>habitat</th><th>model</th><th>action</th></tr></thead><tbody id="inhabitants"></tbody></table>
+  <h2>Projects</h2>
+  <table><thead><tr><th>id</th><th>inhabitant</th><th>status</th><th>steps</th><th>objective</th><th>action</th></tr></thead><tbody id="projects"></tbody></table>
+  <h2>Budgets</h2>
+  <table><thead><tr><th>inhabitant</th><th>tokens</th><th>USD</th><th>status</th><th>action</th></tr></thead><tbody id="budgets"></tbody></table>
+  <h2>Capability requests</h2>
+  <table><thead><tr><th>id</th><th>inhabitant</th><th>title</th><th>kind</th><th>status</th><th>action</th></tr></thead><tbody id="capabilities"></tbody></table>
+  <h2>Runtime resources</h2>
+  <pre id="resources">Connect to inspect resources.</pre>
+  <h2>Raw status</h2>
+  <pre id="raw">Connect with an operator token.</pre>
+</main>
+<script>
+let token = sessionStorage.getItem('pz-admin-token') || '';
+document.getElementById('token').value = token;
+const state = document.getElementById('state');
+const raw = document.getElementById('raw');
+const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path, options) {
+  const init = Object.assign({}, options || {});
+  init.headers = Object.assign({'accept':'application/json'}, init.headers || {}, {authorization:'Bearer ' + token});
+  if (init.body) init.headers['content-type'] = 'application/json';
+  const response = await fetch(path, init);
+  const text = await response.text();
+  let data;
+  try { data = text ? JSON.parse(text) : {}; } catch (error) { throw new Error('Invalid JSON from ' + path); }
+  if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+  return data;
+}
+function connect() {
+  token = document.getElementById('token').value.trim();
+  sessionStorage.setItem('pz-admin-token', token);
+  refresh();
+}
+function row(cells) {
+  const tr = document.createElement('tr');
+  for (const cell of cells) {
+    const td = document.createElement('td');
+    if (cell instanceof Node) td.append(cell); else td.innerHTML = cell;
+    tr.append(td);
+  }
+  return tr;
+}
+function actionButton(label, handler, danger) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  if (danger) button.className = 'danger';
+  button.onclick = handler;
+  return button;
+}
+function metric(label, value) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  const strong = document.createElement('strong');
+  strong.textContent = String(value);
+  const span = document.createElement('span');
+  span.className = 'muted';
+  span.textContent = label;
+  card.append(strong, span);
+  return card;
+}
+async function refresh() {
+  if (!token) { state.textContent = 'operator token required'; return; }
+  try {
+    const [status, inhabitants, capabilities, providers, experiment, resources] = await Promise.all([
+      api('/api/admin/status'),
+      api('/api/admin/inhabitants'),
+      api('/api/admin/capabilities'),
+      api('/api/admin/providers'),
+      api('/api/admin/experiment'),
+      api('/api/admin/resources')
+    ]);
+    state.textContent = 'operator connected';
+    state.className = 'badge ok';
+    const supervisor = status.supervisor || {};
+    const chain = status.eventChain || {};
+    const exp = experiment.experiment || {};
+    const expView = experiment || {};
+    const metricsBox = document.getElementById('metrics');
+    metricsBox.replaceChildren(
+      metric('supervisor', supervisor.running ? 'running' : 'stopped'),
+      metric('experiment', exp.status || 'not started'),
+      metric('experiment USD', '$' + Number(expView.spentUsd || 0).toFixed(4) + ' / $' + Number(exp.hardUsdLimit || experiment.configuredUsdLimit || 0).toFixed(2)),
+      metric('global USD', '$' + Number(status.state && status.state.globalUsdUsed || 0).toFixed(4) + ' / $' + Number(status.state && status.state.globalUsdLimit || 0).toFixed(2)),
+      metric('inhabitants', inhabitants.inhabitants.length),
+      metric('active', inhabitants.inhabitants.filter((item) => item.status === 'active').length),
+      metric('projects', (supervisor.projects || []).length),
+      metric('wakeups', supervisor.wakeCount || 0),
+      metric('events', chain.eventCount || 0),
+      metric('chain', chain.ok ? 'verified' : 'BROKEN')
+    );
+    const experimentBox = document.getElementById('experiment');
+    experimentBox.textContent = exp.status
+      ? 'Experiment ' + exp.id + ' is ' + exp.status + '. Spent $' + Number(expView.spentUsd || 0).toFixed(4) + ' of $' + Number(exp.hardUsdLimit || 0).toFixed(2) + '; ' + Math.floor(Number(expView.remainingSeconds || 0) / 3600) + ' hours remain. ' + (exp.stopReason || '')
+      : 'No experiment has been started. The configured defaults are ' + experiment.configuredHours + ' hours and $' + Number(experiment.configuredUsdLimit).toFixed(2) + '.';
+    const providerRows = document.getElementById('providers');
+    providerRows.replaceChildren();
+    for (const provider of providers.providers || []) {
+      const button = actionButton('Set weight', async () => {
+        const next = prompt('Weight for ' + provider.id + ' (0 disables, max 20)', provider.weight);
+        if (next === null) return;
+        await api('/api/admin/providers/' + encodeURIComponent(provider.id) + '/weight', {method:'POST', body:JSON.stringify({weight:Number(next)})});
+        refresh();
+      });
+      providerRows.append(row([esc(provider.id), esc(provider.model), esc(provider.weight), esc(provider.inputUsdPerMillion), esc(provider.outputUsdPerMillion), button]));
+    }
+    const inhabitantRows = document.getElementById('inhabitants');
+    inhabitantRows.replaceChildren();
+    for (const item of inhabitants.inhabitants) {
+      const next = item.status === 'active' ? 'paused' : 'active';
+      const button = actionButton(next === 'paused' ? 'Pause' : 'Activate', async () => {
+        if (!confirm('Set ' + item.id + ' to ' + next + '?')) return;
+        await api('/api/admin/inhabitants/' + encodeURIComponent(item.id) + '/status', {method:'POST', body:JSON.stringify({status:next})});
+        refresh();
+      }, next === 'paused');
+      inhabitantRows.append(row([esc(item.id), esc(item.name), esc(item.status), esc(item.habitatId), esc((item.model||{}).model), button]));
+    }
+    const projectRows = document.getElementById('projects');
+    projectRows.replaceChildren();
+    for (const project of supervisor.projects || []) {
+      const button = actionButton('Resume', async () => {
+        await api('/api/admin/projects/' + encodeURIComponent(project.id) + '/resume', {method:'POST'});
+        refresh();
+      });
+      projectRows.append(row([esc(project.id), esc(project.inhabitantId), esc(project.status), esc(project.steps), esc(project.objective || ''), button]));
+    }
+    const budgetRows = document.getElementById('budgets');
+    budgetRows.replaceChildren();
+    for (const budget of status.budgets || []) {
+      const button = actionButton('Edit limits', async () => {
+        const usd = prompt('USD limit for ' + budget.inhabitantId, budget.usdLimit);
+        if (usd === null) return;
+        const tokens = prompt('Token limit for ' + budget.inhabitantId, budget.tokenLimit);
+        if (tokens === null) return;
+        await api('/api/admin/budgets/' + encodeURIComponent(budget.inhabitantId), {method:'POST', body:JSON.stringify({usdLimit:Number(usd), tokenLimit:Number(tokens), activate:true})});
+        refresh();
+      });
+      budgetRows.append(row([esc(budget.inhabitantId), esc(budget.tokensUsed + ' / ' + budget.tokenLimit), esc('$' + Number(budget.usdUsed).toFixed(4) + ' / $' + Number(budget.usdLimit).toFixed(2)), esc(budget.status), button]));
+    }
+    const capabilityRows = document.getElementById('capabilities');
+    capabilityRows.replaceChildren();
+    for (const request of capabilities.requests || []) {
+      const actions = document.createElement('span');
+      if (request.status === 'proposed' || request.status === 'under_review') {
+        actions.append(actionButton('Approve', async () => {
+          const note = prompt('Independent approval note for ' + request.id);
+          if (!note) return;
+          await api('/api/admin/capabilities/' + encodeURIComponent(request.id) + '/decide', {method:'POST', body:JSON.stringify({status:'approved', reviewer:'operator', note:note})});
+          refresh();
+        }));
+        actions.append(actionButton('Reject', async () => {
+          const note = prompt('Rejection note for ' + request.id);
+          if (!note) return;
+          await api('/api/admin/capabilities/' + encodeURIComponent(request.id) + '/decide', {method:'POST', body:JSON.stringify({status:'rejected', reviewer:'operator', note:note})});
+          refresh();
+        }, true));
+      }
+      capabilityRows.append(row([esc(request.id), esc(request.inhabitantId), esc(request.title), esc(request.kind), esc(request.status), actions]));
+    }
+    document.getElementById('resources').textContent = JSON.stringify(resources.resources || {}, null, 2);
+    raw.textContent = JSON.stringify({status, inhabitants, capabilities, providers, experiment, resources}, null, 2);
+  } catch (error) {
+    state.textContent = 'operator error';
+    state.className = 'badge bad';
+    raw.textContent = String(error);
+  }
+}
+async function startExperiment() {
+  const hours = prompt('Experiment duration in hours', '168');
+  if (hours === null) return;
+  const usd = prompt('Hard experiment spending cap in USD', '3');
+  if (usd === null) return;
+  try { await api('/api/admin/experiment/start', {method:'POST', body:JSON.stringify({durationHours:Number(hours), hardUsdLimit:Number(usd)})}); refresh(); } catch (error) { alert(String(error)); }
+}
+async function stopExperiment() {
+  const reason = prompt('Reason for stopping the experiment');
+  if (!reason) return;
+  if (!confirm('Stop the bounded experiment? No new model calls will be admitted while the requirement is enabled.')) return;
+  try { await api('/api/admin/experiment/stop', {method:'POST', body:JSON.stringify({reason:reason})}); refresh(); } catch (error) { alert(String(error)); }
+}
+async function createInhabitant() {
+  const id = prompt('Inhabitant id (for example I-001)');
+  if (!id) return;
+  const name = prompt('Display name');
+  if (!name) return;
+  const habitatId = prompt('Habitat id (for example i-001)');
+  if (!habitatId) return;
+  try {
+    const result = await api('/api/admin/inhabitants', {method:'POST', body:JSON.stringify({id:id, name:name, habitatId:habitatId})});
+    alert('Inhabitant ' + result.inhabitant.id + ' created. Token shown once:\n' + result.token);
+    refresh();
+  } catch (error) { alert(String(error)); }
+}
+async function suspendAll() {
+  if (!confirm('Emergency suspension: pause every active inhabitant? Durable state is preserved.')) return;
+  try { await api('/api/admin/runtime/suspend', {method:'POST'}); refresh(); } catch (error) { alert(String(error)); }
+}
+async function resumeAll() {
+  if (!confirm('Resume every paused inhabitant subject to the configured budgets?')) return;
+  try { await api('/api/admin/runtime/resume', {method:'POST'}); refresh(); } catch (error) { alert(String(error)); }
+}
+if (token) refresh();
+</script>
+</body>
+</html>`;
+}
 export function dashboardHtml(): string {
   return `<!doctype html>
 <html lang="en">

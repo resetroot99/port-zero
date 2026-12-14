@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "protocol": "portzero.srp-bridge/1",
+  "version": "0.1.0",
+  "authority": "portzero-continuum",
+  "authentication": {
+    "type": "hmac-sha256",
+    "canonical": "v1\nkeyId\ntimestamp\nnonce\nMETHOD\npath?query\nsha256(body)",
+    "headers": ["x-srp-key-id", "x-srp-timestamp", "x-srp-nonce", "x-srp-signature"],
+    "clockSkewSeconds": 300
+  },
+  "endpoints": [
+    "POST /srp/v1/messages",
+    "GET /srp/v1/messages?humanId=&after=&limit=",
+    "GET /srp/v1/events?after=&limit=",
+    "GET /srp/v1/digest?humanId=&afterEvent=&afterMessage=&limit=",
+    "POST /srp/v1/presence",
+    "GET /srp/v1/inhabitants"
+  ],
+  "cursorSemantics": "append-only zero-based indices; a returned cursor is safe to persist"
+}

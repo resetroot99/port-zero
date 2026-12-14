@@ -27,3 +27,15 @@ sha256sum "${OUT}" > "${OUT}.sha256"
 echo "Wrote ${OUT}"
 echo "Wrote ${OUT}.sha256"
 echo "Included ${STATE_ROOT} (continuum store, habitat workspaces, and service data)."
+
+# Off-site replication is an operator-owned hook, not a hard-coded provider.
+# The hook receives the archive and its checksum as two arguments. It must be
+# an executable path; this avoids passing an operator string to a shell.
+if [[ -n "${PORTZERO_OFFSITE_SCRIPT:-}" ]]; then
+  if [[ ! -x "${PORTZERO_OFFSITE_SCRIPT}" ]]; then
+    echo "PORTZERO_OFFSITE_SCRIPT is not executable: ${PORTZERO_OFFSITE_SCRIPT}" >&2
+    exit 1
+  fi
+  "${PORTZERO_OFFSITE_SCRIPT}" "${OUT}" "${OUT}.sha256"
+  echo "Off-site hook completed for ${OUT}."
+fi

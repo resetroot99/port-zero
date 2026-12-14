@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { FrontierAgent } from "./agent";
+import { FrontierAgent, type FrontierContinuumTools } from "./agent";
 import type { HabitatManager } from "./habitat";
 
 const roots: string[] = [];
@@ -126,5 +126,153 @@ describe("frontier agent", () => {
     expect(result.status).toBe("paused");
     expect(result.pauseReason).toBe("max-tokens");
     expect(result.modelCalls).toBe(0);
+  });
+
+  it("injects a new human message once and preserves the reply path", async () => {
+    const root = temporaryRoot();
+    const prompts: string[] = [];
+    let calls = 0;
+    const continuum = {
+      listHumanMessages: async () => ({
+        ok: true as const,
+        messages: [
+          {
+            id: "msg-human-0001",
+            from: "human.ali",
+            fromName: "Ali Jakvani",
+            subject: "First contact",
+            body: "What are you building?",
+            thread: "thread-first-contact",
+          },
+        ],
+      }),
+    } as unknown as FrontierContinuumTools;
+    const agent = new FrontierAgent({
+      root,
+      manager: fakeManager(root),
+      continuum,
+      maxSteps: 4,
+      chat: {
+        provider: "test",
+        model: "test",
+        completeMessages: async (input) => {
+          prompts.push(input.messages.map((message) => message.content).join("\n"));
+          calls += 1;
+          return {
+            content:
+              calls === 1
+                ? JSON.stringify({
+                    thought: "Record an objective.",
+                    action: "objective.set",
+                    args: { objective: "Answer the human." },
+                  })
+                : JSON.stringify({
+                    thought: "Finish after replying.",
+                    action: "finish",
+                    args: { summary: "Replied to the human." },
+                  }),
+            promptHash: "a".repeat(64),
+            outputHash: "b".repeat(64),
+            inputTokens: 10,
+            outputTokens: 5,
+            latencyMs: 1,
+          };
+        },
+      },
+    });
+    const project = agent.createProject({ id: "P-004", inhabitantId: "I-004", habitatId: "H-004" });
+    const result = await agent.run(project, 3);
+    expect(result.status).toBe("completed");
+    expect(prompts[0]).toContain("A human has contacted you");
+    expect(prompts[0]).toContain("What are you building?");
+    expect(prompts[0]).toContain("human.ali");
+    expect(prompts[1].match(/A human has contacted you/g)).toHaveLength(1);
+    expect(result.seenHumanMessages).toEqual(["msg-human-0001"]);
+  });
+
+  it("reopens a completed project with a fresh budget window and objective prompt", async () => {
+    const root = temporaryRoot();
+    const agent = new FrontierAgent({
+      root,
+      manager: fakeManager(root),
+      chat: {
+        provider: "test",
+        model: "test",
+        completeMessages: async () => ({
+          content: JSON.stringify({ thought: "Finish this objective.", action: "finish", args: { summary: "First objective complete." } }),
+          promptHash: "a".repeat(64),
+          outputHash: "b".repeat(64),
+          inputTokens: 10,
+          outputTokens: 5,
+          latencyMs: 1,
+        }),
+      },
+    });
+    const project = agent.createProject({ id: "P-006", inhabitantId: "I-006", habitatId: "H-006" });
+    const completed = await agent.step(project);
+    expect(completed.status).toBe("completed");
+    expect(completed.summary).toBe("First objective complete.");
+    const resumed = agent.resumeProject("P-006");
+    expect(resumed.status).toBe("active");
+    expect(resumed.summary).toBeUndefined();
+    expect(resumed.budgetWindow?.modelCalls).toBe(0);
+    expect(resumed.history.at(-1)?.content).toContain("previous objective is complete");
+  });
+
+  it("re-injects a human message after a failed first model call", async () => {
+    const root = temporaryRoot();
+    const prompts: string[] = [];
+    let calls = 0;
+    const continuum = {
+      listHumanMessages: async () => ({
+        ok: true as const,
+        messages: [
+          {
+            id: "msg-human-0002",
+            from: "human.ali",
+            fromName: "Ali Jakvani",
+            subject: "First contact",
+            body: "Are you there?",
+            thread: "thread-first-contact",
+          },
+        ],
+      }),
+    } as unknown as FrontierContinuumTools;
+    const agent = new FrontierAgent({
+      root,
+      manager: fakeManager(root),
+      continuum,
+      maxSteps: 2,
+      chat: {
+        provider: "test",
+        model: "test",
+        completeMessages: async (input) => {
+          prompts.push(input.messages.map((message) => message.content).join("\n"));
+          calls += 1;
+          if (calls === 1) throw new Error("transient model failure");
+          return {
+            content: JSON.stringify({
+              thought: "Finish after seeing the human.",
+              action: "finish",
+              args: { summary: "Saw the human after retry." },
+            }),
+            promptHash: "a".repeat(64),
+            outputHash: "b".repeat(64),
+            inputTokens: 10,
+            outputTokens: 5,
+            latencyMs: 1,
+          };
+        },
+      },
+    });
+    const project = agent.createProject({ id: "P-005", inhabitantId: "I-005", habitatId: "H-005" });
+    const failed = await agent.step(project);
+    expect(failed.status).toBe("failed");
+    expect(failed.seenHumanMessages).toEqual([]);
+    agent.resumeProject("P-005");
+    const retried = await agent.step(agent.loadProject("P-005"));
+    expect(retried.status).toBe("completed");
+    expect(prompts[1]).toContain("Are you there?");
+    expect(retried.seenHumanMessages).toEqual(["msg-human-0002"]);
   });
 });

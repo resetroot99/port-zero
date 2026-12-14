@@ -17,3 +17,6 @@ dist/
 
 # Genesis V local continuum state
 .portzero-continuum/
+
+# Generated 20i static deployment artifacts
+deploy/20i/out/

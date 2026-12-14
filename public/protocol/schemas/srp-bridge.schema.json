@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/srp-bridge.schema.json",
+  "title": "SRP Bridge Capability Handshake",
+  "description": "The authenticated handshake returned by the Port Zero SRP bridge at GET /srp/v1/capabilities. The bridge is a host-local protocol translator with its own HMAC credential; it is not a second state store and is never exposed through the public reverse proxy.",
+  "type": "object",
+  "required": [
+    "ok",
+    "protocol",
+    "version",
+    "authority",
+    "authentication",
+    "endpoints",
+    "cursorSemantics"
+  ],
+  "properties": {
+    "ok": {
+      "const": true
+    },
+    "protocol": {
+      "const": "portzero.srp-bridge/1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "authority": {
+      "const": "portzero-continuum"
+    },
+    "authentication": {
+      "type": "object",
+      "required": [
+        "type",
+        "canonical",
+        "headers",
+        "clockSkewSeconds"
+      ],
+      "properties": {
+        "type": {
+          "const": "hmac-sha256"
+        },
+        "canonical": {
+          "const": "v1\nkeyId\ntimestamp\nnonce\nMETHOD\npath?query\nsha256(body)"
+        },
+        "headers": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "x-srp-key-id",
+              "x-srp-timestamp",
+              "x-srp-nonce",
+              "x-srp-signature"
+            ]
+          }
+        },
+        "clockSkewSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        }
+      },
+      "additionalProperties": false
+    },
+    "endpoints": {
+      "type": "array",
+      "minItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "cursorSemantics": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

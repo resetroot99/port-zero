@@ -51,6 +51,50 @@ export class ContinuumTools implements FrontierContinuumTools {
     return { ok: true, messages };
   }
 
+  async listHumanMessages(input: { inhabitantId: string; limit?: number }): Promise<{
+    ok: true;
+    messages: Array<{
+      id: string;
+      from: string;
+      fromName?: string;
+      subject: string;
+      body: string;
+      thread: string;
+    }>;
+  }> {
+    const messages = this.store
+      .listMessages(input.inhabitantId, { box: "inbox", limit: input.limit ?? 20 })
+      .filter((message) => message.fromKind === "human")
+      .map((message) => ({
+        id: message.id,
+        from: message.from,
+        fromName: message.fromName,
+        subject: message.subject,
+        body: message.body,
+        thread: message.thread,
+      }));
+    return { ok: true, messages };
+  }
+
+  async replyToHuman(input: {
+    inhabitantId: string;
+    humanId: string;
+    humanName?: string;
+    subject: string;
+    body: string;
+    thread?: string;
+  }): Promise<Record<string, unknown>> {
+    const message = this.store.createReplyToHuman({
+      fromInhabitantId: input.inhabitantId,
+      humanId: input.humanId,
+      humanName: input.humanName,
+      subject: input.subject,
+      body: input.body,
+      thread: input.thread,
+    });
+    return { ok: true, message };
+  }
+
   async requestCapability(input: {
     inhabitantId: string;
     title: string;

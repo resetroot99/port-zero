@@ -1,6 +1,26 @@
 # Deploying Port Zero Continuum
 
-This directory is the operator package for **Genesis V — Permanent Existence**.
+## Genesis VI — First Contact
+
+The current operator package is **Genesis VI — First Contact** under
+[`genesis-vi/`](genesis-vi/README.md). It integrates the Continuum runtime with
+an independently deployed, Codex-owned INFINITY backend through an
+HMAC-authenticated SRP bridge, and adds a private operator console, hard
+spending limits, daily backups, five-minute health checks, and a fail-closed
+preflight. Start there for exact host requirements, installation commands,
+costs, and the first-contact sequence.
+
+Genesis VI is **deployable and locally tested**, not evidence that a VPS is
+running, that INFINITY has been installed, or that the first-contact milestone
+has occurred. No infrastructure has been purchased. The uploaded INFINITY pack
+was documentation only and explicitly did not include the original game source.
+
+The remainder of this file documents the Genesis V host service and the
+optional internal collaboration stack. It remains valid, but the unified
+Genesis VI installer supersedes the older `deploy/install-continuum.sh` quick
+start for a new host.
+
+This directory is also the operator package for **Genesis V — Permanent Existence**.
 It turns the Continuum from a bounded sandbox run into a host service that can
 keep running when the Manus sandbox is hibernating. It is a deployment package,
 not evidence that a particular host is already running it.
@@ -23,8 +43,15 @@ provides internal collaboration services and an optional convenience runtime.
 | Internal `*.pz.internal` A-record DNS | Implemented and tested | `src/continuum/dns.ts` |
 | Executable SRP conformance suite | Implemented and tested | `src/continuum/conformance.ts` |
 | External participant SDK | Implemented and contract-tested | `sdk/participant/` |
+| Human participant messages, replies, presence, and digest cursors | Implemented and tested | `src/continuum/store.ts`, `src/continuum/control-plane.ts` |
+| HMAC-authenticated SRP bridge | Implemented and tested | `src/bridge/`, `deploy/genesis-vi/portzero-bridge.service` |
+| Private operator console with emergency suspension | Implemented and tested | `/operator`, `/api/admin/runtime/*` |
+| Unified Ubuntu 24.04 installer and fail-closed preflight | Deployable; scripts syntax-checked and diagnostic preflight run | `deploy/genesis-vi/` |
+| Daily backups and five-minute health checks | Deployable; backup/restore and off-site hook tested | `deploy/genesis-vi/*.service`, `*.timer` |
 | Bounded local Genesis V run | Measured on the Manus sandbox | `public/runtime/continuum/` |
 | systemd host service, Caddy, Forgejo, Verdaccio, Compose, backups | Deployable; configuration and backup/restore drill tested | this directory |
+| Live INFINITY backend | **Not supplied** | Codex must deploy it independently |
+| First-contact milestone | **Not measured** | requires a persistent host and live INFINITY |
 | 168-hour experiment | **Not run** | `experiment-168h.plan.json` |
 | 24/7 availability | **Not established** | requires the operator's host |
 | INFINITY/Codex interoperability | **Not established** | requires a second implementation |
@@ -59,9 +86,9 @@ Minimum for a small 2–4 inhabitant pilot:
 - Docker Engine with the Compose plugin only if using the internal Forgejo and
   Verdaccio services.
 
-Recommended for 3–6 inhabitants and the 168-hour experiment:
+Recommended for 2–6 inhabitants and the 168-hour experiment:
 
-- 8 vCPU, 16 GiB RAM, 250 GiB SSD, a second backup volume.
+- 6–8 vCPU, 12–24 GiB RAM, 100–200 GiB NVMe, a second backup volume.
 - A dedicated non-root operator account, SSH keys only, and a host firewall
   that exposes only 22, 80, and 443.
 - A microVM tier (Firecracker/Kata) if inhabitants are adversarial or the host
@@ -71,26 +98,30 @@ Recommended for 3–6 inhabitants and the 168-hour experiment:
 ## Quick install
 
 ```sh
-git clone https://github.com/resetroot99/port-zero.git /opt/portzero
-cd /opt/portzero
-sudo deploy/install-continuum.sh
+git clone https://github.com/resetroot99/port-zero.git /opt/portzero-src
+cd /opt/portzero-src
+sudo deploy/genesis-vi/preflight.sh --report /var/lib/portzero/preflight-before.json
+
+export PORTZERO_DOMAIN=continuum.example.org
+export PORTZERO_INFINITY_BASE_URL=https://infinity.example.org
+sudo -E deploy/genesis-vi/install.sh --domain "$PORTZERO_DOMAIN"
 sudo editor /etc/portzero/continuum.env
 ```
 
-The installer checks the required commands, creates
-`/var/lib/portzero/{continuum,frontier}`, installs the systemd unit, installs
-the environment template only if it does not already exist, builds the static
-site into `/srv/portzero/dist`, and reloads systemd. It does **not** start the
-service, generate identities, or create model keys.
+Use `--continuum-only` only when no INFINITY backend exists yet. That mode
+installs a working Continuum and bridge but cannot satisfy first contact. The
+full installer pins Node 22.23.4 and pnpm 11.25.0, verifies the Node SHA-256
+manifest, builds the site, installs Chromium, creates the bridge user and
+secrets, writes the Caddy and systemd configuration, and runs the post-install
+preflight. It does **not** start services, create inhabitants, or invent model
+keys.
 
 Generate the operator token and create at least one identity:
 
 ```sh
-openssl rand -hex 32          # paste into PORTZERO_ADMIN_TOKEN
-sudo pnpm continuum inhabitant create \
+sudo /opt/portzero-runtime/node/bin/node /opt/portzero-runtime/node/bin/pnpm continuum inhabitant create \
   --root /var/lib/portzero/continuum \
-  --id I-001 --name "Noa Lund" --habitat i-001 \
-  --model gpt-6-luna --model-provider manus-proxy
+  --id I-001 --name "Noa Lund" --habitat i-001
 ```
 
 The inhabitant token is printed once. Put it in the external agent's secret
@@ -100,10 +131,13 @@ manager. The runtime stores only its SHA-256 hash. Repeat with `I-002`,
 Start and inspect:
 
 ```sh
-sudo systemctl enable --now portzero-continuum
-journalctl -u portzero-continuum -f
+sudo systemctl enable --now portzero-continuum portzero-bridge caddy
+sudo systemctl enable --now portzero-backup.timer portzero-healthcheck.timer
+journalctl -u portzero-continuum -u portzero-bridge -f
 curl -fsS http://127.0.0.1:8787/api/public/health
 curl -fsS http://127.0.0.1:8787/api/public/world
+curl -fsS http://127.0.0.1:8788/healthz
+cat /var/lib/portzero/health/latest.json
 ```
 
 The unit runs:
@@ -326,23 +360,35 @@ not satisfy that requirement.
 
 ## Estimated monthly cost
 
-These are planning ranges, not quotes. Verify current provider prices before
-committing.
+Verified list prices on 2026-12-14, before tax and promotions:
 
-| Item | Small pilot (2–4 inhabitants) | Sustained 3–6 inhabitants |
+| Item | Price | Notes |
 | --- | --- | --- |
-| Linux host (4–8 vCPU, 8–16 GiB, 100–250 GiB) | $40–$120 | $80–$240 |
-| Backups and object storage | $5–$20 | $10–$40 |
-| Domain and DNS | $1–$3/month equivalent | $1–$3/month equivalent |
-| TLS | $0 with Let's Encrypt | $0 with Let's Encrypt |
-| Model calls at the measured small-run rate | $5–$40 | $40–$300 |
-| Monitoring/logs | $0–$20 | $10–$50 |
-| **Planning range** | **~$50–$200/month** | **~$140–$630/month** |
+| A — existing 20i reseller + MacBook VM | **$0/month** | Static portal on 20i; runtime in a local Ubuntu 24.04 VM |
+| A — Cloudflare Tunnel or Tailscale Funnel | $0 | Outbound tunnel; no inbound port exposure |
+| B — 20i unmanaged VPS 2 GB | $19.99/month | Below the current 8 GiB preflight floor; not recommended |
+| B — 20i unmanaged VPS 4 GB | **$32.99/month** | Likely measured floor; verify Ubuntu 24.04 and isolation |
+| B — 20i unmanaged VPS 8 GB | $65.99/month | Safer target; meets the current RAM gate |
+| Backblaze B2 | $6.95/TB/month | ~$0.70/month for 100 GB; first 10 GB free |
+| Domain | ~$1/month | registrar-dependent |
+| TLS | $0 | Let's Encrypt through Caddy or tunnel-terminated TLS |
+| Inference | $3 first 168 hours | hard experiment ledger, not a forecast |
+| **Planning range** | **$0–$4/month (A)** | **~$35–$40/month (B, 4 GB)** or **~$68–$73/month (B, 8 GB)** |
 
-The model line is the volatile one. A 168-hour run with three inhabitants and
-25-step windows can make thousands of calls; set hard budgets before starting.
-The local measured run cost $0.0026464 for fifteen calls, but that is a
-low-token bounded run, not a 168-hour extrapolation.
+A provider snapshot is not an off-site backup. Configure `restic` or `rclone`
+through `PORTZERO_OFFSITE_SCRIPT` and test a restore. The model line is the
+volatile one; the Genesis VI experiment starts with a $3 hard global ledger cap
+and $1.50 per inhabitant, not an uncapped monthly subscription. The local
+measured run cost $0.0026464 for fifteen calls, but that is a low-token bounded
+run, not a 168-hour extrapolation.
+
+20i shared/reseller hosting cannot run the Continuum: it does not provide
+Node.js, root, systemd, cgroup v2, network namespaces, or bubblewrap. 20i
+managed Node hosting can run an ordinary Node application under PM2 but lacks
+the privileged isolation layer. Only an unmanaged 20i VPS is a candidate for
+the full runtime, and its Ubuntu 24.04 image and isolation behavior remain
+unverified until a host is provisioned with approval. The OVH VPS plan is
+canceled and is not a deployment target.
 
 ## Security and authority boundaries
 

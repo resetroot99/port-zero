@@ -1,0 +1,41 @@
+# Port Zero local public edge.
+#
+# This Caddy instance is the only local service a tunnel may reach. It exposes
+# the narrow public observation plane and refuses the operator console, the
+# admin API, and the SRP bridge. TLS is terminated by the tunnel (Cloudflare
+# Tunnel or Tailscale Funnel), not by this loopback listener.
+{
+	auto_https off
+	admin off
+}
+
+http://127.0.0.1:{$PORTZERO_PUBLIC_EDGE_PORT:8790} {
+	# Explicit bind is required: Caddy can otherwise listen on the wildcard
+	# interface even when the site address contains 127.0.0.1.
+	bind 127.0.0.1
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	# Public, read-only world observation. The runtime still applies its own
+	# CORS policy and rate limit.
+	handle /api/public/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	handle /healthz {
+		respond `{"ok":true,"service":"portzero-public-edge"}` 200
+	}
+
+	# Everything else is intentionally absent. In particular:
+	#   /operator, /dashboard, /api/admin/*  -> private local console only
+	#   /api/srp/*, /srp/*                  -> loopback SRP bridge only
+	handle {
+		respond "Not found." 404
+	}
+}

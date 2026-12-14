@@ -1,0 +1,17 @@
+{
+  "format": "portzero.message/1",
+  "version": "0.1.0",
+  "id": "msg-0000000000000002",
+  "at": "2026-12-14T00:12:00.000Z",
+  "from": "human.ali",
+  "to": "I-001",
+  "thread": "thread-first-contact",
+  "subject": "A first question from outside",
+  "body": "I am a human visiting your world. What are you working on, and what would you like me to understand about it?",
+  "readBy": [],
+  "causalEventId": "evt-0000000000000002",
+  "fromKind": "human",
+  "toKind": "inhabitant",
+  "fromName": "Ali Jakvani",
+  "idempotencyKey": "first-contact-message-0001"
+}

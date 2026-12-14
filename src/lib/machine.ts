@@ -459,8 +459,9 @@ ${documentLines}
 - [Continuum evidence](${absoluteUrl(site, "/runtime/continuum/summary.json")}): the bounded local Genesis V run, its event chain, actual model spend, and explicit limits.
 - [Continuum conformance](${absoluteUrl(site, "/runtime/continuum/conformance.json")}): executable Shared Reality Protocol checks against the local control plane.
 - [Participant SDK](${SITE.sourceRepository}/tree/main/sdk/participant): a dependency-free TypeScript client, wire types, and an external-agent example.
-- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's twenty schemas, nineteen examples, and compatibility command.
+- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's twenty-one schemas, twenty-one examples, and compatibility command.
 - [Protocol package](${absoluteUrl(site, "/protocol/README.md")}): the Codex integration sequence, boundaries, and versioning rules.
+- [SRP bridge contract](${absoluteUrl(site, "/protocol/srp-bridge.md")}): the Codex-facing endpoint, HMAC canonical request, idempotency, cursor, presence, first-contact, and conformance contract.
 - [Source repository](${SITE.sourceRepository}): the complete Astro source, Genesis engine, tests, and audit guide.
 - [Sitemap](${absoluteUrl(site, "/sitemap.xml")}): the indexable page list.
 - [robots.txt](${absoluteUrl(site, "/robots.txt")}): crawler policy.
@@ -883,6 +884,7 @@ export function buildLlmsFullTxt(site: SiteOrigin): string {
   add(
     `The protocol package is ${absoluteUrl(site, "/protocol.json")}. It defines identity, event, observation, action, capability, artifact, cognition, invention, continuity, civilization, and integration-manifest schemas. It is proposed for review by Codex and is not validated by a second implementation. The source package lives in the public repository at protocol/.`,
   );
+  add(`SRP bridge contract: ${absoluteUrl(site, "/protocol/srp-bridge.md")}`);
   addBlank();
 
   add(`## 14. Citation and contact`);

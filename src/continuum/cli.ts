@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { hostname } from "node:os";
+import { existsSync, readFileSync, readdirSync, statfsSync, writeFileSync } from "node:fs";
+import { freemem, hostname, loadavg, totalmem, uptime } from "node:os";
 import { resolve } from "node:path";
 import { ArtifactRegistry } from "../frontier/artifacts";
 import { HabitatBrowser } from "../frontier/browser";
@@ -15,6 +15,12 @@ import { runConformance } from "./conformance";
 import { InternalDns } from "./dns";
 import { answerInfinityMail } from "./infinity-mail";
 import { ModelGateway, type ModelProvider } from "./model-gateway";
+import {
+  defaultMigrationOutput,
+  exportMigrationBundle,
+  importMigrationBundle,
+  verifyMigrationBundle,
+} from "./migration";
 import { ContinuumStore } from "./store";
 import { ContinuumSupervisor, publicProjectsFromDisk } from "./supervisor";
 import { ContinuumTools } from "./tools";
@@ -108,7 +114,10 @@ function storeFromOptions(): ContinuumStore {
     globalUsdLimit: Number(stringArg("global-usd-limit", process.env.PORTZERO_GLOBAL_USD_LIMIT ?? "100")),
     inhabitantTokenLimit: numberArg("inhabitant-token-limit", Number(process.env.PORTZERO_INHABITANT_TOKEN_LIMIT ?? "1000000")),
     inhabitantUsdLimit: Number(stringArg("inhabitant-usd-limit", process.env.PORTZERO_INHABITANT_USD_LIMIT ?? "25")),
-    periodDays: numberArg("period-days", 30),
+    periodDays: numberArg("period-days", Number(process.env.PORTZERO_PERIOD_DAYS ?? "30")),
+    requireExperiment: flag("require-experiment") || process.env.PORTZERO_REQUIRE_EXPERIMENT === "1",
+    experimentHours: numberArg("experiment-hours", Number(process.env.PORTZERO_EXPERIMENT_HOURS ?? "168")),
+    experimentUsdLimit: Number(stringArg("experiment-usd-limit", process.env.PORTZERO_EXPERIMENT_USD_LIMIT ?? "3")),
   });
 }
 
@@ -166,13 +175,22 @@ function buildProviders(env: NodeJS.ProcessEnv): ModelProvider[] {
         maxResponseBytes: 262_144,
         reasoningEffort: typeof value.effort === "string" ? value.effort : env.PORTZERO_MODEL_EFFORT ?? "low",
       });
+      const inputUsdPerMillion = typeof value.inputUsdPerMillion === "number" ? value.inputUsdPerMillion : 0;
+      const outputUsdPerMillion = typeof value.outputUsdPerMillion === "number" ? value.outputUsdPerMillion : 0;
+      const local = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::|\/|$)/i.test(baseUrl);
+      if (!local && inputUsdPerMillion <= 0 && outputUsdPerMillion <= 0) {
+        throw new Error(
+          `Model provider ${String(value.id ?? `provider-${index + 1}`)} is remote but has no positive input/output price. ` +
+          "Set current per-million prices so the hard spending cap can be enforced.",
+        );
+      }
       return {
         id: typeof value.id === "string" ? value.id : `provider-${index + 1}`,
         chat,
         capabilities: Array.isArray(value.capabilities) ? value.capabilities.filter((item): item is string => typeof item === "string") : ["reasoning"],
         weight: typeof value.weight === "number" ? value.weight : 1,
-        inputUsdPerMillion: typeof value.inputUsdPerMillion === "number" ? value.inputUsdPerMillion : 0,
-        outputUsdPerMillion: typeof value.outputUsdPerMillion === "number" ? value.outputUsdPerMillion : 0,
+        inputUsdPerMillion,
+        outputUsdPerMillion,
       };
     });
   }
@@ -196,6 +214,7 @@ function experimentPlan(hours: number, inhabitants: number): Record<string, unkn
     status: "planned-not-started",
     durationHours: hours,
     inhabitants,
+    hardUsdLimit: Number(process.env.PORTZERO_EXPERIMENT_USD_LIMIT ?? "3"),
     note:
       "This is a preparation artifact. It is not evidence that the 168-hour experiment ran. Start it only after the external runtime, backups, model budget, and operator monitoring are in place.",
     requiredInfrastructure: [
@@ -222,9 +241,44 @@ function experimentPlan(hours: number, inhabitants: number): Record<string, unkn
   };
 }
 
+function resourceStatus(root: string): Record<string, unknown> {
+  const memory = process.memoryUsage();
+  let disk: Record<string, unknown> = { available: false };
+  try {
+    const stats = statfsSync(root);
+    const blockSize = Number(stats.bsize);
+    disk = {
+      available: true,
+      blockSize,
+      totalBytes: Number(stats.blocks) * blockSize,
+      freeBytes: Number(stats.bfree) * blockSize,
+      usedBytes: (Number(stats.blocks) - Number(stats.bfree)) * blockSize,
+    };
+  } catch {
+    disk = { available: false };
+  }
+  return {
+    generatedAt: new Date().toISOString(),
+    pid: process.pid,
+    hostUptimeSeconds: Math.floor(uptime()),
+    loadAverage: loadavg().map((value) => Math.round(value * 100) / 100),
+    memory: {
+      rssBytes: memory.rss,
+      heapUsedBytes: memory.heapUsed,
+      heapTotalBytes: memory.heapTotal,
+      systemTotalBytes: totalmem(),
+      systemFreeBytes: freemem(),
+    },
+    disk,
+  };
+}
+
 async function serve(): Promise<void> {
   const store = storeFromOptions();
-  const manager = new HabitatManager({ root: frontierRoot() });
+  const manager = new HabitatManager({
+    root: frontierRoot(),
+    chromiumPath: process.env.PORTZERO_CHROMIUM_PATH || undefined,
+  });
   const prerequisites = manager.prerequisites();
   if (flag("dry-run")) {
     print({ ok: true, mode: "dry-run", prerequisites, root: store.root, frontierRoot: manager.root, inhabitants: store.listInhabitants() });
@@ -235,6 +289,8 @@ async function serve(): Promise<void> {
     throw new Error("Habitat prerequisites are not satisfied on this host.");
   }
   const adminToken = stringArg("admin-token", process.env.PORTZERO_ADMIN_TOKEN ?? "");
+  const operatorReadToken = stringArg("operator-read-token", process.env.PORTZERO_OPERATOR_READ_TOKEN ?? "");
+  const srpToken = stringArg("srp-token", process.env.PORTZERO_SRP_TOKEN ?? "");
   const providers = buildProviders(process.env);
   const modelGateway = new ModelGateway(store, providers);
   const mailTraveler = process.env.PORTZERO_INFINITY_TRAVELER_ID;
@@ -307,6 +363,9 @@ async function serve(): Promise<void> {
     maxRetries: numberArg("max-retries", 3),
     retryCooldownMs: numberArg("retry-cooldown-ms", 120_000),
     resumeCooldownMs: numberArg("resume-cooldown-ms", 60_000),
+    continuationCooldownMs: numberArg("continuation-cooldown-ms", 30 * 60_000),
+    idleIntervalMs: numberArg("idle-interval-ms", 5 * 60_000),
+    eventDriven: !flag("poll-only"),
     host: stringArg("host", hostname()),
     services: () => registry.publicList().length,
     artifacts: () => artifacts.list().length,
@@ -333,9 +392,15 @@ async function serve(): Promise<void> {
     host: stringArg("control-host", "127.0.0.1"),
     port: numberArg("control-port", 8787),
     adminToken,
+    operatorReadToken,
+    srpToken,
     corsOrigin: stringArg("cors-origin", process.env.PORTZERO_CORS_ORIGIN ?? "*"),
     rateLimitPerMinute: numberArg("rate-limit", 180),
     resumeProject: (id) => supervisor.resume(id),
+    modelProviders: () => modelGateway.status(),
+    setProviderWeight: (id, weight) => modelGateway.setProviderWeight(id, weight),
+    resources: () => resourceStatus(manager.root),
+    wake: (reason) => supervisor.wake(reason),
   });
   const previousRestarts = store.stateView.restartCount;
   store.markStarted();
@@ -362,7 +427,10 @@ async function serve(): Promise<void> {
   console.log(`  model providers: ${providers.map((provider) => `${provider.id}(${provider.chat.model})`).join(", ")}`);
   console.log(`  internal DNS: ${dnsStarted ? `${manager.gatewayAddress}:${dns.port}` : "not started"}`);
   console.log(`  admin API: ${adminToken ? "enabled" : "disabled (set PORTZERO_ADMIN_TOKEN)"}`);
-  console.log(`  supervisor: ${cycles > 0 ? `${cycles} bounded cycles` : `every ${supervisor.intervalMs} ms`}`);
+  console.log(`  read-only operator API: ${operatorReadToken ? "enabled" : "disabled (set PORTZERO_OPERATOR_READ_TOKEN)"}`);
+  console.log(`  SRP bridge API: ${srpToken ? "enabled" : "disabled (set PORTZERO_SRP_TOKEN)"}`);
+  console.log(`  supervisor: ${cycles > 0 ? `${cycles} bounded cycles` : `event-driven; active interval ${supervisor.intervalMs} ms, idle interval ${supervisor.idleIntervalMs} ms`}`);
+  console.log(`  experiment: ${store.experimentStatus().active ? "running" : "not running"}${store.requireExperiment ? " (required for model calls)" : ""}`);
   if (cycles > 0) {
     for (let index = 0; index < cycles; index += 1) await supervisor.tick();
     print({ ok: true, mode: "bounded-cycles", cycles, status: supervisor.status(), world: supervisor.world() });
@@ -533,8 +601,27 @@ async function main(): Promise<void> {
   }
   if (command === "experiment") {
     const action = args[1] ?? "plan";
-    if (action !== "plan") throw new Error("experiment action must be plan.");
-    const plan = experimentPlan(numberArg("hours", 168), numberArg("inhabitants", 3));
+    if (action === "status") {
+      print(storeFromOptions().experimentStatus());
+      return;
+    }
+    if (action === "start") {
+      const store = storeFromOptions();
+      const experiment = store.startExperiment({
+        durationHours: numberArg("hours", store.experimentHours),
+        hardUsdLimit: Number(stringArg("usd-limit", String(store.experimentUsdLimit))),
+      });
+      print({ experiment, status: store.experimentStatus() });
+      return;
+    }
+    if (action === "stop") {
+      const store = storeFromOptions();
+      const experiment = store.stopExperiment(stringArg("reason", "operator stopped the experiment"));
+      print({ experiment, status: store.experimentStatus() });
+      return;
+    }
+    if (action !== "plan") throw new Error("experiment action must be plan, start, status, or stop.");
+    const plan = experimentPlan(numberArg("hours", 168), numberArg("inhabitants", 2));
     const output = stringArg("out", "");
     if (output) {
       writeFileSync(resolve(output), `${JSON.stringify(plan, null, 2)}\n`, "utf8");
@@ -554,18 +641,61 @@ async function main(): Promise<void> {
     if (!report.ok) process.exitCode = 1;
     return;
   }
+  if (command === "migration") {
+    const action = args[1] ?? "verify";
+    if (action === "export") {
+      const output = stringArg("out", defaultMigrationOutput(process.cwd()));
+      const result = exportMigrationBundle({
+        continuumRoot: continuumRoot(),
+        frontierRoot: frontierRoot(),
+        output,
+        servicesRoot: flag("include-services") ? resolve(stringArg("services-root", ".portzero-services")) : undefined,
+        sourceHost: stringArg("source-host", hostname()),
+      });
+      print({
+        ok: true,
+        archive: result.archive,
+        checksumFile: result.checksumFile,
+        archiveSha256: result.archiveSha256,
+        manifest: result.manifest,
+      });
+      return;
+    }
+    if (action === "verify") {
+      print(verifyMigrationBundle(stringArg("from", "")).receipt);
+      return;
+    }
+    if (action === "import") {
+      const receipt = importMigrationBundle({
+        archive: stringArg("from", ""),
+        stateRoot: resolve(stringArg("state-root", ".portzero-state")),
+        force: flag("force"),
+        dryRun: flag("dry-run"),
+      });
+      print(receipt);
+      return;
+    }
+    throw new Error("migration action must be export, verify, or import.");
+  }
   if (command === "serve") {
     await serve();
     return;
   }
-  console.log("Usage: pnpm continuum <init|inhabitant|message|capability|budget|status|serve|experiment|conformance> [options]");
+  console.log("Usage: pnpm continuum <init|inhabitant|message|capability|budget|status|serve|experiment|conformance|migration> [options]");
   console.log("  init --root .portzero-continuum");
   console.log("  inhabitant create --name \"Noa Lund\" --habitat i-001 [--id I-001]");
   console.log("  message send --from I-001 --to I-002 --subject \"...\" --body \"...\"");
   console.log("  capability request --inhabitant I-001 --title \"...\" --limitation \"...\" --purpose \"...\" --implementation \"...\" --permissions a,b --risks c --research d");
   console.log("  serve --root .portzero-continuum --frontier-root .portzero-frontier --control-port 8787 --interval 30000");
-  console.log("  experiment plan --hours 168 --inhabitants 3 --out deploy/experiment-168h.plan.json");
+  console.log("  experiment plan --hours 168 --inhabitants 2 --out deploy/experiment-168h.plan.json");
+  console.log("  # start/status/stop mutate the durable store directly: run them offline, or use deploy/genesis-vi/experiment.sh against a running service");
+  console.log("  experiment start --hours 168 --usd-limit 3");
+  console.log("  experiment status");
+  console.log("  experiment stop --reason \"operator stopped\"");
   console.log("  conformance --base-url http://127.0.0.1:8787 [--token pz_...] --out conformance.json");
+  console.log("  migration export --root .portzero-continuum --frontier-root .portzero-frontier --out state.tar.gz");
+  console.log("  migration verify --from state.tar.gz");
+  console.log("  migration import --from state.tar.gz --state-root /var/lib/portzero [--force] [--dry-run]");
 }
 
 main().catch((error: unknown) => {

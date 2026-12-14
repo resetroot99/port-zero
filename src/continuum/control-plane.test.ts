@@ -28,10 +28,11 @@ function makeStore(): { store: ContinuumStore; firstToken: string; secondToken: 
   return { store, firstToken: first.token, secondToken: second.token };
 }
 
-async function plane(store: ContinuumStore): Promise<ContinuumControlPlane> {
+async function plane(store: ContinuumStore, options: { operatorReadToken?: string } = {}): Promise<ContinuumControlPlane> {
   const control = new ContinuumControlPlane({
     store,
     adminToken: "admin-test-token",
+    operatorReadToken: options.operatorReadToken,
     host: "127.0.0.1",
     port: 0,
     rateLimitPerMinute: 10_000,
@@ -149,5 +150,65 @@ describe("continuum control plane", () => {
     const list = await fetch(`${base}/api/admin/inhabitants`, { headers: { authorization: "Bearer admin-test-token" } });
     const listed = (await list.json()) as { inhabitants: { tokenHash?: string }[] };
     expect(JSON.stringify(listed)).not.toContain("tokenHash");
+  });
+
+  it("serves a private operator console and suspends every active inhabitant", async () => {
+    const { store } = makeStore();
+    const control = await plane(store);
+    const base = `http://${control.address.host}:${control.address.port}`;
+    const page = await fetch(`${base}/operator`);
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    expect(html).toContain("Private operator console");
+    expect(html).toContain("Suspend all inhabitants");
+    expect(html).not.toContain("admin-test-token");
+
+    const denied = await fetch(`${base}/api/admin/runtime/suspend`, { method: "POST" });
+    expect(denied.status).toBe(401);
+    const suspended = await fetch(`${base}/api/admin/runtime/suspend`, {
+      method: "POST",
+      headers: { authorization: "Bearer admin-test-token" },
+    });
+    expect(suspended.status).toBe(200);
+    const suspendedBody = (await suspended.json()) as { suspended: string[] };
+    expect(suspendedBody.suspended.sort()).toEqual(["I-001", "I-002"]);
+    expect(store.listInhabitants().every((entry) => entry.status === "paused")).toBe(true);
+    expect(store.eventCount("runtime.suspended")).toBe(1);
+
+    const resumed = await fetch(`${base}/api/admin/runtime/resume`, {
+      method: "POST",
+      headers: { authorization: "Bearer admin-test-token" },
+    });
+    expect(resumed.status).toBe(200);
+    expect(store.listInhabitants().every((entry) => entry.status === "active")).toBe(true);
+    expect(store.eventCount("runtime.resumed")).toBe(1);
+  });
+
+  it("separates read-only operator access from mutating controls", async () => {
+    const { store } = makeStore();
+    const control = await plane(store, { operatorReadToken: "read-test-token" });
+    const base = `http://${control.address.host}:${control.address.port}`;
+    const status = await fetch(`${base}/api/admin/status`, {
+      headers: { authorization: "Bearer read-test-token" },
+    });
+    expect(status.status).toBe(200);
+    const denied = await fetch(`${base}/api/admin/runtime/suspend`, {
+      method: "POST",
+      headers: { authorization: "Bearer read-test-token" },
+    });
+    expect(denied.status).toBe(401);
+    const started = await fetch(`${base}/api/admin/experiment/start`, {
+      method: "POST",
+      headers: { authorization: "Bearer admin-test-token", "content-type": "application/json" },
+      body: JSON.stringify({ durationHours: 168, hardUsdLimit: 3 }),
+    });
+    expect(started.status).toBe(201);
+    const startedBody = (await started.json()) as { status: { active: boolean; remainingUsd: number } };
+    expect(startedBody.status.active).toBe(true);
+    expect(startedBody.status.remainingUsd).toBe(3);
+    const experiment = await fetch(`${base}/api/admin/experiment`, {
+      headers: { authorization: "Bearer read-test-token" },
+    });
+    expect(experiment.status).toBe(200);
   });
 });
