@@ -50,6 +50,9 @@ export function connectJourney(
   const imprintStatus = element<HTMLElement>('imprint-status');
   const forgeStatus = element<HTMLElement>('architect-status');
   const leaveForge = element<HTMLButtonElement>('architect-leave');
+  const portZeroPanel = element<HTMLDetailsElement>('port-zero-archive');
+  const portZeroStatus = element<HTMLElement>('port-zero-status');
+  const portZeroRecord = element<HTMLElement>('port-zero-record');
 
   let token = '';
   let snapshot: ConnectedSnapshot | null = null;
@@ -58,6 +61,7 @@ export function connectJourney(
   let requestId = 0;
   let mcpVersion: string | null = null;
   let available = false;
+  let portZeroAvailable = false;
 
   async function request<T>(path: string, method = 'GET', payload?: unknown) {
     const headers: Record<string, string> = {};
@@ -99,11 +103,48 @@ export function connectJourney(
     snapshot = next;
     signIn.hidden = !!next;
     tools.hidden = !next;
+    portZeroPanel.hidden = !next || !portZeroAvailable;
+    if (!next) {
+      portZeroPanel.open = false;
+      portZeroStatus.textContent = '';
+      portZeroRecord.replaceChildren();
+    }
     field.hidden = !next?.journal.address;
     importJourney.hidden = !!next || local().journal?.checkpoint !== 'frontier';
     approve.hidden = !pending;
     changed(next);
   }
+
+  element('port-zero-read').addEventListener('click', () => void perform(async () => {
+    const archive = await request<{
+      identity: { id: string; name: string; worldAddress: string };
+      source: { exportedAt: string; checksum: string };
+      memories: { text: string }[];
+      objectives: { text: string; status: string }[];
+      events: { id: string; summary: string }[];
+      artifacts: { name: string; status: string }[];
+    }>('/api/infinity/port-zero/archive');
+    portZeroStatus.textContent = `Historical export · ${archive.source.exportedAt}`;
+    const rows = [
+      ['Inhabitant', [`${archive.identity.name} · ${archive.identity.id}`, archive.identity.worldAddress]],
+      ['Memories', archive.memories.map(item => item.text)],
+      ['Objectives', archive.objectives.map(item => `${item.text} · ${item.status}`)],
+      ['Causal events', archive.events.map(item => `${item.id} · ${item.summary}`)],
+      ['Artifacts', archive.artifacts.map(item => `${item.name} · ${item.status}`)],
+      ['Export checksum', [archive.source.checksum]],
+    ] as const;
+    portZeroRecord.replaceChildren();
+    for (const [label, values] of rows) {
+      const heading = document.createElement('dt');
+      heading.textContent = label;
+      portZeroRecord.append(heading);
+      for (const value of values) {
+        const detail = document.createElement('dd');
+        detail.textContent = value;
+        portZeroRecord.append(detail);
+      }
+    }
+  }, portZeroStatus));
 
   element('architect-preview').addEventListener('click', () => void perform(async () => {
     const preview = await request<{
@@ -301,8 +342,9 @@ export function connectJourney(
   }, imprintStatus));
 
   if (location.protocol !== 'file:' && import.meta.env.MODE !== 'standalone') {
-    void request('/api/infinity/health').then(() => {
+    void request<{ portZeroArchive?: boolean }>('/api/infinity/health').then(health => {
       available = true;
+      portZeroAvailable = health.portZeroArchive === true;
       panel.hidden = false;
       importJourney.hidden = local().journal?.checkpoint !== 'frontier';
       let previous: string | null = null;

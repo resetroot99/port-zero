@@ -79,6 +79,7 @@ async function staticFile(request, response, route, previewRoot, webRoot) {
 
 export function createUniverseServer({
   store, webRoot, previewRoot = null, publicOrigin = null, architectProvider, catalog, editorIds = [],
+  portZeroArchive = null,
 }) {
   webRoot = webRoot && resolve(webRoot);
   previewRoot = previewRoot && resolve(previewRoot);
@@ -152,7 +153,9 @@ export function createUniverseServer({
       if (origin && !permittedOrigin) {
         throw failure(403, 'Origin is not allowed.');
       }
-      if (request.method === 'GET' && route === api + '/health') return json(response, 200, { available: true });
+      if (request.method === 'GET' && route === api + '/health') {
+        return json(response, 200, { available: true, portZeroArchive: Boolean(portZeroArchive) });
+      }
       if (request.method === 'POST' && route === api + '/accounts') {
         const input = await body(request);
         if (!input || Object.keys(input).length !== 3 || input.consent !== true) throw failure(400, 'Approve the journey import first.');
@@ -189,6 +192,8 @@ export function createUniverseServer({
         case 'POST /preview': return json(response, 200, services.preview(await body(request)));
         case 'POST /commit': return json(response, 200, services.commit(await body(request)));
         case 'GET /memory': return json(response, 200, projectMemory(services.snapshot(), services.history()));
+        case 'GET /port-zero/archive': return portZeroArchive ? json(response, 200, portZeroArchive) :
+          json(response, 404, { error: 'No Port Zero archive is available.' });
         case 'GET /imprint': return json(response, 200, services.getImprint());
         case 'PUT /imprint': return json(response, 200, services.updateImprint(await body(request)));
         case 'DELETE /imprint': return json(response, 200, services.deleteImprint());
@@ -207,6 +212,12 @@ export function createUniverseServer({
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const archivePath = process.env.INFINITY_PORT_ZERO_ARCHIVE;
+  const archiveChecksum = process.env.INFINITY_PORT_ZERO_CHECKSUM;
+  if (Boolean(archivePath) !== Boolean(archiveChecksum)) throw new Error('Configure both the Port Zero archive path and checksum.');
+  const portZeroArchive = archivePath
+    ? await (await import('./port-zero.mjs')).loadPortZeroArchive(archivePath, archiveChecksum)
+    : null;
   const defaultPath = fileURLToPath(new URL('./.data/authority.sqlite', import.meta.url));
   const path = resolve(process.env.INFINITY_DB ?? defaultPath);
   await mkdir(dirname(path), { recursive: true, mode: 0o700 });
@@ -216,6 +227,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const server = createUniverseServer({
     store,
     catalog,
+    portZeroArchive,
     architectProvider: createOpenAIArchitectProvider(),
     editorIds: (process.env.INFINITY_FORGE_EDITORS ?? '').split(',').filter(Boolean),
     webRoot: fileURLToPath(new URL('../infinity-combat-lab/dist/', import.meta.url)),

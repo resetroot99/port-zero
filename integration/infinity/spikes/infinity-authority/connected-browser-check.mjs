@@ -14,6 +14,12 @@ import { FRONTIER_ROOT, frontierAnchor, generateFrontier } from '../infinity-cor
 import { interactWithRefuge, pairedRefuge } from '../infinity-core/refuge.ts';
 import { openAuthority } from './store.mjs';
 import { createUniverseServer } from './server.mjs';
+import { loadPortZeroArchive } from './port-zero.mjs';
+
+const portZeroArchive = await loadPortZeroArchive(
+  fileURLToPath(new URL('../../../../public/runtime/continuity/I-001.json', import.meta.url)),
+  '9b9a3b476813ebffef6522634fbd40616d2fa6e1f99c49ea4c062c18650c382c',
+);
 
 const folder = await mkdtemp(join(tmpdir(), 'infinity-connected-'));
 const capture = process.env.INFINITY_CONNECTED_CAPTURES;
@@ -22,6 +28,7 @@ const db = join(folder, 'history.sqlite');
 const store = openAuthority(db);
 const server = createUniverseServer({
   store,
+  portZeroArchive,
   webRoot: fileURLToPath(new URL('../infinity-combat-lab/dist/', import.meta.url)),
 });
 await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
@@ -80,6 +87,15 @@ try {
   const arrive = address => expect(game.locator('#arena')).toHaveAttribute('data-region', address);
   await arrive(settlement);
   await expect(game.locator('#arena')).toHaveAttribute('data-generator', '1');
+  await game.getByText('Port Zero archive', { exact: true }).tap();
+  await game.getByRole('button', { name: 'Read inhabitant record' }).tap();
+  await expect(game.locator('#port-zero-status')).toContainText('Historical export');
+  await expect(game.locator('#port-zero-record')).toContainText('Noa Lund · I-001');
+  await expect(game.locator('#port-zero-record')).toContainText('E-00008');
+  if (capture) {
+    await game.locator('#port-zero-record').screenshot({ path: join(capture, 'port-zero-archive.png') });
+  }
+  await game.getByText('Port Zero archive', { exact: true }).tap();
 
   async function ask(text) {
     await interpreter.getByRole('textbox', { name: 'Ask the Interpreter' }).fill(text);

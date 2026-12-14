@@ -12,7 +12,7 @@ node --test --test-isolation=none spikes/infinity-combat-lab/{combat,journey}.te
 node spikes/infinity-authority/server.mjs
 ```
 
-Use Node 24. The authority stores local data under an ignored directory by default. If running the browser scenarios, install `@playwright/test` into this directory and install Chromium. See the [INFINITY milestone ledger](docs/infinity/LIVING_INTELLIGENCE.md).
+Use Node 24. Run `pnpm install --frozen-lockfile` at the repository root before running the authority tests. The continuity adapter uses the repository's Ajv dependency and published schemas. The authority stores local data under an ignored directory by default. If running the browser scenarios, install `@playwright/test` into this directory and install Chromium. See the [INFINITY milestone ledger](docs/infinity/LIVING_INTELLIGENCE.md).
 
 ## Port Zero convergence
 
@@ -26,4 +26,18 @@ Source reviewed on Port Zero commit `e9b58b0`. Each system retains authority ove
 | Execution and costs | Validated content proposals and a bounded Forge | Host supervision, habitats and model budgets | Start the bridge with observation. Verify isolation, quotas and recovery separately before running executable projects or granting capabilities. |
 | Hosting and recovery | Node and file-backed SQLite | Existing `deploy/` package for Linux | Run as separate services with independent state directories. Exercise each recovery path before a sustained run. |
 
-The branch packages the existing connected game as an independently runnable baseline. The Shared Reality Protocol adapter, live inhabitant handoff and independent 168-hour run still need implementation and verification. See the [Port Zero protocol](../../protocol/README.md) and [deployment package](../../deploy/README.md).
+### First continuity exchange
+
+From the repository root, build the game using the commands above. Start it with the repository's public Noa Lund record and its approved checksum.
+
+```sh
+INFINITY_PORT_ZERO_ARCHIVE=public/runtime/continuity/I-001.json \
+INFINITY_PORT_ZERO_CHECKSUM=9b9a3b476813ebffef6522634fbd40616d2fa6e1f99c49ea4c062c18650c382c \
+node integration/infinity/spikes/infinity-authority/server.mjs
+```
+
+Sign in to a Covenant account at `/awakening/`. Open **Port Zero archive** and select **Read inhabitant record**. The record shows the exported identity, memories, objectives, artifact metadata and causal event IDs. The source namespace and checksum distinguish it from INFINITY history. The archive opens a historical record with a timestamp.
+
+The independent receiver validates the published continuity schema, canonical SHA-256 and the operator-approved pin. It also checks source/identity agreement, event order and artifact source hashes. It sends only an explicit display projection to the authenticated browser. The checksum verifies content against an approved export and does not establish a live identity. The receiver executes no artifacts and grants no capabilities. To disable the archive, restart with both archive environment variables unset.
+
+Live inhabitant messaging and independent project continuity across an absence, other Shared Reality Protocol profiles, and the 168-hour host trial remain open. See the [Port Zero protocol](../../protocol/README.md) and [deployment package](../../deploy/README.md).
