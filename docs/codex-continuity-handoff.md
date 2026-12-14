@@ -15,6 +15,10 @@ This handoff accompanies the encrypted recovery bundle prepared on 2026-12-14. I
 | Migration schema | `portzero.migration/1`, `portzero.migration-manifest/1`, `portzero.migration-receipt/1` |
 | Capsule schema | `portzero.inhabitant-capsule/1` |
 | Historical packet | `public/runtime/continuity/I-001.json`, canonical checksum `9b9a3b476813ebffef6522634fbd40616d2fa6e1f99c49ea4c062c18650c382c` |
+| Recovery archive SHA-256 | `a2c8d1969a10523c8ddcf95f96a35e8fa9e942d879c6accf5c427e79da5c9364` |
+| Encrypted bundle SHA-256 | `4f5c597a62fbce5db7740347e549b92c47819d07c710ed3f727ac02263b898a5` |
+
+See [the public recovery manifest](noa-recovery-bundle.md) for the full checksum and fingerprint table. The encrypted bundle and passphrase are kept outside Git.
 
 The historical packet is a Genesis II export. Its approved checksum is the canonical JSON checksum of the packet with the `checksum` field removed, **not** the SHA-256 of the packet file. The file SHA-256 is `40d51643df48bbf329705a8aba7509492763bf4450c0cf725d910c3f0230a6fc`. Codex's `port-zero.mjs` already validates the canonical convention. The packet is a separate historical record and must never be used to create or overwrite the live 33-event Continuum identity.
 
