@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "generatorVersion": 1,
+  "address": "1:11:21:01:0",
+  "bounds": {"width":360,"depth":544},
+  "start": {"x":180,"y":0,"z":479},
+  "interpreter": {"x":105,"y":0,"z":384},
+  "source": {"x":105,"y":0,"z":260},
+  "receiver": {"x":250,"y":0,"z":260},
+  "initial": {"source":0,"receiver":3},
+  "egress": {"at":{"x":250,"y":0,"z":100},"segment":"0"},
+  "capabilities": [
+    {"id":"movement.planar","version":1},
+    {"id":"relay.route-signal","version":1},
+    {"id":"portal.exit","version":1}
+  ]
+}

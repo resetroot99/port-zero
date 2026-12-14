@@ -1,0 +1,26 @@
+{
+  "registryVersion": 1,
+  "capabilities": [
+    {"id":"movement.planar","version":1,"embodiments":["portrait"],"requires":[],"contract":"Bounded X/Z translation at a fixed tick","state":"working-prototype"},
+    {"id":"movement.dash","version":1,"embodiments":["portrait"],"requires":["movement.planar"],"contract":"Directional displacement with a fixed cooldown and invulnerability window","state":"working-prototype"},
+    {"id":"combat.pulse","version":1,"embodiments":["portrait"],"requires":["movement.planar"],"contract":"Expanding radius with one hit per target per activation","state":"working-prototype"},
+    {"id":"combat.hostile-sparks","version":1,"embodiments":["portrait"],"requires":["combat.pulse"],"contract":"Bounded hostile approach, local energy absorption and opening evolution","state":"working-prototype"},
+    {"id":"combat.guardian","version":1,"embodiments":["portrait"],"requires":["combat.pulse"],"contract":"Fictional telegraphed area attack with a bounded health state","state":"working-prototype"},
+    {"id":"signals.resonance","version":1,"embodiments":["portrait"],"requires":[],"contract":"One authored tone identity drives geometric and sound timing","state":"working-prototype"},
+    {"id":"signals.relay-chain","version":1,"embodiments":["portrait"],"requires":["combat.pulse"],"contract":"Activate one relay to advance a bounded authored sequence","state":"working-prototype"},
+    {"id":"environment.gravity-well","version":1,"embodiments":["portrait"],"requires":["movement.planar"],"contract":"Bounded local attraction and recovery within the same passage","state":"working-prototype"},
+    {"id":"portal.exit","version":1,"embodiments":["portrait"],"requires":["movement.planar"],"contract":"Reach the authored egress anchor and record its next address","state":"working-prototype"},
+    {"id":"observation.distortion","version":1,"embodiments":["portrait"],"requires":["movement.planar"],"contract":"Discover authored landmarks by proximity and follow a bend in local particles","state":"working-prototype"},
+    {"id":"relay.route-signal","version":1,"embodiments":["portrait"],"requires":["movement.planar"],"contract":"Acquire a local Interpreter and rotate two fictional relay bearings to route a signal through authored anchors","state":"working-prototype"},
+    {"id":"archive.resonance-record","version":1,"embodiments":["portrait"],"requires":["movement.planar","signals.resonance"],"contract":"Recover a local authored pulse order by approach and replay its seven bounded beats","state":"working-prototype"},
+    {"id":"relay.align-pulses","version":1,"embodiments":["portrait"],"requires":["archive.resonance-record","portal.exit"],"contract":"Tune the seven local nodes to a recovered record from an in-range console; open its authored passage on an exact match","state":"working-prototype"},
+    {"id":"frontier.listen","version":1,"embodiments":["portrait"],"requires":["movement.planar","signals.resonance"],"contract":"Reveal and attune a deterministic tone at an in-range frontier anchor","state":"working-prototype"},
+    {"id":"frontier.restore-foundry","version":1,"embodiments":["portrait"],"requires":["movement.planar","portal.exit"],"contract":"Restore a dormant Equilibrium site and derive finite growth from committed frontier crossings","state":"working-prototype"},
+    {"id":"resonance.beacon","version":1,"embodiments":["portrait"],"requires":["signals.resonance","frontier.restore-foundry"],"contract":"Run exactly three allowlisted simulated note commands at an established settlement","state":"working-prototype"},
+    {"id":"frontier.accord","version":1,"embodiments":["portrait"],"requires":["resonance.beacon","portal.exit"],"contract":"Record a voluntary local accord and reveal an authored cross-Veil envoy link","state":"working-prototype"},
+    {"id":"frontier.observe-eclipse","version":1,"embodiments":["portrait"],"requires":["frontier.accord","signals.resonance"],"contract":"Read independent orbital clues and resolve a deterministic watch before exposing a voluntary encounter","state":"working-prototype"},
+    {"id":"frontier.civilization","version":1,"embodiments":["portrait"],"requires":["frontier.restore-foundry"],"contract":"Replay bounded settlement harvests, demographic changes and accepted infrastructure investments","state":"working-prototype"},
+    {"id":"frontier.temporal-refuge","version":1,"embodiments":["portrait"],"requires":["frontier.civilization","portal.exit"],"contract":"Observe two local clocks and commit a consented displacement outcome to a partner settlement","state":"working-prototype"},
+    {"id":"frontier.causal-evidence","version":1,"embodiments":["portrait"],"requires":["frontier.temporal-refuge"],"contract":"Reveal evidence in dependency order, distinguish a report from verified observations, and commit one bounded delivery","state":"working-prototype"}
+  ]
+}

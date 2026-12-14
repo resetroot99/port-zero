@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": 2,
+  "generatorVersion": 1,
+  "address": "1:11:11:01:01:0",
+  "bounds": {"width":360,"depth":544},
+  "start": {"x":176,"y":0,"z":462},
+  "star": {"x":158,"y":0,"z":247},
+  "lookout": {"x":175,"y":0,"z":369},
+  "secondLook": {"x":67,"y":0,"z":176},
+  "distortion": {"x":266,"y":0,"z":198},
+  "egress": {"at":{"x":277,"y":0,"z":83},"address":"1:11:21:01:0"},
+  "capabilities": [
+    {"id":"movement.planar","version":1},
+    {"id":"observation.distortion","version":1},
+    {"id":"portal.exit","version":1}
+  ]
+}

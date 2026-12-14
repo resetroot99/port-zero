@@ -1,0 +1,28 @@
+{
+  "node": "v24.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "generatorVersion": 2,
+  "manifests": 10000,
+  "reachable": 10000,
+  "deterministicRevisits": 500,
+  "elapsedMsWithChecksAndGc": 424,
+  "generationMs": {
+    "p50": 0.00933,
+    "p95": 0.02678,
+    "p99": 0.08643
+  },
+  "retainedHeapBytes": {
+    "start": 9027440,
+    "finish": 9464936,
+    "maxSampled": 9488744
+  },
+  "streamedPortalTransitions": {
+    "count": 10000,
+    "elapsedMs": 324,
+    "startHeapBytes": 9464936,
+    "finishHeapBytes": 9454256,
+    "maxSampledHeapBytes": 9475048
+  },
+  "sha256": "f3becc986750d00d03e016f872b8500175f32d17458efbc609d82a41341c3297"
+}
