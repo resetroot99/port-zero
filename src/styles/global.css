@@ -4121,7 +4121,7 @@ p {
 
 .runtime-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   margin-top: 1rem;
   border: 1px solid var(--line);
@@ -4272,6 +4272,10 @@ p {
 
   .runtime-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .runtime-grid > .genesis-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
