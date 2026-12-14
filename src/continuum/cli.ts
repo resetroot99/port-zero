@@ -304,6 +304,8 @@ async function serve(): Promise<void> {
   });
   const controlPlane = new ContinuumControlPlane({
     store,
+    infinityTravelerId: process.env.PORTZERO_INFINITY_TRAVELER_ID,
+    infinityInhabitantId: process.env.PORTZERO_INFINITY_INHABITANT_ID,
     world: () => supervisor.world(),
     supervisorStatus: () => supervisor.status(),
     services: registry,
@@ -379,6 +381,7 @@ async function main(): Promise<void> {
         id: stringArg("id", "") || undefined,
         name: stringArg("name", "Unnamed inhabitant"),
         habitatId: stringArg("habitat", "i-001"),
+        paused: flag("paused"),
         model: {
           provider: stringArg("model-provider", process.env.PORTZERO_MODEL_PROVIDER ?? "openai-compatible"),
           model: stringArg("model", process.env.PORTZERO_MODEL_ID ?? "unspecified"),

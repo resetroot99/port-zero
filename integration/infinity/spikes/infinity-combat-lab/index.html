@@ -184,6 +184,18 @@
         <p id="port-zero-status" role="status"></p>
         <dl id="port-zero-record"></dl>
       </details>
+      <details id="port-zero-contact" hidden>
+        <summary>Contact Noa</summary>
+        <form id="port-zero-message" class="connected-form">
+          <label for="port-zero-text">Message</label>
+          <input id="port-zero-text" maxlength="500" required placeholder="How is your project going?">
+          <button type="submit">Send to Port Zero</button>
+        </form>
+        <button type="button" id="port-zero-refresh">Check for updates</button>
+        <p id="port-zero-contact-status" role="status"></p>
+        <ul id="port-zero-projects" aria-label="Port Zero project updates"></ul>
+        <ol id="port-zero-thread" aria-label="Port Zero messages"></ol>
+      </details>
       <details>
         <summary>Forge trials</summary>
         <div class="connected-form">

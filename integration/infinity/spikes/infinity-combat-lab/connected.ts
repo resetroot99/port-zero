@@ -53,6 +53,11 @@ export function connectJourney(
   const portZeroPanel = element<HTMLDetailsElement>('port-zero-archive');
   const portZeroStatus = element<HTMLElement>('port-zero-status');
   const portZeroRecord = element<HTMLElement>('port-zero-record');
+  const contactPanel = element<HTMLDetailsElement>('port-zero-contact');
+  const contactStatus = element<HTMLElement>('port-zero-contact-status');
+  const contactThread = element<HTMLElement>('port-zero-thread');
+  const contactProjects = element<HTMLElement>('port-zero-projects');
+  const contactText = element<HTMLInputElement>('port-zero-text');
 
   let token = '';
   let snapshot: ConnectedSnapshot | null = null;
@@ -62,6 +67,9 @@ export function connectJourney(
   let mcpVersion: string | null = null;
   let available = false;
   let portZeroAvailable = false;
+  let contactAvailable = false;
+  let contactRequest: { requestId: string; text: string } | null = null;
+  const contactKey = () => `infinity.contact.${snapshot?.covenant.id}`;
 
   async function request<T>(path: string, method = 'GET', payload?: unknown) {
     const headers: Record<string, string> = {};
@@ -104,16 +112,73 @@ export function connectJourney(
     signIn.hidden = !!next;
     tools.hidden = !next;
     portZeroPanel.hidden = !next || !portZeroAvailable;
+    contactPanel.hidden = !next || !contactAvailable;
     if (!next) {
       portZeroPanel.open = false;
       portZeroStatus.textContent = '';
       portZeroRecord.replaceChildren();
+      contactPanel.open = false;
+      contactStatus.textContent = '';
+      contactThread.replaceChildren();
+      contactProjects.replaceChildren();
+      contactText.value = '';
+      contactRequest = null;
+    } else {
+      try {
+        contactRequest = JSON.parse(sessionStorage.getItem(contactKey()) ?? 'null');
+        if (contactRequest) contactText.value = contactRequest.text;
+      } catch { contactRequest = null; }
     }
     field.hidden = !next?.journal.address;
     importJourney.hidden = !!next || local().journal?.checkpoint !== 'frontier';
     approve.hidden = !pending;
     changed(next);
   }
+
+  async function checkContact() {
+    const result = await request<{
+      status: 'live' | 'stale' | 'offline'; syncedAt: string | null;
+      relationship: { inhabitantId: string; name: string } | null;
+      messages: { from: string; at: string; body: string; causalEventId: string }[];
+      projects: { id: string; status: string; objective?: string }[];
+      events: { id: string; projectId: string; step?: number; status?: string; type: string }[];
+    }>(
+      '/api/infinity/port-zero/contact',
+    );
+    const entries = result.messages.map(message => {
+      const entry = document.createElement('li');
+      const author = message.from === result.relationship?.inhabitantId ? result.relationship.name : 'You';
+      entry.textContent = `${author} · ${new Date(message.at).toLocaleString()}\n${message.body}\n${message.causalEventId}`;
+      return entry;
+    });
+    contactThread.replaceChildren(...entries);
+    contactProjects.replaceChildren(...[
+      ...result.projects.map(project => `${project.objective || project.id} · ${project.status}`),
+      ...result.events.map(event => `${event.projectId} · ${event.type === 'project.completed' ? 'completed' : 'step ' + event.step} · ${event.id}`),
+    ].map(text => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }));
+    const when = result.syncedAt && new Date(result.syncedAt).toLocaleString();
+    contactStatus.textContent = `Port Zero ${result.status}.${when ? ' Last sync ' + when + '.' : ''}`;
+  }
+  element('port-zero-refresh').addEventListener('click', () => void perform(checkContact, contactStatus));
+  element('port-zero-message').addEventListener('submit', event => {
+    event.preventDefault();
+    void perform(async () => {
+      const text = contactText.value.trim();
+      if (!text) throw new Error('Enter a message.');
+      if (contactRequest?.text !== text) contactRequest = { requestId: crypto.randomUUID(), text };
+      try { sessionStorage.setItem(contactKey(), JSON.stringify(contactRequest)); } catch { /* optional storage */ }
+      await request('/api/infinity/port-zero/contact', 'POST', contactRequest);
+      contactRequest = null;
+      contactText.value = '';
+      try { sessionStorage.removeItem(contactKey()); } catch { /* optional storage */ }
+      await checkContact();
+      contactStatus.textContent = 'Message delivered. ' + contactStatus.textContent;
+    }, contactStatus);
+  });
 
   element('port-zero-read').addEventListener('click', () => void perform(async () => {
     const archive = await request<{
@@ -342,9 +407,10 @@ export function connectJourney(
   }, imprintStatus));
 
   if (location.protocol !== 'file:' && import.meta.env.MODE !== 'standalone') {
-    void request<{ portZeroArchive?: boolean }>('/api/infinity/health').then(health => {
+    void request<{ portZeroArchive?: boolean; portZeroContact?: boolean }>('/api/infinity/health').then(health => {
       available = true;
       portZeroAvailable = health.portZeroArchive === true;
+      contactAvailable = health.portZeroContact === true;
       panel.hidden = false;
       importJourney.hidden = local().journal?.checkpoint !== 'frontier';
       let previous: string | null = null;

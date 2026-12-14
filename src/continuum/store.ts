@@ -50,6 +50,7 @@ export interface CreateInhabitantInput {
   habitatId: string;
   model?: { provider: string; model: string; effort: string };
   metadata?: Record<string, string>;
+  paused?: boolean;
 }
 
 export interface CreateInhabitantResult {
@@ -63,6 +64,13 @@ export interface MessageInput {
   subject: string;
   body: string;
   thread?: string;
+  requestId?: string;
+}
+
+export class MessageConflictError extends Error {}
+
+function requestMessageId(from: string, requestId: string): string {
+  return `msg-${sha256(JSON.stringify([from, validId(requestId, "Request ID")]))}`;
 }
 
 export interface CapabilityRequestInput {
@@ -293,6 +301,13 @@ export class ContinuumStore {
     };
   }
 
+  eventWindow(offset: number, hash: string) {
+    if (offset > this.events.length || (offset ? this.events[offset - 1]?.hash : "") !== hash) return undefined;
+    const events = this.events.slice(offset, offset + 250);
+    const next = offset + events.length;
+    return { events, offset: next, hash: events.at(-1)?.hash ?? hash, more: next < this.events.length };
+  }
+
   eventsSince(limit = 100): ContinuumEvent[] {
     return this.events.slice(-Math.min(Math.max(limit, 1), 1_000));
   }
@@ -319,6 +334,7 @@ export class ContinuumStore {
     if (!token) return undefined;
     const digest = Buffer.from(sha256(token), "hex");
     for (const inhabitant of this.inhabitants) {
+      if (inhabitant.status === "retired") continue;
       const expected = Buffer.from(inhabitant.tokenHash, "hex");
       if (expected.length === digest.length && timingSafeEqual(expected, digest)) return inhabitant;
     }
@@ -353,7 +369,7 @@ export class ContinuumStore {
       name,
       createdAt: now,
       updatedAt: now,
-      status: "active",
+      status: input.paused ? "paused" : "active",
       habitatId,
       tokenHash: sha256(token),
       model: input.model ?? {
@@ -392,10 +408,16 @@ export class ContinuumStore {
     if (from === to) throw new Error("An inhabitant cannot send a message to itself.");
     const subject = validText(input.subject, "Subject", 200);
     const body = validText(input.body, "Message body", 8_000);
-    const message: ContinuumMessage = {
+    const messageId = input.requestId === undefined ? `msg-${randomBytes(8).toString("hex")}` :
+      requestMessageId(from, input.requestId);
+    const prior = input.requestId === undefined ? undefined : this.messages.find((item) => item.id === messageId);
+    if (prior && (prior.to !== to || prior.subject !== subject || prior.body !== body ||
+      (input.thread !== undefined && prior.thread !== input.thread))) throw new MessageConflictError("Message request ID already used for different content.");
+    if (prior?.causalEventId) return prior;
+    const message: ContinuumMessage = prior ?? {
       format: CONTINUUM_MESSAGE_PROTOCOL,
       version: CONTINUUM_VERSION,
-      id: `msg-${randomBytes(8).toString("hex")}`,
+      id: messageId,
       at: new Date().toISOString(),
       from,
       to,
@@ -404,9 +426,12 @@ export class ContinuumStore {
       body,
       readBy: [],
     };
-    this.messages.push(message);
-    writeJson(this.messagesPath, this.messages);
-    const event = this.record("message.sent", from, {
+    if (!prior) {
+      this.messages.push(message);
+      writeJson(this.messagesPath, this.messages);
+    }
+    const recorded = prior && this.events.find((event) => event.type === "message.sent" && event.data.messageId === messageId);
+    const event = recorded || this.record("message.sent", from, {
       messageId: message.id,
       to,
       subject,
@@ -417,12 +442,13 @@ export class ContinuumStore {
     return message;
   }
 
-  listMessages(inhabitantId: string, options: { box?: "inbox" | "sent" | "all"; unreadOnly?: boolean; limit?: number } = {}): ContinuumMessage[] {
+  listMessages(inhabitantId: string, options: { box?: "inbox" | "sent" | "all"; unreadOnly?: boolean; limit?: number; thread?: string } = {}): ContinuumMessage[] {
     const id = this.getInhabitant(inhabitantId).id;
     const box = options.box ?? "inbox";
     return this.messages
       .filter((message) => (box === "all" ? message.from === id || message.to === id || message.to === "all" : box === "sent" ? message.from === id : message.to === id || message.to === "all"))
       .filter((message) => !options.unreadOnly || !message.readBy.includes(id))
+      .filter((message) => options.thread === undefined || message.thread === options.thread)
       .slice(-Math.min(Math.max(options.limit ?? 20, 1), 100));
   }
 

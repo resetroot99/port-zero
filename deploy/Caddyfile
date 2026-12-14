@@ -22,7 +22,13 @@
 	# The live window uses this same-origin prefix so the static site does not
 	# need a hard-coded external hostname.
 	handle_path /continuum-api/* {
+		@infinity_bridge path /api/integration/infinity/*
+		respond @infinity_bridge 404
 		reverse_proxy 127.0.0.1:8787
+	}
+
+	handle /api/integration/infinity/* {
+		respond 404
 	}
 
 	# Direct read-only observation for external agents and the SRP conformance

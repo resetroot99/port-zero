@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
-import { mkdir, stat } from 'node:fs/promises';
+import { mkdir, readFile, stat } from 'node:fs/promises';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openAuthority } from './store.mjs';
@@ -80,6 +80,7 @@ async function staticFile(request, response, route, previewRoot, webRoot) {
 export function createUniverseServer({
   store, webRoot, previewRoot = null, publicOrigin = null, architectProvider, catalog, editorIds = [],
   portZeroArchive = null,
+  portZeroLive = null,
 }) {
   webRoot = webRoot && resolve(webRoot);
   previewRoot = previewRoot && resolve(previewRoot);
@@ -154,7 +155,9 @@ export function createUniverseServer({
         throw failure(403, 'Origin is not allowed.');
       }
       if (request.method === 'GET' && route === api + '/health') {
-        return json(response, 200, { available: true, portZeroArchive: Boolean(portZeroArchive) });
+        return json(response, 200, {
+          available: true, portZeroArchive: Boolean(portZeroArchive), portZeroContact: Boolean(portZeroLive),
+        });
       }
       if (request.method === 'POST' && route === api + '/accounts') {
         const input = await body(request);
@@ -168,6 +171,12 @@ export function createUniverseServer({
         return json(response, 401, { error: 'A valid Covenant recovery key is required.' }, { 'WWW-Authenticate': 'Bearer' });
       }
       const services = servicesFor(accountId);
+      if (route === api + '/port-zero/contact') {
+        const id = services.snapshot().covenant.id;
+        if (request.method === 'GET' && portZeroLive?.available(id)) return json(response, 200, await portZeroLive.read(id));
+        if (request.method === 'POST' && portZeroLive?.available(id)) return json(response, 201, await portZeroLive.ask(id, await body(request)));
+        return json(response, 404, { error: 'No live Port Zero pairing for this Covenant.' });
+      }
       if (request.method === 'GET' && route.startsWith(api + '/forge/catalog/')) {
         const record = catalog?.get(route.slice((api + '/forge/catalog/').length));
         return record ? json(response, 200, record) : json(response, 404, { error: 'Expedition not found.' });
@@ -212,22 +221,37 @@ export function createUniverseServer({
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const defaultPath = fileURLToPath(new URL('./.data/authority.sqlite', import.meta.url));
+  const path = resolve(process.env.INFINITY_DB ?? defaultPath);
+  await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+  process.umask(0o077);
+  const credential = process.env.INFINITY_PORT_ZERO_URL && process.env.CREDENTIALS_DIRECTORY
+    ? await readFile(resolve(process.env.CREDENTIALS_DIRECTORY, 'port-zero-token'), 'utf8')
+    : null;
+  const liveConfig = {
+    url: process.env.INFINITY_PORT_ZERO_URL,
+    token: credential?.trim() ?? process.env.INFINITY_PORT_ZERO_TRAVELER_TOKEN,
+    covenantId: process.env.INFINITY_PORT_ZERO_COVENANT_ID,
+    travelerId: process.env.INFINITY_PORT_ZERO_TRAVELER_ID,
+  };
+  const portZeroLive = Object.values(liveConfig).some(Boolean)
+    ? (await import('./port-zero-live.mjs')).createPortZeroLive({
+      ...liveConfig, inhabitantId: process.env.INFINITY_PORT_ZERO_INHABITANT_ID, cachePath: path + '.reality.sqlite',
+    })
+    : null;
   const archivePath = process.env.INFINITY_PORT_ZERO_ARCHIVE;
   const archiveChecksum = process.env.INFINITY_PORT_ZERO_CHECKSUM;
   if (Boolean(archivePath) !== Boolean(archiveChecksum)) throw new Error('Configure both the Port Zero archive path and checksum.');
   const portZeroArchive = archivePath
     ? await (await import('./port-zero.mjs')).loadPortZeroArchive(archivePath, archiveChecksum)
     : null;
-  const defaultPath = fileURLToPath(new URL('./.data/authority.sqlite', import.meta.url));
-  const path = resolve(process.env.INFINITY_DB ?? defaultPath);
-  await mkdir(dirname(path), { recursive: true, mode: 0o700 });
-  process.umask(0o077);
   const store = openAuthority(path);
   const catalog = openArchitectCatalog(path + '.forge.sqlite');
   const server = createUniverseServer({
     store,
     catalog,
     portZeroArchive,
+    portZeroLive,
     architectProvider: createOpenAIArchitectProvider(),
     editorIds: (process.env.INFINITY_FORGE_EDITORS ?? '').split(',').filter(Boolean),
     webRoot: fileURLToPath(new URL('../infinity-combat-lab/dist/', import.meta.url)),
@@ -238,6 +262,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const host = process.env.INFINITY_HOST ?? '127.0.0.1';
   server.listen(port, host, () => console.log(`INFINITY running at http://${host}:${port}/awakening/`));
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close(() => {
+    portZeroLive?.close();
     catalog.close();
     store.close();
   }));
