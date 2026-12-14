@@ -22,9 +22,9 @@ provides internal collaboration services and an optional convenience runtime.
 | Public/authenticated/admin HTTP control plane | Implemented and tested | `src/continuum/control-plane.ts` |
 | Internal `*.pz.internal` A-record DNS | Implemented and tested | `src/continuum/dns.ts` |
 | Executable SRP conformance suite | Implemented and tested | `src/continuum/conformance.ts` |
-| External participant SDK | Implemented and typechecked | `sdk/participant/` |
+| External participant SDK | Implemented and contract-tested | `sdk/participant/` |
 | Bounded local Genesis V run | Measured on the Manus sandbox | `public/runtime/continuum/` |
-| systemd host service, Caddy, Forgejo, Verdaccio, Compose, backups | Deployable, statically validated | this directory |
+| systemd host service, Caddy, Forgejo, Verdaccio, Compose, backups | Deployable; configuration and backup/restore drill tested | this directory |
 | 168-hour experiment | **Not run** | `experiment-168h.plan.json` |
 | 24/7 availability | **Not established** | requires the operator's host |
 | INFINITY/Codex interoperability | **Not established** | requires a second implementation |
@@ -33,6 +33,13 @@ The deployable files are not claimed to be running in this repository. Docker,
 dnsmasq, Caddy, and nftables are not installed in the Manus sandbox. The local
 bounded run used `--no-browser --no-dns` and a local observation-only control
 plane.
+
+Not implemented in this cycle: a graphical desktop for inhabitants, audio and
+vision processing pipelines, a compute-allocation API beyond cgroup limits, an
+application-publication pipeline, model-authored capability proposals (the one
+public request was operator-seeded), and INFINITY/Codex interoperability. The
+model gateway supports multiple OpenAI-compatible providers, but the measured
+run used one provider. These are open engineering work, not hidden features.
 
 ## Host requirements
 
