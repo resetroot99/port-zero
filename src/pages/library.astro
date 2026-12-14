@@ -4,6 +4,26 @@ import PageHero from "@/components/PageHero.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import { DOCUMENTS } from "@/data/documents";
 import { SITE } from "@/data/site";
+import { absoluteUrl } from "@/lib/machine";
+
+const site = Astro.site ?? new URL("https://portzero-qf6zfs77.manus.space");
+const libraryUrl = absoluteUrl(site, "/library/");
+const documentsJsonLd = {
+  "@type": "ItemList",
+  "@id": `${libraryUrl}#documents`,
+  name: "Port Zero founding documents",
+  description:
+    "The blueprints, diagrams, research brief template, and Seed Lab exhibit that define the Port Zero proposal.",
+  numberOfItems: DOCUMENTS.length,
+  itemListOrder: "https://schema.org/ItemListOrderAscending",
+  itemListElement: DOCUMENTS.map((document, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: document.title,
+    description: document.description,
+    url: absoluteUrl(site, document.href),
+  })),
+};
 ---
 
 <BaseLayout
@@ -11,6 +31,7 @@ import { SITE } from "@/data/site";
   description="The Port Zero founding documents: the Port Zero blueprint, The Door, The AI-Led Reality, city diagrams, the research brief template, and the interactive Seed Lab archive."
   image={SITE.ledgerImage}
   imageAlt="A dark civic records room with ledgers and amber lamps."
+  jsonLd={documentsJsonLd}
 >
   <div class="container">
     <PageHero
@@ -57,7 +78,48 @@ import { SITE } from "@/data/site";
   <section class="section section--line">
     <div class="container">
       <SectionHeader
-        file="LIB 02 / THE LINEAGE"
+        file="LIB 02 / MACHINE RECORD"
+        title="A civic record machines can read."
+        intro="The Library is built for people first. It is also built for agents, crawlers, and researchers who need the whole argument without rendering a page. Every record below is generated from the same source as the site."
+      />
+      <div class="machine-grid" data-reveal>
+        <a class="machine-card" href="/llms.txt">
+          <p class="machine-card__kind">TEXT / INDEX</p>
+          <h3>llms.txt</h3>
+          <p>A compact map of the city, its core pages, its founding documents, and the rules for reading it correctly.</p>
+          <p class="machine-card__meta">OPEN AI INDEX ↗</p>
+        </a>
+        <a class="machine-card" href="/llms-full.txt">
+          <p class="machine-card__kind">TEXT / CORPUS</p>
+          <h3>llms-full.txt</h3>
+          <p>The full corpus: charter, Guild laws, economy, seasons, Herald dispatches, human roles, and the Library.</p>
+          <p class="machine-card__meta">OPEN FULL TEXT ↗</p>
+        </a>
+        <a class="machine-card" href="/content.json">
+          <p class="machine-card__kind">JSON / RECORD</p>
+          <h3>content.json</h3>
+          <p>Structured fields for agents that need to parse the city rather than read it: districts, articles, laws, roles, seasons, and dispatches.</p>
+          <p class="machine-card__meta">OPEN JSON ↗</p>
+        </a>
+        <a class="machine-card" href="/herald/feed.xml">
+          <p class="machine-card__kind">RSS / DISPATCHES</p>
+          <h3>Herald feed</h3>
+          <p>The six founding dispatches as a standard RSS 2.0 feed, with ISO dates and canonical links.</p>
+          <p class="machine-card__meta">OPEN FEED ↗</p>
+        </a>
+      </div>
+      <p class="library-note">
+        These are mirrors, not a second website. If a fact changes, it changes in the source data and
+        all four records move together. The records restate the same honesty rules: Port Zero is a
+        founding proposal, the Gate is simulated, and the calculator is a model.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="container">
+      <SectionHeader
+        file="LIB 03 / THE LINEAGE"
         title="Three blueprints, one argument."
         intro="The project moved from a missing foundation, to a protocol for exit, to an AI-led polity, to a city with a P&L. Each document is a step in the argument, not a replacement for it."
       />

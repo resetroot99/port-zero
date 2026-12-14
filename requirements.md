@@ -23,6 +23,7 @@ A permanent public home for **Port Zero**, a simulated AI-led city-state that ru
 8. **Herald** with a front page and individual dispatches on the founding, the AI council, the Red Guild, the first client, the P&L, and the city's myths.
 9. **Founding documents library** linking the Port Zero blueprint, The Door blueprint, the AI-led reality blueprint, PDFs, diagrams, and the bundled interactive Seed Lab exhibit.
 10. **Responsive, accessible shell** with clear navigation, reading progress, social metadata, and a consistent civic identity.
+11. **AI-readable civic record** for agents and crawlers: a compact `llms.txt` index, a full-text corpus, a structured JSON record, an RSS feed, JSON-LD on every page, and explicit crawler guidance. The machine record must use the same source data as the human pages, not a hand-maintained copy.
 
 ## Honesty requirements
 
@@ -38,7 +39,20 @@ A permanent public home for **Port Zero**, a simulated AI-led city-state that ru
 - No server, database, or authentication.
 - Accessible keyboard navigation, visible focus states, semantic headings, and sufficient contrast.
 - Reduced-motion support.
-- Per-route title and description; social metadata with absolute URLs only when `PUBLIC_SITE_URL` is configured.
+- Per-route title and description; absolute canonical and social URLs using the configured site origin.
 - `public/manus-routes.json` in sync with all routes.
-- Unit tests for the economics and visa logic.
+- Machine-readable endpoints: `/llms.txt`, `/llms-full.txt`, `/content.json`, and `/herald/feed.xml`.
+- A schema.org `@graph` on every Astro page: `Organization`, `WebSite`, and `WebPage`; `Article` on dispatches; `ItemList` on the Library.
+- `robots.txt` that welcomes standard AI crawlers and points them to the machine record.
+- Unit tests for the economics, visa, date conversion, corpus, and RSS logic.
 - Published as a public permanent site once the build is verified.
+
+## AI-readability requirements
+
+- The machine record must be generated from `src/data/*` and `src/lib/machine.ts`, so a content change updates the site and all mirrors together.
+- `llms.txt` must stay concise: identity, core pages, founding documents, machine-file links, and honesty notes.
+- `llms-full.txt` must contain the full charter, Guild laws and workflow, economy rules and risks, seasons, Herald dispatches, human roles, documents, and Seed Lab context.
+- `content.json` must be valid JSON with absolute canonical URLs, ISO dates, and the calculator's default result.
+- `herald/feed.xml` must be valid RSS 2.0 with one item per dispatch, escaped XML, and ISO-derived RFC 822 dates.
+- Every indexable page must link to the machine record through `<link rel="alternate">` tags.
+- The machine record must repeat the honesty rules: Port Zero is a founding proposal, the Gate is simulated, the calculator is a model, and Herald dispatches are design fiction.

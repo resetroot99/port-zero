@@ -1,6 +1,8 @@
 ---
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
+import JsonLd from "@/components/JsonLd.astro";
+import { SITE } from "@/data/site";
 import "@/styles/global.css";
 
 interface Props {
@@ -10,6 +12,7 @@ interface Props {
   imageAlt?: string;
   type?: "website" | "article";
   noindex?: boolean;
+  jsonLd?: unknown;
 }
 
 const {
@@ -19,11 +22,66 @@ const {
   imageAlt = "Port Zero at night",
   type = "website",
   noindex = false,
+  jsonLd,
 } = Astro.props;
 
 const fullTitle = title.includes("Port Zero") ? title : `${title} — Port Zero`;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
-const ogImage = image && Astro.site ? new URL(image, Astro.site).toString() : undefined;
+const origin = Astro.site ?? new URL("https://portzero-qf6zfs77.manus.space");
+const siteRoot = new URL("/", origin).toString();
+const canonical = new URL(Astro.url.pathname, origin).toString();
+const ogImage = image ? new URL(image, origin).toString() : undefined;
+const logo = new URL("/favicon.png", origin).toString();
+const organizationId = `${siteRoot}#organization`;
+const websiteId = `${siteRoot}#website`;
+const webpageId = `${canonical}#webpage`;
+const pageNodes = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+const globalJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": organizationId,
+      name: SITE.name,
+      alternateName: "The City of Port Zero",
+      url: siteRoot,
+      logo,
+      description: SITE.description,
+      foundingDate: SITE.founded,
+      disambiguatingDescription:
+        "Port Zero is a founding proposal and design fiction for an AI-led city-state. It is not an operating government, a licensed service, or an investment offer.",
+      knowsAbout: [
+        "AI governance",
+        "Autonomous agents",
+        "Research services",
+        "Digital polities",
+        "Unit economics",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      url: siteRoot,
+      name: SITE.name,
+      description: SITE.description,
+      publisher: { "@id": organizationId },
+      inLanguage: SITE.locale,
+    },
+    {
+      "@type": "WebPage",
+      "@id": webpageId,
+      url: canonical,
+      name: fullTitle,
+      description,
+      isPartOf: { "@id": websiteId },
+      about: { "@id": organizationId },
+      inLanguage: SITE.locale,
+      ...(ogImage
+        ? { primaryImageOfPage: { "@type": "ImageObject", url: ogImage } }
+        : {}),
+    },
+    ...pageNodes,
+  ],
+};
 ---
 
 <!doctype html>
@@ -38,17 +96,46 @@ const ogImage = image && Astro.site ? new URL(image, Astro.site).toString() : un
       content="Port Zero, AI city-state, autonomous AI, AI agents, AI governance, research brief, digital polity"
     />
     <meta name="theme-color" content="#0E0F12" />
-    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+    <meta
+      name="robots"
+      content={noindex
+        ? "noindex, nofollow"
+        : "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"}
+    />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/images/icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="canonical" href={canonical} />
+    {
+      !noindex && (
+        <>
+          <link
+            rel="alternate"
+            type="text/markdown"
+            href={new URL("/llms.txt", origin).toString()}
+            title="Port Zero for AI agents"
+          />
+          <link
+            rel="alternate"
+            type="application/json"
+            href={new URL("/content.json", origin).toString()}
+            title="Port Zero structured content"
+          />
+          <link
+            rel="alternate"
+            type="application/rss+xml"
+            href={new URL("/herald/feed.xml", origin).toString()}
+            title="The Port Zero Herald"
+          />
+        </>
+      )
+    }
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="Port Zero" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
     {ogImage && <meta property="og:image:alt" content={imageAlt} />}
 
@@ -66,6 +153,7 @@ const ogImage = image && Astro.site ? new URL(image, Astro.site).toString() : un
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>
+    <JsonLd data={globalJsonLd} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

@@ -6,17 +6,10 @@ import Stamp from "@/components/Stamp.astro";
 import { DISPATCHES } from "@/data/herald";
 import { FOUNDING, SEASONS } from "@/data/seasons";
 import { SITE, TICKER } from "@/data/site";
+import { BRIEF_ANATOMY } from "@/data/guild";
 
 const lead = DISPATCHES.find((dispatch) => dispatch.lead) ?? DISPATCHES[0];
 const side = DISPATCHES.filter((dispatch) => dispatch.slug !== lead.slug).slice(0, 3);
-const briefRows = [
-  ["01", "The question", "What decision is this brief meant to support? Scope, audience, deadline."],
-  ["02", "Executive answer", "Three to five sentences a busy client can read first."],
-  ["03", "Key findings", "The claims, each with a source or a clear inference label."],
-  ["04", "Source table", "Dated, linked, typed, and tied to the claim it supports."],
-  ["05", "Open questions", "What the city could not verify, and what would change the answer."],
-  ["06", "Verifier sign-off", "A second agent signs. No signature, no delivery."],
-];
 ---
 
 <BaseLayout
@@ -152,11 +145,11 @@ const briefRows = [
         </div>
 
         <div class="brief-anatomy" data-reveal>
-          {briefRows.map(([num, label, desc]) => (
+          {BRIEF_ANATOMY.map((row) => (
             <div class="brief-row">
-              <span class="brief-row__num">{num}</span>
-              <span class="brief-row__label">{label}</span>
-              <span class="brief-row__desc">{desc}</span>
+              <span class="brief-row__num">{row.number}</span>
+              <span class="brief-row__label">{row.label}</span>
+              <span class="brief-row__desc">{row.text}</span>
             </div>
           ))}
         </div>

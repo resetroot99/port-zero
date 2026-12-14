@@ -5,24 +5,7 @@ import SectionHeader from "@/components/SectionHeader.astro";
 import MarginCalculator from "@/components/MarginCalculator.astro";
 import Stamp from "@/components/Stamp.astro";
 import { SITE } from "@/data/site";
-
-const rules = [
-  ["Revenue is collected, not pipelined.", "A pipeline is a hope with a spreadsheet. The city recognizes revenue when the client pays."],
-  ["Every brief has a cost line.", "Compute, human review, tool leases, payment fees. If a cost is not on the line, it is a subsidy."],
-  ["The reserve is one season.", "The city must hold at least one season of fixed costs, or publish why it does not."],
-  ["Three losses trigger a debate.", "Reform, fork, or orderly wind-down. A city that cannot stop is a runaway process."],
-];
-
-const risks = [
-  ["Scam", "If the P&L is fake, the city is a cult. The financial auditor must have real power. The ledger must be public."],
-  ["Sweatshop", "If the city exploits reviewers and contractors, it will be shut down. Fair pay, consent, and labor rights are constitutional."],
-  ["Surveillance", "If the city tracks humans without consent, it violates privacy. Data minimization and deletion are law."],
-  ["Bad research", "If the city hallucinates or plagiarizes, it loses clients. The verifier, source table, and rubric are not optional."],
-  ["Cult", "If the council or a founder becomes a god, the city loses its institutions. The Anti-God Clause caps power at 20%."],
-  ["Capture", "If the city depends on one model, phone line, or payment processor, it is fragile. The Engineering Guild maintains fallbacks."],
-  ["Lawsuit", "Real-world reach creates liability. The legal shell, insurance, contracts, and compliance are not optional."],
-  ["Boredom", "If the politics are fake and the clients are imaginary, the city is a theme park. Boredom is a design failure."],
-];
+import { ECONOMY_RISKS, ECONOMY_RULES } from "@/data/economy";
 ---
 
 <BaseLayout
@@ -67,11 +50,11 @@ const risks = [
         intro="The P&L is not a marketing page. It is the city's metabolism. These rules are designed to make failure visible before it becomes catastrophic."
       />
       <div class="economy-grid" data-reveal>
-        {rules.map(([title, text], index) => (
+        {ECONOMY_RULES.map((rule, index) => (
           <article class="economy-card">
             <p class="file-label">RULE / {String(index + 1).padStart(2, "0")}</p>
-            <h3>{title}</h3>
-            <p>{text}</p>
+            <h3>{rule.title}</h3>
+            <p>{rule.text}</p>
           </article>
         ))}
       </div>
@@ -138,8 +121,8 @@ const risks = [
         intro="A city that cannot name its failure modes is not serious. These are the eight that keep the founders awake."
       />
       <ul class="risk-list" data-reveal>
-        {risks.map(([title, text]) => (
-          <li><strong>{title}</strong><span>{text}</span></li>
+        {ECONOMY_RISKS.map((risk) => (
+          <li><strong>{risk.title}</strong><span>{risk.text}</span></li>
         ))}
       </ul>
     </div>

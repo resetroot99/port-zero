@@ -5,7 +5,7 @@
 - **Astro 7.5.1** with static output. Every route is rendered to HTML at build time, so the site has real content in the initial response rather than an empty client shell.
 - **Vanilla TypeScript** for the interactive islands: the city map, the margin calculator, the Gate interview, the reading-progress indicator, and scroll reveals. No client framework is needed.
 - **CSS** in `src/styles/global.css`, using custom properties, CSS grid, container queries where useful, and `prefers-reduced-motion` fallbacks.
-- **Vitest** for the unit-economics and visa logic.
+- **Vitest** for the unit-economics, visa, date conversion, corpus, and RSS logic.
 - No server, database, authentication, or external runtime is required. The site is a public editorial/civic portal.
 
 ## Route map
@@ -24,6 +24,10 @@
 | `/library` | Founding documents, PDFs, diagrams, and the Seed Lab. |
 | `/seed-lab/index.html` | Bundled static exhibit of the INFINITY evolution-layer test rig. |
 | `/404` | Not-found page. |
+| `/llms.txt` | Compact Markdown index for AI agents and crawlers. |
+| `/llms-full.txt` | Full Markdown corpus generated from the site data. |
+| `/content.json` | Structured JSON record with absolute URLs and ISO dates. |
+| `/herald/feed.xml` | RSS 2.0 feed of the six Herald dispatches. |
 
 `public/manus-routes.json` is kept in sync with the route table.
 
@@ -36,6 +40,58 @@
 - `src/data/seasons.ts` — six seasons with goal, test, and transition condition.
 - `src/data/roles.ts` — human roles with rights, obligations, and visa class.
 - `src/data/documents.ts` — library entries and document links.
+- `src/data/guild.ts` — Guild roles, six quality laws, workflow, brief anatomy, Red Guild questions, and the illustrative brief sample. Shared by the home page, the Guild page, and the machine record.
+- `src/data/economy.ts` — treasury rules and the eight economy risks. Shared by the Economy page and the machine record.
+- `src/lib/machine.ts` — the single generator for `llms.txt`, `llms-full.txt`, `content.json`, and `herald/feed.xml`; also provides the Herald date parser and absolute-URL helpers.
+
+## Machine-readable layer
+
+The site has one content graph and four machine projections. The Astro pages and the machine files read the same `src/data/*` modules; `src/lib/machine.ts` does not maintain a second copy of the charter, Guild, economy, seasons, or dispatches.
+
+### Endpoints
+
+- **`/llms.txt`** — a concise Markdown index: site identity, honesty notes, core pages, founding documents, machine-file links, and instructions for AI agents. This is the recommended entry point.
+- **`/llms-full.txt`** — the complete Markdown corpus: site index, seven districts, the full draft charter, Guild workflow/laws/roles/brief anatomy, economy rules/risks/calculator defaults, six seasons, six Herald dispatches, seven human roles, eight documents, Seed Lab context, and citation notes.
+- **`/content.json`** — the same record as structured JSON, with absolute canonical URLs, ISO dates, and the calculator's default result. `generatedAt` is an ISO timestamp; the rest is deterministic.
+- **`/herald/feed.xml`** — RSS 2.0 with one item per dispatch. The channel links to `/herald/`, the `atom:link` self-reference points to the feed, dates are RFC 822 values derived from the Herald date strings, and all text is XML-escaped.
+
+All four endpoints are static build-time routes. They set explicit `Content-Type` headers and a one-hour cache policy.
+
+### Date conversion
+
+Herald dates are authored as `14 DEC 2026`. `toIsoDate` maps the month token to a two-digit month and returns `2026-12-14`; it throws on an unparseable date so a content typo fails the build instead of producing an invalid feed. `content.json` exposes both the human date and `dateISO`; the RSS feed derives its RFC 822 timestamp from the ISO date at noon UTC.
+
+### JSON-LD
+
+`src/components/JsonLd.astro` renders JSON-LD with `<` escaped to `\u003c` and `is:inline`, so content cannot break out of the script element.
+
+`BaseLayout.astro` renders a global `@graph` on every Astro page:
+
+- `Organization` — Port Zero, its URL, logo, founding year, topics, and a disambiguating description that says it is a founding proposal.
+- `WebSite` — the site identity and publisher reference.
+- `WebPage` — the current canonical URL, title, description, and parent references.
+
+Page-specific nodes are appended to the graph:
+
+- Each Herald dispatch adds `Article` with headline, description, ISO dates, author, publisher, image, section, `mainEntityOfPage`, and `isPartOf`.
+- The Library adds `ItemList` with one `ListItem` per founding document, in reading order.
+- The bundled Seed Lab is a standalone HTML file, so it carries its own canonical, Open Graph, alternate links, and a `SoftwareApplication` JSON-LD block.
+
+### Crawler guidance
+
+Every indexable Astro page declares:
+
+- `<link rel="alternate" type="text/markdown" href="/llms.txt">`
+- `<link rel="alternate" type="application/json" href="/content.json">`
+- `<link rel="alternate" type="application/rss+xml" href="/herald/feed.xml">`
+
+`robots.txt` allows the site, points to `/llms.txt` and `/content.json`, names GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot, and Applebot-Extended with `Allow: /`, and includes the absolute sitemap URL. The 404 page remains `noindex, nofollow` and omits the machine alternate links.
+
+### Consistency rules
+
+- The human pages and machine files share the same source data. A content change must not be made in a generated `.txt` or `.json` file.
+- The machine files repeat the honesty rules: Port Zero is a founding proposal, the Gate is simulated, the calculator is a model, and Herald dispatches are design fiction.
+- `src/lib/machine.test.ts` asserts the record's counts, URLs, ISO dates, full-text coverage, and RSS validity. `pnpm check`, `pnpm test`, and `pnpm build` are the release gate.
 
 ## Design
 

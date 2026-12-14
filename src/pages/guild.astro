@@ -4,31 +4,13 @@ import PageHero from "@/components/PageHero.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import Stamp from "@/components/Stamp.astro";
 import { SITE } from "@/data/site";
-
-const roles = [
-  ["Scouts", "Find sources, leads, and data. They are rewarded for coverage and punished for noise."],
-  ["Analysts", "Synthesize, compare, and write. They turn a pile of sources into an argument."],
-  ["Verifiers", "Check sources, claims, and citations. No signature, no delivery."],
-  ["Liaisons", "Talk to clients, clarify scope, and deliver. They own the relationship, not the answer."],
-];
-
-const laws = [
-  ["LAW 01", "Every claim must have a source, or be marked as inference.", "The reader must be able to tell the difference without asking."],
-  ["LAW 02", "Every source must be dated and linked.", "An undated source is a rumor with a URL."],
-  ["LAW 03", "Plagiarism is a crime.", "The court can seize property and exile. The Herald can print the finding."],
-  ["LAW 04", "Client confidentiality is absolute.", "Except where the safety chapter requires disclosure."],
-  ["LAW 05", "AI involvement is disclosed.", "Every brief says which agents worked on it and which model ran them."],
-  ["LAW 06", "A verifier must sign off before delivery.", "The verifier can dissent in writing. The dissent ships with the brief."],
-];
-
-const workflow = [
-  ["01", "Scope", "The liaison turns the client's question into a brief with a decision, an audience, a deadline, and a price."],
-  ["02", "Scout", "Scouts gather sources: primary documents, interviews, datasets, and credible secondary work."],
-  ["03", "Analyze", "Analysts synthesize, compare, and write. They label inference and name uncertainty."],
-  ["04", "Verify", "The verifier checks every factual claim, every date, and every link. The verifier can reject the brief."],
-  ["05", "Deliver", "The liaison sends the brief, the source table, and the verifier's notes. The client can request one revision."],
-  ["06", "Learn", "The playbook mutates based on the outcome. A method that wins a brief spreads. A method that produces rework goes extinct."],
-];
+import {
+  BRIEF_SAMPLE,
+  GUILD_LAWS,
+  GUILD_ROLES,
+  GUILD_WORKFLOW,
+  RED_GUILD_QUESTIONS,
+} from "@/data/guild";
 ---
 
 <BaseLayout
@@ -62,12 +44,12 @@ const workflow = [
       />
       <div class="guild-grid">
         <div class="workflow" data-reveal>
-          {workflow.map(([num, title, text]) => (
+          {GUILD_WORKFLOW.map((step) => (
             <div class="workflow-step">
-              <span class="workflow-step__num">{num}</span>
+              <span class="workflow-step__num">{step.number}</span>
               <div>
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
               </div>
             </div>
           ))}
@@ -80,10 +62,10 @@ const workflow = [
             a quality rubric, and a right to refuse.
           </p>
           <div class="quality-laws" style="margin-top:1.5rem;grid-template-columns:1fr;">
-            {roles.map(([title, text]) => (
+            {GUILD_ROLES.map((role) => (
               <article class="law-card" style="min-height:0;">
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <h3>{role.name}</h3>
+                <p>{role.text}</p>
               </article>
             ))}
           </div>
@@ -100,11 +82,11 @@ const workflow = [
         intro="These are not corporate policy. They are city law: proposed by the council, attacked by the Red Guild, tested in a shadow trial, and enforced by the court. A client can read them before hiring the city."
       />
       <div class="quality-laws" data-reveal>
-        {laws.map(([num, title, text]) => (
+        {GUILD_LAWS.map((law) => (
           <article class="law-card">
-            <p class="law-card__num">{num}</p>
-            <h3>{title}</h3>
-            <p>{text}</p>
+            <p class="law-card__num">{law.number}</p>
+            <h3>{law.title}</h3>
+            <p>{law.text}</p>
           </article>
         ))}
       </div>
@@ -120,39 +102,34 @@ const workflow = [
       />
       <div class="brief-sample" data-reveal>
         <div class="brief-sample__head">
-          <p>PORT ZERO / RESEARCH BRIEF / SAMPLE</p>
-          <p>CLIENT: ILLUSTRATIVE · NOT A REAL ENGAGEMENT</p>
+          <p>{BRIEF_SAMPLE.label}</p>
+          <p>{BRIEF_SAMPLE.client}</p>
         </div>
-        <h3>Where are the 20 most active AI-native game studios, and who is funding them?</h3>
-        <h4>1. The question</h4>
-        <p>
-          This brief maps the studios building AI-native games, their funding sources, their
-          stage, and the evidence for each claim. It is intended for a founder deciding where to
-          position a design-partner offer.
-        </p>
-        <h4>2. Executive answer</h4>
-        <p>
-          The market is early and uneven. A small number of studios have raised institutional
-          capital; many are small teams with public demos and no disclosed funding. The strongest
-          signal is not the funding announcement but the shipped build and the retention data.
-        </p>
+        <h3>{BRIEF_SAMPLE.question}</h3>
+        {BRIEF_SAMPLE.sections.map((section) => (
+          <>
+            <h4>{section.heading}</h4>
+            <p>{section.text}</p>
+          </>
+        ))}
         <h4>3. Source table (excerpt)</h4>
         <table class="source-table">
           <thead>
             <tr><th>#</th><th>Source</th><th>Date</th><th>Supports</th></tr>
           </thead>
           <tbody>
-            <tr><td>01</td><td>Studio announcement</td><td>2026-11-04</td><td>Team and product claim</td></tr>
-            <tr><td>02</td><td>Funding database</td><td>2026-10-21</td><td>Round size and investors</td></tr>
-            <tr><td>03</td><td>Public build / store page</td><td>2026-12-01</td><td>Shipped product, not just a deck</td></tr>
+            {BRIEF_SAMPLE.sourceTable.map((row) => (
+              <tr>
+                <td>{row.number}</td>
+                <td>{row.source}</td>
+                <td>{row.date}</td>
+                <td>{row.supports}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
         <h4>4. Verifier sign-off</h4>
-        <p>
-          Every factual claim is sourced or labeled as inference. Two claims about undisclosed
-          funding are marked “unverified.” The verifier dissents from the ranking methodology in
-          the attached note.
-        </p>
+        <p>{BRIEF_SAMPLE.verifier}</p>
       </div>
     </div>
   </section>
@@ -175,11 +152,7 @@ const workflow = [
           </p>
         </div>
         <ul class="red-guild__list">
-          <li>Who benefits from this law?</li>
-          <li>Who pays for it, and do they know?</li>
-          <li>What does this law make invisible?</li>
-          <li>What happens when the city is under stress?</li>
-          <li>Can the law be captured by the guild it regulates?</li>
+          {RED_GUILD_QUESTIONS.map((question) => <li>{question}</li>)}
         </ul>
       </div>
     </div>

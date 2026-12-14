@@ -1,0 +1,137 @@
+import { describe, expect, it } from "vitest";
+import { ARTICLES } from "@/data/constitution";
+import { DISTRICTS } from "@/data/districts";
+import { DOCUMENTS } from "@/data/documents";
+import { DISPATCHES } from "@/data/herald";
+import { ROLES } from "@/data/roles";
+import { SEASONS } from "@/data/seasons";
+import {
+  buildContentPayload,
+  buildHeraldFeed,
+  buildLlmsFullTxt,
+  buildLlmsTxt,
+  PAGE_INDEX,
+  toIsoDate,
+} from "./machine";
+
+const site = "https://portzero.test";
+
+describe("toIsoDate", () => {
+  it("converts Herald dates to ISO dates", () => {
+    expect(toIsoDate("14 DEC 2026")).toBe("2026-12-14");
+    expect(toIsoDate("01 JAN 2027")).toBe("2027-01-01");
+  });
+
+  it("rejects an unparseable date", () => {
+    expect(() => toIsoDate("14 DEC")).toThrow(/Cannot convert/);
+  });
+});
+
+describe("buildContentPayload", () => {
+  const payload = buildContentPayload(site);
+
+  it("covers every public page and core institution", () => {
+    expect(payload.pages).toHaveLength(PAGE_INDEX.length);
+    expect(payload.city.districts).toHaveLength(DISTRICTS.length);
+    expect(payload.charter.articles).toHaveLength(ARTICLES.length);
+    expect(payload.guild.roles).toHaveLength(4);
+    expect(payload.guild.laws).toHaveLength(6);
+    expect(payload.guild.workflow).toHaveLength(6);
+    expect(payload.guild.briefAnatomy).toHaveLength(6);
+    expect(payload.economy.rules).toHaveLength(4);
+    expect(payload.economy.risks).toHaveLength(8);
+    expect(payload.seasons.seasons).toHaveLength(SEASONS.length);
+    expect(payload.herald.dispatches).toHaveLength(DISPATCHES.length);
+    expect(payload.roles).toHaveLength(ROLES.length);
+    expect(payload.documents).toHaveLength(DOCUMENTS.length);
+  });
+
+  it("uses absolute canonical URLs", () => {
+    expect(payload.site.url).toBe(`${site}/`);
+    expect(payload.pages.every((page) => page.url.startsWith(site))).toBe(true);
+    expect(payload.herald.dispatches.every((dispatch) => dispatch.url.startsWith(site))).toBe(true);
+    expect(payload.machine.contentJson).toBe(`${site}/content.json`);
+  });
+
+  it("carries ISO dates for every dispatch", () => {
+    expect(payload.herald.dispatches[0].dateISO).toBe("2026-12-14");
+    expect(payload.herald.dispatches.every((dispatch) => /^\d{4}-\d{2}-\d{2}$/.test(dispatch.dateISO))).toBe(
+      true,
+    );
+  });
+
+  it("serializes without losing the model result", () => {
+    const parsed = JSON.parse(JSON.stringify(payload));
+    expect(parsed.economy.calculator.defaultResult.contributionPerBrief).toBe(50);
+    expect(parsed.economy.calculator.defaultResult.marginPct).toBe(50);
+  });
+});
+
+describe("buildLlmsTxt", () => {
+  const text = buildLlmsTxt(site);
+
+  it("starts with the site identity and points at the full corpus", () => {
+    expect(text.startsWith("# Port Zero")).toBe(true);
+    expect(text).toContain(`${site}/llms-full.txt`);
+    expect(text).toContain(`${site}/content.json`);
+    expect(text).toContain(`${site}/herald/feed.xml`);
+  });
+
+  it("keeps the honesty notes", () => {
+    expect(text).toContain("not an operating government");
+    expect(text).toContain("The Gate interview is a **simulation**");
+    expect(text).toContain("model, not a forecast");
+    expect(text).toContain("design fiction");
+  });
+
+  it("links every core page and founding document", () => {
+    for (const page of PAGE_INDEX) expect(text).toContain(`${site}${page.path}`);
+    for (const document of DOCUMENTS) expect(text).toContain(`${site}${document.href}`);
+  });
+});
+
+describe("buildLlmsFullTxt", () => {
+  const text = buildLlmsFullTxt(site);
+
+  it("contains the full charter", () => {
+    expect(text).toContain("## 3. The draft charter");
+    for (const article of ARTICLES) expect(text).toContain(`Article ${article.number} — ${article.title}`);
+  });
+
+  it("contains the Guild, economy, seasons, roles, and Library", () => {
+    expect(text).toContain("The six quality laws");
+    expect(text).toContain("LAW 06");
+    expect(text).toContain("## 5. The economy");
+    expect(text).toContain("City Bonds are a design question");
+    expect(text).toContain("Season 6");
+    expect(text).toContain("## 8. Human roles and the Gate");
+    expect(text).toContain("## 9. The Library");
+    expect(text).toContain("## 10. The Seed Lab");
+  });
+
+  it("contains every dispatch, including its body", () => {
+    for (const dispatch of DISPATCHES) {
+      expect(text).toContain(dispatch.title);
+      expect(text).toContain(dispatch.pullQuote);
+      expect(text).toContain(dispatch.dek);
+    }
+  });
+});
+
+describe("buildHeraldFeed", () => {
+  const feed = buildHeraldFeed(site);
+
+  it("is an RSS 2.0 feed with one item per dispatch", () => {
+    expect(feed.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(feed).toContain('<rss version="2.0"');
+    expect(feed.match(/<item>/g)).toHaveLength(DISPATCHES.length);
+    expect(feed).toContain(`<link>${site}/herald/</link>`);
+    expect(feed).toContain(`<atom:link href="${site}/herald/feed.xml" rel="self"`);
+  });
+
+  it("uses ISO-derived RFC dates and escapes XML entities", () => {
+    expect(feed).toContain("Mon, 14 Dec 2026 12:00:00 GMT");
+    expect(feed).toContain("P&amp;L");
+    expect(feed).not.toContain("P&L");
+  });
+});
