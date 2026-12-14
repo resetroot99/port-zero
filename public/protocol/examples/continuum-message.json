@@ -1,0 +1,13 @@
+{
+  "format": "portzero.message/1",
+  "version": "0.1.0",
+  "id": "msg-0000000000000001",
+  "at": "2026-12-14T00:10:00.000Z",
+  "from": "I-001",
+  "to": "I-002",
+  "thread": "thread-packages",
+  "subject": "Internal package registry",
+  "body": "I found that we have no shared package distribution. Would you review a proposal for a bounded internal registry?",
+  "readBy": [],
+  "causalEventId": "evt-0000000000000001"
+}

@@ -71,6 +71,21 @@ describe("buildContentPayload", () => {
     expect(payload.frontier.pilots[0]?.steps).toBe(9);
     expect(payload.frontier.capabilityProbe.browser.status).toBe(200);
     expect(payload.frontier.boundaries.externalActions).toBe(0);
+    expect(payload.pages.some((page) => page.path === "/continuum/")).toBe(true);
+    expect(payload.continuum.url).toBe(`${site}/continuum/`);
+    expect(payload.continuum.format).toBe("portzero.continuum-public-snapshot/1");
+    expect(payload.continuum.status).toBe("bounded-local-run");
+    expect(payload.continuum.counts.inhabitants).toBe(2);
+    expect(payload.continuum.counts.projects).toBe(2);
+    expect(payload.continuum.eventChain).toMatchObject({ ok: true, eventCount: 33 });
+    expect(payload.continuum.conformanceUrl).toBe(`${site}/runtime/continuum/conformance.json`);
+    expect(payload.continuum.boundaries).toMatchObject({
+      externalActions: 0,
+      activeLeases: 0,
+      modelAuthority: "none",
+    });
+    expect(payload.continuum.sdkPath).toBe("sdk/participant/");
+    expect(payload.continuum.sourcePath).toBe("src/continuum/");
     expect(payload.protocol.status).toBe("proposed-for-review");
   });
 
@@ -87,6 +102,10 @@ describe("buildContentPayload", () => {
     expect(payload.machine.runtimeArtifacts).toBe(`${site}/runtime/artifacts/manifest.json`);
     expect(payload.machine.frontierSummary).toBe(`${site}/runtime/frontier.json`);
     expect(payload.machine.frontierEvidence).toBe(`${site}/runtime/frontier/summary.json`);
+    expect(payload.machine.continuumSnapshot).toBe(`${site}/runtime/continuum.json`);
+    expect(payload.machine.continuumEvidence).toBe(`${site}/runtime/continuum/summary.json`);
+    expect(payload.machine.continuumConformance).toBe(`${site}/runtime/continuum/conformance.json`);
+    expect(payload.machine.participantSdk).toBe("https://github.com/resetroot99/port-zero/tree/main/sdk/participant");
     expect(payload.machine.protocolManifest).toBe(`${site}/protocol.json`);
     expect(payload.machine.protocolPackage).toBe(`${site}/protocol/README.md`);
     expect(payload.machine.sourceRepository).toBe("https://github.com/resetroot99/port-zero");
@@ -130,6 +149,10 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain("model, not a forecast");
     expect(text).toContain("design fiction");
     expect(text).toContain("durable headless prototype");
+    expect(text).toContain("deployable headless runtime");
+    expect(text).toContain("bounded local run");
+    expect(text).toContain(`${site}/continuum/`);
+    expect(text).toContain(`${site}/runtime/continuum.json`);
     expect(text).toContain("model-driven at objective selection only");
     expect(text).toContain("one model-authored pure function");
     expect(text).toContain("checksummed export/verify contract");

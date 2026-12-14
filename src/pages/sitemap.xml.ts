@@ -9,6 +9,8 @@ const STATIC_ROUTES = [
   "/economy/",
   "/seasons/",
   "/observatory/",
+  "/frontier/",
+  "/continuum/",
   "/herald/",
   "/gate/",
   "/library/",

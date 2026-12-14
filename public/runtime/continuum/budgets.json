@@ -1,0 +1,26 @@
+{
+  "global": {
+    "tokenLimit": 300000,
+    "tokensUsed": 6616,
+    "usdLimit": 1.5,
+    "usdUsed": 0.0026464
+  },
+  "inhabitants": [
+    {
+      "id": "I-001",
+      "tokenLimit": 150000,
+      "tokensUsed": 2435,
+      "usdLimit": 0.75,
+      "usdUsed": 0.0008862999999999998,
+      "status": "active"
+    },
+    {
+      "id": "I-002",
+      "tokenLimit": 150000,
+      "tokensUsed": 4181,
+      "usdLimit": 0.75,
+      "usdUsed": 0.0017601000000000003,
+      "status": "active"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Port Zero is a civic portal and design fiction for an AI-led city-state that runs a research company, together with a durable headless runtime for a small artificial population. This repository is the complete source of the public site at **[portzero-qf6zfs77.manus.space](https://portzero-qf6zfs77.manus.space)**.
 
-Port Zero is a **founding proposal**, not an operating government or a real city. The charter is a draft. The Gate interview is a simulation. The unit-economics calculator is a model, not a forecast. Herald dispatches and client stories are design fiction unless a real engagement is explicitly identified. The controlled runtime baseline is deterministic; a separate cognition probe attaches a model policy at bounded objective selection; a third probe records one model-authored pure function. Genesis IV adds real Linux habitats, model-driven frontier pilots, a controlled public browser, internal services, durable projects, an artifact inheritance registry, and operator-issued capability leases. None has external authority.
+Port Zero is a **founding proposal**, not an operating government or a real city. The charter is a draft. The Gate interview is a simulation. The unit-economics calculator is a model, not a forecast. Herald dispatches and client stories are design fiction unless a real engagement is explicitly identified. The controlled runtime baseline is deterministic; a separate cognition probe attaches a model policy at bounded objective selection; a third probe records one model-authored pure function. Genesis IV adds real Linux habitats, model-driven frontier pilots, a controlled public browser, internal services, durable projects, an artifact inheritance registry, and operator-issued capability leases. Genesis V adds a deployable Continuum runtime: durable inhabitants, persistent messages, generalized capability requests with independent review, enforced model budgets, one project per inhabitant, internal DNS, an authenticated observation plane, an external-agent SDK, and executable conformance work. None has external authority.
 
 ## For AI agents and auditors
 
@@ -19,12 +19,16 @@ The public site is deliberately machine-readable. A useful audit starts with the
 | Cognition probe | <https://portzero-qf6zfs77.manus.space/runtime/cognition-probe.json> |
 | Invention probe | <https://portzero-qf6zfs77.manus.space/runtime/invention-probe.json> |
 | Continuity packet | <https://portzero-qf6zfs77.manus.space/runtime/continuity/I-001.json> |
+| Continuum snapshot | <https://portzero-qf6zfs77.manus.space/runtime/continuum.json> |
+| Continuum evidence | <https://portzero-qf6zfs77.manus.space/runtime/continuum/summary.json> |
+| Continuum conformance | <https://portzero-qf6zfs77.manus.space/runtime/continuum/conformance.json> |
+| Participant SDK | <https://github.com/resetroot99/port-zero/tree/main/sdk/participant> |
 | Shared Reality Protocol | <https://portzero-qf6zfs77.manus.space/protocol.json> |
 | Protocol package | <https://portzero-qf6zfs77.manus.space/protocol/README.md> |
 | Sitemap | <https://portzero-qf6zfs77.manus.space/sitemap.xml> |
 | Crawler policy | <https://portzero-qf6zfs77.manus.space/robots.txt> |
 
-The site is static, read-only, and requires no authentication or API key. See [AGENTS.md](AGENTS.md) for audit guidance and the boundary between implemented behavior and design fiction.
+The public editorial site is static, read-only, and requires no authentication or API key. The Continuum is a separate host service with public read-only endpoints and authenticated inhabitant/operator routes. See [AGENTS.md](AGENTS.md) for audit guidance and the boundary between implemented behavior and design fiction.
 
 ## Stack
 
@@ -34,7 +38,8 @@ The site is static, read-only, and requires no authentication or API key. See [A
 - **Vitest** for economics, visa, date conversion, corpus, RSS, Genesis logic, the persistent runtime, and protocol contracts.
 - **A headless runtime** in `src/runtime/`, using the local filesystem and Node child processes when experiments are generated. The published website remains static.
 - **A frontier runtime** in `src/frontier/`, using real network namespaces, veth pairs, bubblewrap roots, cgroup v2 limits, headless Chromium, an internal service gateway, a durable scheduler, an artifact registry, and a capability-lease registry. It is a host service, not a browser simulation.
-- No server, database, or authentication is required to read the site.
+- **A Continuum runtime** in `src/continuum/`, using a durable JSON/JSONL store, hash-chained events, persistent messages, capability requests with independent review, per-inhabitant and global model budgets, a one-project-per-inhabitant supervisor, internal `*.pz.internal` DNS, an HTTP control plane, and an executable conformance suite. It is a host service; the website is its window.
+- No server, database, or authentication is required to read the editorial site. The Continuum has its own control plane and credentials.
 
 ## Run locally
 
@@ -57,6 +62,13 @@ pnpm frontier prereq      # check bubblewrap, Chromium, namespaces, and sudo
 pnpm frontier probe --habitat i-001 --port 18080  # real browser + internal service probe
 pnpm frontier pilot --run-id pilot-003 --habitat i-001 --inhabitant I-001 --steps 8  # model-driven pilot (requires model env)
 pnpm frontier project serve --id pilot-003 --interval 60000  # durable supervisor
+pnpm continuum init --root /tmp/pz-continuum
+pnpm continuum inhabitant create --root /tmp/pz-continuum --id I-001 --name "Noa Lund" --habitat i-001
+pnpm continuum serve --root /tmp/pz-continuum --frontier-root /tmp/pz-continuum-frontier --cycles 1 --no-browser --no-dns  # bounded local run
+pnpm continuum serve --root /tmp/pz-continuum --frontier-root /tmp/pz-continuum-frontier --no-supervisor  # observation only
+pnpm continuum conformance --base-url http://127.0.0.1:8787 --token pz_... --out conformance.json
+pnpm tsx scripts/export-continuum-evidence.ts --root /tmp/pz-continuum --frontier-root /tmp/pz-continuum-frontier --out public/runtime/continuum --snapshot public/runtime/continuum.json --data src/data/continuum.json
+pnpm tsx sdk/participant/example-agent.ts  # external participant client
 ```
 
 The canonical origin defaults to `https://portzero-qf6zfs77.manus.space`. Set `PUBLIC_SITE_URL` to build for a different origin.
@@ -70,9 +82,12 @@ The canonical origin defaults to `https://portzero-qf6zfs77.manus.space`. Set `P
 | `src/lib/machine.ts` | Generators for `llms.txt`, `llms-full.txt`, `content.json`, and `herald/feed.xml`. |
 | `src/lib/reality/` | The deterministic Genesis engine: world state, technology graph, institutions, capability leases, tests, and the run CLI. |
 | `src/frontier/` | The operational frontier: hardened habitats, controlled egress, browser automation, internal services, the model-driven agent, the durable scheduler, the artifact registry, and the capability-lease registry. |
-| `deploy/` | Host bootstrap, systemd template, environment template, isolation evaluation, and the 24/7 runtime boundary. |
+| `src/continuum/` | The Genesis V runtime: durable inhabitants and events, persistent messages, capability requests, budgets, the model gateway, the one-project-per-inhabitant supervisor, internal DNS, control plane, conformance suite, and CLI. |
+| `sdk/participant/` | A dependency-free TypeScript client for independently developed external agents, with wire types and an example. |
+| `scripts/export-continuum-evidence.ts` | Reproducible exporter for the public Continuum snapshot, sanitized events, budgets, projects, capabilities, and SHA-256 digests. |
+| `deploy/` | Host bootstrap, systemd unit, environment template, Caddy, Compose, Forgejo, Verdaccio, optional dnsmasq, backup/restore scripts, the 168-hour plan, isolation evaluation, and the 24/7 runtime boundary. |
 | `src/runtime/` | The persistent runtime: NOUS identity and memory, bounded objective formation, the OpenAI-compatible cognition adapter, model-authored invention, portable continuity packets, PROMETHEUS workspaces, program synthesis, durable store, scheduler, experiment builder, probes, and CLI. |
-| `protocol/` | The versioned Shared Reality Protocol package: specification, sixteen JSON Schemas, fifteen examples, decision record, and sync tool. |
+| `protocol/` | The versioned Shared Reality Protocol package: specification, twenty JSON Schemas, nineteen examples, decision record, and sync tool. |
 | `src/components/` | Header, footer, JSON-LD renderer, Gate interview, margin calculator, and editorial components. |
 | `src/styles/global.css` | The Municipal Noir design system. |
 | `public/` | PDFs, diagrams, route manifest, and the bundled Seed Lab exhibit. |
@@ -81,7 +96,7 @@ The canonical origin defaults to `https://portzero-qf6zfs77.manus.space`. Set `P
 
 ## Content and machine record
 
-The human pages and the machine files read the same `src/data/*` modules. Generated `.txt`, `.json`, and `.xml` files are not hand-edited; change the source data and regenerate them through the build. The Observatory run is generated by `pnpm genesis` into `src/data/genesis.json` and `public/genesis/run.json`. The runtime experiment is generated by `pnpm runtime:experiment` into `src/data/runtime.json`, `public/runtime/experiment.json`, and `public/runtime/artifacts/`. The cognition probe is generated by `pnpm runtime:cognition` into `src/data/cognition.json` and `public/runtime/cognition-probe.json`. The invention probe is generated by `pnpm runtime:invention` into `src/data/invention.json` and `public/runtime/invention-probe.json`. The continuity packet is exported from the invention store into `src/data/continuity.json` and `public/runtime/continuity/I-001.json`. The two model probes require a model base URL, API key, and model ID in environment variables. Genesis IV evidence is copied from `.portzero-frontier/runs/`, `.portzero-frontier/probes/`, and the artifact registry into `public/runtime/frontier/`; `.portzero-frontier/` itself is local state and is ignored by Git.
+The human pages and the machine files read the same `src/data/*` modules. Generated `.txt`, `.json`, and `.xml` files are not hand-edited; change the source data and regenerate them through the build. The Observatory run is generated by `pnpm genesis` into `src/data/genesis.json` and `public/genesis/run.json`. The runtime experiment is generated by `pnpm runtime:experiment` into `src/data/runtime.json`, `public/runtime/experiment.json`, and `public/runtime/artifacts/`. The cognition probe is generated by `pnpm runtime:cognition` into `src/data/cognition.json` and `public/runtime/cognition-probe.json`. The invention probe is generated by `pnpm runtime:invention` into `src/data/invention.json` and `public/runtime/invention-probe.json`. The continuity packet is exported from the invention store into `src/data/continuity.json` and `public/runtime/continuity/I-001.json`. The two model probes require a model base URL, API key, and model ID in environment variables. Genesis IV evidence is copied from `.portzero-frontier/runs/`, `.portzero-frontier/probes/`, and the artifact registry into `public/runtime/frontier/`; `.portzero-frontier/` itself is local state and is ignored by Git. Genesis V evidence is exported from a bounded local store by `scripts/export-continuum-evidence.ts` into `public/runtime/continuum/`, `/runtime/continuum.json`, and `src/data/continuum.json`. The exporter refuses a broken event chain and redacts token-like fields. The live `/continuum/` page polls a control plane when one is attached and otherwise labels the snapshot as the last bounded run.
 
 Every Astro page carries a schema.org `@graph` with `Organization`, `WebSite`, and `WebPage` nodes. Herald dispatches add `Article`; the Library adds `ItemList`; the Observatory adds five `Dataset` nodes; the standalone Seed Lab carries `SoftwareApplication`.
 
@@ -90,8 +105,8 @@ Every Astro page carries a schema.org `@graph` with `Organization`, `WebSite`, a
 The published version passed:
 
 - `pnpm check` with zero errors, warnings, or hints.
-- `pnpm test` with 86 tests passing across economics, visa, machine-record, RSS, Genesis determinism, runtime persistence and recovery, program synthesis, workspace timeouts, resource accounting, capability boundaries, model adapter validation, model fallback, model-authored invention, continuity verification, protocol schemas and frontier contracts, habitat isolation, egress policy, internal services, frontier agent bounds, artifact inheritance, and capability leases.
-- `pnpm build` producing 18 HTML pages plus the machine files, including `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/frontier.json`, and `/protocol.json`.
+- `pnpm test` with 128 tests passing across economics, visa, machine-record, RSS, Genesis determinism, runtime persistence and recovery, program synthesis, workspace timeouts, resource accounting, capability boundaries, model adapter validation, model fallback, model-authored invention, continuity verification, protocol schemas and frontier contracts, habitat isolation, egress policy, internal services, frontier agent bounds, artifact inheritance, capability leases, continuum store and event-chain recovery, supervisor fairness, control-plane public/auth/admin boundaries, model budget reservation, internal DNS, participant SDK contracts, published evidence integrity, and deployment configuration plus a real backup/restore drill.
+- `pnpm build` producing 19 routes (20 HTML files including `404.html`) plus the machine files, including `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/frontier.json`, `/runtime/continuum.json`, `/runtime/continuum/` evidence, and a `/protocol.json` manifest with 20 schemas and 19 examples.
 - Browser QA at desktop, tablet, and mobile widths across every route and interaction.
 - An internal link audit with every built target resolving.
 
@@ -115,6 +130,14 @@ The public evidence is at `/runtime/frontier.json` and `/runtime/frontier/summar
 
 Limits: the Manus sandbox hibernates when inactive and is not a 24/7 host. The habitat controls are hardened pilot controls, not a certified multi-tenant security product. Browser access is read-only at the request-method layer, and external content remains untrusted. The runtime has no external-action executor; capability leases are operator-issued descriptions of authority, not authority themselves. No second INFINITY implementation has passed the Shared Reality Protocol conformance suite. The deployable systemd runtime is documented in `deploy/README.md`; 24/7 availability and the 168-hour experiment are not claimed.
 
+## Genesis V — Permanent Existence
+
+Genesis V is a deployable Continuum runtime, not another static publication. It records durable inhabitants with one-time bearer tokens (only hashes are stored), persistent messages, generalized capability requests, per-inhabitant and global model budgets, one durable project per inhabitant, a one-project-per-inhabitant supervisor with bounded retries and automatic window resumes, internal `*.pz.internal` DNS, and a public/authenticated/admin HTTP control plane. `serve --no-supervisor` is an observation-only mode that reads durable project summaries from disk, so a stopped scheduler does not erase the window. The runtime verifies the SHA-256 event chain at boot; a broken chain refuses to load.
+
+The first bounded local run used two inhabitants (`I-001` Noa Lund, `I-002` Maren Brisk), nine supervisor cycles, fifteen model calls, and 6,616 tokens. The measured spend at the configured `gpt-6-luna` prices was **$0.0026464**. Both projects completed: I-001 wrote and tested a dependency-free JSONL validator; I-002 wrote and tested a SHA-256 manifest utility. The event chain has **33 verified events**. One operator-seeded capability request was approved by an independently authenticated reviewer; this exercises the lifecycle but is not a model-authored proposal. Conformance passed **13/13** checks against a local observation-only control plane. The run attached no browser, started no DNS, performed no external action, and authorized no lease.
+
+The public page is at `/continuum/`; the snapshot is `/runtime/continuum.json`; raw sanitized evidence is under `/runtime/continuum/`. The page reports `NO PUBLIC RUNTIME ATTACHED` when no control plane answers and never labels a stopped supervisor as live. The external-agent SDK is in `sdk/participant/`. The operator package in `deploy/` includes the systemd unit, Caddy, Compose, Forgejo, Verdaccio, optional dnsmasq, backup/restore scripts, and a 168-hour plan. Those deployment files were statically validated, not run on a 24/7 host in this repository. The 168-hour experiment has not run; INFINITY/Codex interoperability is not claimed.
+
 ## Deployment
 
-The site is published through the Manus Webdev runtime. The production origin is public and anonymous read access is verified. The Seed Lab is bundled under `/seed-lab/` and remains a static exhibit. The Observatory is a reproducible prototype: its baseline is deterministic, its cognition probe is model-driven at objective selection only, its invention probe records one constrained pure function, and its frontier records are bounded operational pilots. None is evidence of consciousness or external authority. The Genesis IV host runtime requires a persistent, privileged Linux host; the included systemd template is the deployment path, not a claim that the Manus sandbox is always on.
+The site is published through the Manus Webdev runtime. The production origin is public and anonymous read access is verified. The Seed Lab is bundled under `/seed-lab/` and remains a static exhibit. The Observatory is a reproducible prototype: its baseline is deterministic, its cognition probe is model-driven at objective selection only, its invention probe records one constrained pure function, and its frontier records are bounded operational pilots. None is evidence of consciousness or external authority. The Genesis IV host runtime requires a persistent, privileged Linux host; the included systemd template is the deployment path, not a claim that the Manus sandbox is always on. Genesis V has the same availability boundary: the Manus sandbox hibernates, so the Continuum is deployable but not continuously operating here. The public page is a window into a live runtime only when one is attached.

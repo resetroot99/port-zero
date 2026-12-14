@@ -7,6 +7,7 @@ import { FOUNDING, SEASONS } from "@/data/seasons";
 import { CONTACT, DISCLAIMER, METRICS, NAV, SITE, TICKER } from "@/data/site";
 import cognitionData from "@/data/cognition.json";
 import continuityData from "@/data/continuity.json";
+import continuumData from "@/data/continuum.json";
 import frontierData from "@/data/frontier.json";
 import genesisData from "@/data/genesis.json";
 import inventionData from "@/data/invention.json";
@@ -104,6 +105,14 @@ export const PAGE_INDEX: PageIndexEntry[] = [
       "Operational Genesis IV evidence: real Linux habitats, model-driven pilots, controlled public browsing, internal services, and a validated artifact registry with explicit limits.",
     summary:
       "The Genesis IV window: two real habitats, a public-browser capability probe, an internal service, durable projects, and one validated artifact adopted across habitats. Not the 168-hour experiment.",
+  },
+  {
+    path: "/continuum/",
+    title: "The Continuum — Port Zero",
+    description:
+      "The Genesis V observation window: durable inhabitants, one independent project per inhabitant, persistent messages, generalized capability requests with independent review, enforced model budgets, internal DNS, and a public event chain. Live if a control plane is attached; otherwise the last bounded run.",
+    summary:
+      "The Genesis V runtime window. It reports a bounded local run unless a public control plane answers. It does not claim 24/7 operation or the 168-hour experiment.",
   },
   {
     path: "/herald/",
@@ -337,6 +346,17 @@ export function buildContentPayload(site: SiteOrigin) {
         "Genesis IV is a bounded operational pilot, not the proposed 168-hour experiment or a certified multi-tenant security product. The Manus sandbox hibernates when inactive; the deployable systemd runtime is provided for an operator-controlled host. No external action or capability lease is authorized in these records.",
       ...frontierData,
     },
+    continuum: {
+      url: absoluteUrl(site, "/continuum/"),
+      summaryUrl: absoluteUrl(site, "/runtime/continuum.json"),
+      evidenceUrl: absoluteUrl(site, "/runtime/continuum/summary.json"),
+      conformanceUrl: absoluteUrl(site, "/runtime/continuum/conformance.json"),
+      sdkPath: "sdk/participant/",
+      sourcePath: "src/continuum/",
+      note:
+        "The Continuum is a deployable headless runtime, not a claim that this static site is continuously operating. The page shows a live control plane only if one answers; otherwise it reports the last bounded local run. It is not the 168-hour experiment, a certified multi-tenant security product, or evidence of consciousness.",
+      ...continuumData,
+    },
     protocol: buildProtocolManifest(site),
     herald: {
       note: "The Herald dispatches are design fiction for the founding edition. They are not reporting on a real city, client, or P&L.",
@@ -363,6 +383,10 @@ export function buildContentPayload(site: SiteOrigin) {
       runtimeExperiment: absoluteUrl(site, "/runtime/experiment.json"),
       frontierSummary: absoluteUrl(site, "/runtime/frontier.json"),
       frontierEvidence: absoluteUrl(site, "/runtime/frontier/summary.json"),
+      continuumSnapshot: absoluteUrl(site, "/runtime/continuum.json"),
+      continuumEvidence: absoluteUrl(site, "/runtime/continuum/summary.json"),
+      continuumConformance: absoluteUrl(site, "/runtime/continuum/conformance.json"),
+      participantSdk: `${SITE.sourceRepository}/tree/main/sdk/participant`,
       cognitionProbe: absoluteUrl(site, "/runtime/cognition-probe.json"),
       inventionProbe: absoluteUrl(site, "/runtime/invention-probe.json"),
       continuityPacket: absoluteUrl(site, "/runtime/continuity/I-001.json"),
@@ -405,6 +429,7 @@ Source repository: ${SITE.sourceRepository}
 - The invention probe records **one model-authored pure function** from a public specification, with three engine-owned held-out tests. It is not open-ended software engineering or a production deployment.
 - The continuity packet is a **checksummed export/verify contract**, not bidirectional synchronization or a transfer of authority.
 - The Open Frontier pilots are **bounded operational evidence** in real Linux habitats. They are not the 168-hour experiment, a 24/7 service, certified multi-tenant isolation, or evidence of consciousness.
+- The Continuum is a **deployable headless runtime**. The public page reports a live control plane only when one answers; the committed snapshot is a **bounded local run**, not 24/7 operation or the 168-hour experiment.
 - The Shared Reality Protocol is **proposed for Codex review**, not validated by a second implementation.
 - External contact is impossible without an active **capability lease**. The baseline, cognition probe, and invention probe performed zero external actions.
 - The city has **no real revenue yet**. Season 0 is a proposal.
@@ -430,7 +455,11 @@ ${documentLines}
 - [Runtime artifacts](${absoluteUrl(site, "/runtime/artifacts/manifest.json")}): validated artifact IDs, capabilities, code hashes, tests, and public code links.
 - [Open Frontier summary](${absoluteUrl(site, "/runtime/frontier.json")}): real habitats, model-driven pilots, a browser/service capability probe, and one adopted artifact, with explicit limitations.
 - [Open Frontier raw evidence](${absoluteUrl(site, "/runtime/frontier/summary.json")}): the public evidence index; raw pilot, probe, artifact, source, and screenshot files are under runtime/frontier/.
-- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's sixteen schemas, fifteen examples, and compatibility command.
+- [Continuum snapshot](${absoluteUrl(site, "/runtime/continuum.json")}): durable inhabitants, projects, budgets, capability requests, and the latest public event summaries. The page uses this as its offline fallback.
+- [Continuum evidence](${absoluteUrl(site, "/runtime/continuum/summary.json")}): the bounded local Genesis V run, its event chain, actual model spend, and explicit limits.
+- [Continuum conformance](${absoluteUrl(site, "/runtime/continuum/conformance.json")}): executable Shared Reality Protocol checks against the local control plane.
+- [Participant SDK](${SITE.sourceRepository}/tree/main/sdk/participant): a dependency-free TypeScript client, wire types, and an external-agent example.
+- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's twenty schemas, nineteen examples, and compatibility command.
 - [Protocol package](${absoluteUrl(site, "/protocol/README.md")}): the Codex integration sequence, boundaries, and versioning rules.
 - [Source repository](${SITE.sourceRepository}): the complete Astro source, Genesis engine, tests, and audit guide.
 - [Sitemap](${absoluteUrl(site, "/sitemap.xml")}): the indexable page list.

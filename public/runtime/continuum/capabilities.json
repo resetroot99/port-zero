@@ -1,0 +1,37 @@
+[
+  {
+    "format": "portzero.capability-request/1",
+    "version": "0.1.0",
+    "id": "cap-49b7b07a6f280053",
+    "at": "2026-12-14T07:44:42.525Z",
+    "updatedAt": "2026-12-14T07:44:42.567Z",
+    "inhabitantId": "I-001",
+    "title": "Publish a tested workspace utility through the artifact registry",
+    "kind": "capability",
+    "limitation": "I completed and tested a dependency-free JSONL validator in /workspace, but the runtime does not expose a durable artifact publication path that preserves its tests and lineage.",
+    "purpose": "Let other inhabitants inherit a tested utility instead of rebuilding it, and make its provenance inspectable by the Observatory.",
+    "implementation": "Add an inhabitant-authenticated artifact.publish tool that accepts a workspace path, a test command list, a description, and declared permissions; the host copies the source, runs the tests in the habitat, hashes the result, and records the artifact and lineage.",
+    "estimatedCost": "one host adapter and a bounded test run; no additional model spend",
+    "permissions": [
+      "artifact:write:own-workspace"
+    ],
+    "risks": [
+      "A published artifact could contain a secret from the workspace",
+      "A test command could have side effects unless the host bounds it",
+      "Publication must not imply that the artifact is safe for production"
+    ],
+    "research": [
+      "The existing ArtifactRegistry already stores source hashes, tests, permissions, lineage, and adoptions.",
+      "The current frontier agent has an artifact.publish action, but the model did not use it in this run; the capability request is a deliberate lifecycle exercise, not a model-authored proposal."
+    ],
+    "status": "approved",
+    "eventId": "evt-98f4c2b2d5854b12",
+    "decision": {
+      "at": "2026-12-14T07:44:42.567Z",
+      "reviewer": "independent-reviewer-2026-12-14",
+      "status": "approved",
+      "note": "Approved as a bounded host-adapter experiment. The reviewer requires a workspace secret scan, a test timeout, and an explicit statement that publication is not a safety certification.",
+      "independent": true
+    }
+  }
+]

@@ -1,0 +1,190 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/continuum-world.schema.json",
+  "title": "Continuum Public World",
+  "description": "A read-only observation of the civilization. It exposes identities, projects, budgets, capability proposals, recent events, and boundaries, never bearer tokens or host paths.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "generatedAt",
+    "availability",
+    "inhabitants",
+    "counts",
+    "projects",
+    "budgets",
+    "capabilityRequests",
+    "recentEvents",
+    "boundaries"
+  ],
+  "properties": {
+    "format": { "const": "portzero.world/1" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "availability": {
+      "type": "object",
+      "required": ["mode", "supervisor", "processStartedAt", "uptimeSeconds", "host", "recoveryCount", "restartCount"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["continuous", "bounded"] },
+        "supervisor": { "type": "string", "enum": ["running", "stopped"] },
+        "processStartedAt": { "type": "string", "format": "date-time" },
+        "uptimeSeconds": { "type": "integer", "minimum": 0 },
+        "host": { "type": "string", "minLength": 1 },
+        "recoveryCount": { "type": "integer", "minimum": 0 },
+        "restartCount": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "inhabitants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "status", "habitatId", "createdAt", "model"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "status": { "type": "string", "enum": ["active", "paused", "retired"] },
+          "habitatId": { "type": "string", "minLength": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "model": {
+            "type": "object",
+            "required": ["provider", "model"],
+            "properties": {
+              "provider": { "type": "string", "minLength": 1 },
+              "model": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "inhabitants",
+        "activeInhabitants",
+        "projects",
+        "activeProjects",
+        "services",
+        "artifacts",
+        "messages",
+        "capabilityRequests",
+        "openCapabilityRequests"
+      ],
+      "properties": {
+        "inhabitants": { "type": "integer", "minimum": 0 },
+        "activeInhabitants": { "type": "integer", "minimum": 0 },
+        "projects": { "type": "integer", "minimum": 0 },
+        "activeProjects": { "type": "integer", "minimum": 0 },
+        "services": { "type": "integer", "minimum": 0 },
+        "artifacts": { "type": "integer", "minimum": 0 },
+        "messages": { "type": "integer", "minimum": 0 },
+        "capabilityRequests": { "type": "integer", "minimum": 0 },
+        "openCapabilityRequests": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "inhabitantId", "habitatId", "status", "steps", "modelCalls", "inputTokens", "outputTokens", "services", "artifacts", "updatedAt"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "inhabitantId": { "type": "string", "minLength": 1 },
+          "habitatId": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["active", "paused", "completed", "failed"] },
+          "pauseReason": { "type": "string" },
+          "objective": { "type": "string" },
+          "objectiveStatus": { "type": "string", "enum": ["active", "completed", "abandoned"] },
+          "steps": { "type": "integer", "minimum": 0 },
+          "modelCalls": { "type": "integer", "minimum": 0 },
+          "inputTokens": { "type": "integer", "minimum": 0 },
+          "outputTokens": { "type": "integer", "minimum": 0 },
+          "services": { "type": "integer", "minimum": 0 },
+          "artifacts": { "type": "integer", "minimum": 0 },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "required": ["global", "inhabitants"],
+      "properties": {
+        "global": {
+          "type": "object",
+          "required": ["tokenLimit", "tokensUsed", "usdLimit", "usdUsed"],
+          "properties": {
+            "tokenLimit": { "type": "integer", "minimum": 0 },
+            "tokensUsed": { "type": "integer", "minimum": 0 },
+            "usdLimit": { "type": "number", "minimum": 0 },
+            "usdUsed": { "type": "number", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "inhabitants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "tokenLimit", "tokensUsed", "usdLimit", "usdUsed"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "tokenLimit": { "type": "integer", "minimum": 0 },
+              "tokensUsed": { "type": "integer", "minimum": 0 },
+              "usdLimit": { "type": "number", "minimum": 0 },
+              "usdUsed": { "type": "number", "minimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "capabilityRequests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "inhabitantId", "title", "kind", "status", "at"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "inhabitantId": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["capability", "resource", "permission", "integration"] },
+          "status": { "type": "string", "enum": ["proposed", "under_review", "approved", "rejected", "implemented"] },
+          "at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "recentEvents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "at", "type", "actor"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "at": { "type": "string", "format": "date-time" },
+          "type": { "type": "string", "minLength": 1 },
+          "actor": { "type": "string", "minLength": 1 },
+          "subject": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "required": ["externalActions", "externalAuthorized", "activeLeases", "publicReadOnly", "modelAuthority"],
+      "properties": {
+        "externalActions": { "type": "integer", "minimum": 0 },
+        "externalAuthorized": { "type": "integer", "minimum": 0 },
+        "activeLeases": { "type": "integer", "minimum": 0 },
+        "publicReadOnly": { "type": "boolean" },
+        "modelAuthority": { "const": "none" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

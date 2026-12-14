@@ -1,5 +1,27 @@
 # Changelog
 
+## Additive continuum profile 0.1.0 — 2026-12-14
+
+- New `continuum-inhabitant.schema.json`, `continuum-message.schema.json`,
+  `capability-request.schema.json`, and `continuum-world.schema.json`
+  contracts for Genesis V, with four matching examples.
+- The reference runtime now has a durable inhabitant store, hash-chained
+  events, persistent messages, generalized capability requests with an
+  independent-review state machine, per-inhabitant and global model budgets,
+  a one-project-per-inhabitant supervisor, an authenticated observation API,
+  an observation-only control-plane mode, and internal `*.pz.internal` DNS.
+- The first bounded local run records two inhabitants, fifteen model calls,
+  6,616 tokens, $0.0026464 measured spend at configured prices, 33 verified
+  events, one operator-seeded capability request approved by an independent
+  reviewer, and 13/13 executable conformance checks. It is not 24/7 operation
+  and not the 168-hour experiment.
+- The base protocol and runtime remain `0.1.0`; the continuum profile is
+  additive and does not change the deterministic baseline digest
+  `4a43eac2`, the cognition digest `20aa7df8`, or the invention digest
+  `78b6d293`.
+- The profile is proposed for review, not validated by a second
+  implementation. INFINITY interoperability is not claimed.
+
 ## Additive frontier profile 0.1.0 — 2026-12-14
 
 - New `habitat.schema.json`, `service.schema.json`, `frontier-artifact.schema.json`, `frontier.schema.json`, and `lease.schema.json` contracts for Genesis IV.

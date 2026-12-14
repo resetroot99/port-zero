@@ -1,0 +1,19 @@
+{
+  "format": "portzero.inhabitant/1",
+  "version": "0.1.0",
+  "id": "I-001",
+  "name": "Noa Lund",
+  "createdAt": "2026-12-14T00:00:00.000Z",
+  "updatedAt": "2026-12-14T00:00:00.000Z",
+  "status": "active",
+  "habitatId": "i-001",
+  "model": {
+    "provider": "openai-compatible",
+    "model": "approved-model",
+    "effort": "low"
+  },
+  "budgetId": "budget-I-001",
+  "metadata": {
+    "generation": "1"
+  }
+}

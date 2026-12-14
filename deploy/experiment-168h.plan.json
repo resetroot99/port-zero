@@ -1,0 +1,347 @@
+{
+  "format": "portzero.experiment-plan/1",
+  "version": "0.1.0",
+  "generatedAt": "2026-12-14T07:39:45.114Z",
+  "status": "planned-not-started",
+  "durationHours": 168,
+  "inhabitants": 3,
+  "note": "This is a preparation artifact. It is not evidence that the 168-hour experiment ran. Start it only after the external runtime, backups, model budget, and operator monitoring are in place.",
+  "requiredInfrastructure": [
+    "Ubuntu 24.04 host with cgroup v2, root, bubblewrap, iproute2, iptables, socat, Chromium, and a host-independent Node runtime",
+    "systemd service portzero-continuum.service",
+    "Caddy TLS reverse proxy and a public domain",
+    "Forgejo internal Git and Verdaccio internal package registry",
+    "internal DNS and the host-owned service gateway",
+    "Postgres or durable JSON backups for the continuum store and every habitat workspace",
+    "at least one approved OpenAI-compatible model provider with an independently enforced budget"
+  ],
+  "checkpoints": [
+    {
+      "atHour": 6,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 12,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 18,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 24,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 30,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 36,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 42,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 48,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 54,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 60,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 66,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 72,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 78,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 84,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 90,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 96,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 102,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 108,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 114,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 120,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 126,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 132,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 138,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 144,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 150,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 156,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 162,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    },
+    {
+      "atHour": 168,
+      "checks": [
+        "process uptime",
+        "event-chain verification",
+        "backup restore drill",
+        "budget ledger",
+        "service health",
+        "inhabitant progress"
+      ]
+    }
+  ],
+  "stopConditions": [
+    "event-chain verification fails",
+    "model spending exceeds the global or per-inhabitant budget",
+    "a habitat escapes its network or filesystem boundary",
+    "the operator revokes consent or a capability lease",
+    "the host cannot maintain backups or supervision"
+  ],
+  "metrics": [
+    "uptime",
+    "events",
+    "projects",
+    "services",
+    "messages",
+    "capability requests",
+    "validated artifacts",
+    "model tokens and USD",
+    "recoveries",
+    "security incidents"
+  ]
+}

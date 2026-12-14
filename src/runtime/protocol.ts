@@ -18,6 +18,10 @@ export const SCHEMA_FILES = [
   "frontier-artifact.schema.json",
   "frontier.schema.json",
   "lease.schema.json",
+  "continuum-inhabitant.schema.json",
+  "continuum-message.schema.json",
+  "capability-request.schema.json",
+  "continuum-world.schema.json",
 ] as const;
 
 export const EXAMPLE_FILES = [
@@ -36,6 +40,10 @@ export const EXAMPLE_FILES = [
   "frontier-artifact.json",
   "frontier.json",
   "lease.json",
+  "continuum-inhabitant.json",
+  "continuum-message.json",
+  "capability-request.json",
+  "continuum-world.json",
 ] as const;
 
 export function buildProtocolManifest(site: string | URL): SharedRealityManifest {
@@ -46,7 +54,7 @@ export function buildProtocolManifest(site: string | URL): SharedRealityManifest
   return {
     protocol: PROTOCOL_VERSION,
     runtime: RUNTIME_VERSION,
-    profiles: { cognition: "0.1.0", invention: "0.1.0", continuity: "0.1.0", frontier: "0.1.0" },
+    profiles: { cognition: "0.1.0", invention: "0.1.0", continuity: "0.1.0", frontier: "0.1.0", continuum: "0.1.0" },
     status: "proposed-for-review",
     schemas: SCHEMA_FILES.map((file) => ({
       name: file.replace(".schema.json", ""),
@@ -59,9 +67,9 @@ export function buildProtocolManifest(site: string | URL): SharedRealityManifest
     })),
     compatibility: {
       command: "pnpm exec vitest run src/runtime/protocol.test.ts",
-      tests: 5,
+      tests: 6,
       note:
-        "Five reference test groups compile all sixteen schemas, validate all fifteen examples and every live runtime artifact, and assert that no external action occurred.",
+        "Six reference test groups compile all twenty schemas, validate all nineteen examples and every live runtime artifact, and assert that no external action occurred.",
     },
     boundaries: [
       "The protocol is proposed for review, not validated by Codex.",
@@ -75,6 +83,7 @@ export function buildProtocolManifest(site: string | URL): SharedRealityManifest
       "Internal service routes are host-owned and read-only at the gateway; they are not public internet deployments.",
       "Frontier artifacts carry source, tests, permissions, lineage, and adoption records. Registry publication is not production deployment.",
       "Capability leases are issued only by an explicit operator command and are not an executor. No lease authorizes an external action in the current runtime.",
+      "The continuum profile adds durable inhabitants, messages, capability requests, and a public world observation. It does not claim 24/7 availability or second-implementation interoperability.",
     ],
   };
 }

@@ -36,8 +36,8 @@ function validate(file: string, value: unknown): boolean {
 
 describe("Shared Reality Protocol schemas", () => {
   it("compiles every schema and validates every example", () => {
-    expect(SCHEMA_FILES.length).toBe(16);
-    expect(EXAMPLE_FILES.length).toBe(15);
+    expect(SCHEMA_FILES.length).toBe(20);
+    expect(EXAMPLE_FILES.length).toBe(19);
     for (const file of EXAMPLE_FILES) {
       const example = JSON.parse(readFileSync(resolve(exampleDir, file), "utf8")) as unknown;
       const schema = file.replace(".json", ".schema.json");
@@ -53,9 +53,10 @@ describe("Shared Reality Protocol schemas", () => {
     expect(manifest.profiles.invention).toBe("0.1.0");
     expect(manifest.profiles.continuity).toBe("0.1.0");
     expect(manifest.profiles.frontier).toBe("0.1.0");
+    expect(manifest.profiles.continuum).toBe("0.1.0");
     expect(manifest.schemas).toHaveLength(SCHEMA_FILES.length);
     expect(manifest.examples).toHaveLength(EXAMPLE_FILES.length);
-    expect(manifest.compatibility.tests).toBe(5);
+    expect(manifest.compatibility.tests).toBe(6);
   });
 
   it("validates the frontier habitat, service, artifact, and lease contracts", () => {
@@ -87,6 +88,23 @@ describe("Shared Reality Protocol schemas", () => {
     });
     expect(lease.status).toBe("active");
     expect(lease.constraints).toMatchObject({ readOnly: true });
+  });
+
+  it("validates the continuum inhabitant, message, capability-request, and world contracts", () => {
+    const readExample = (file: string) =>
+      JSON.parse(readFileSync(resolve(exampleDir, file), "utf8")) as Record<string, unknown>;
+    const inhabitant = readExample("continuum-inhabitant.json");
+    const message = readExample("continuum-message.json");
+    const request = readExample("capability-request.json");
+    const world = readExample("continuum-world.json");
+    expect(validate("continuum-inhabitant.schema.json", inhabitant)).toBe(true);
+    expect(validate("continuum-message.schema.json", message)).toBe(true);
+    expect(validate("capability-request.schema.json", request)).toBe(true);
+    expect(validate("continuum-world.schema.json", world)).toBe(true);
+    expect(inhabitant.tokenHash).toBeUndefined();
+    expect(message.causalEventId).toMatch(/^evt-/);
+    expect(request.decision).toMatchObject({ independent: true, status: "approved" });
+    expect(world.boundaries).toMatchObject({ modelAuthority: "none", publicReadOnly: true });
   });
 
   it("validates every live identity, capability, event, and artifact", () => {

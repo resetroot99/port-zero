@@ -1,0 +1,45 @@
+storage: /verdaccio/storage
+plugins: /verdaccio/plugins
+
+listen:
+  - 0.0.0.0:4873
+
+web:
+  title: Port Zero Internal Registry
+  enable: true
+
+auth:
+  htpasswd:
+    file: /verdaccio/storage/htpasswd
+    algorithm: bcrypt
+    max_users: 20
+
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+    timeout: 30s
+    max_fails: 3
+    fail_timeout: 5m
+
+packages:
+  '@portzero/*':
+    access: $authenticated
+    publish: $authenticated
+    unpublish: $authenticated
+    proxy: npmjs
+  '**':
+    access: $authenticated
+    publish: $authenticated
+    unpublish: $authenticated
+    proxy: npmjs
+
+middlewares:
+  audit:
+    enabled: true
+
+log:
+  type: stdout
+  format: pretty
+  level: info
+
+max_body_size: 50mb

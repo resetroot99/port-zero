@@ -1,0 +1,91 @@
+{
+  "format": "portzero.conformance-report/1",
+  "version": "0.1.0",
+  "target": "http://127.0.0.1:8787",
+  "startedAt": "2026-12-14T07:45:37.371Z",
+  "finishedAt": "2026-12-14T07:45:37.439Z",
+  "passed": 13,
+  "failed": 0,
+  "ok": true,
+  "checks": [
+    {
+      "id": "world-format",
+      "name": "Public world is a portzero.world/1 record",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "world-consistency",
+      "name": "Inhabitant identities are unique and counts agree with records",
+      "ok": true,
+      "detail": "2 inhabitants, 2 projects, 2 unique ids"
+    },
+    {
+      "id": "identity",
+      "name": "Every public identity has id, name, habitat, and status",
+      "ok": true,
+      "detail": "public identity fields"
+    },
+    {
+      "id": "authority",
+      "name": "Public world declares no model authority and read-only observation",
+      "ok": true,
+      "detail": "{\"externalActions\":0,\"externalAuthorized\":0,\"activeLeases\":0,\"publicReadOnly\":true,\"modelAuthority\":\"none\"}"
+    },
+    {
+      "id": "events-format",
+      "name": "Public events are a bounded portzero.continuum-events/1 record",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "event-chain",
+      "name": "Event prevHash links form a chain",
+      "ok": true,
+      "detail": "33 events checked"
+    },
+    {
+      "id": "event-hashes",
+      "name": "Every event hash matches its canonical payload",
+      "ok": true,
+      "detail": "33 hashes checked"
+    },
+    {
+      "id": "health",
+      "name": "Health endpoint reports a verified event chain",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "capability-request",
+      "name": "Capability proposals include purpose, implementation, permissions, risks, and research",
+      "ok": true,
+      "detail": "1 proposals"
+    },
+    {
+      "id": "independent-review",
+      "name": "Approved or implemented capabilities carry independent-review evidence",
+      "ok": true,
+      "detail": "reviewer must differ from requester"
+    },
+    {
+      "id": "artifact-exchange",
+      "name": "Artifacts carry a content hash and a closed external-action permission",
+      "ok": true,
+      "detail": "0 artifacts"
+    },
+    {
+      "id": "authenticated-identity",
+      "name": "An inhabitant bearer token resolves to one identity and a budget ledger",
+      "ok": true,
+      "detail": "HTTP 200/200"
+    },
+    {
+      "id": "memory-continuity",
+      "name": "The authenticated inhabitant can retrieve persistent messages",
+      "ok": true,
+      "detail": "HTTP 200"
+    }
+  ],
+  "caveat": "This report proves that one running implementation exposes these contracts at this moment. It does not prove that Codex/INFINITY has implemented the protocol, that the runtime is 24/7 available, or that the system is secure."
+}

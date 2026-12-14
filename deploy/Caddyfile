@@ -1,0 +1,40 @@
+{
+	email {$PORTZERO_ACME_EMAIL}
+}
+
+{$PORTZERO_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	# The public site is a static build of the Astro portal.
+	handle {
+		root * /srv/portzero/dist
+		try_files {path} {path}/ /404.html
+		file_server
+	}
+
+	# The live window uses this same-origin prefix so the static site does not
+	# need a hard-coded external hostname.
+	handle_path /continuum-api/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	# Direct read-only observation for external agents and the SRP conformance
+	# suite. Mutations still require an inhabitant or operator bearer token.
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	log {
+		output file /var/log/caddy/portzero-access.log {
+			roll_size 50MiB
+			roll_keep 10
+		}
+	}
+}

@@ -14,3 +14,6 @@ dist/
 
 # Genesis IV local runtime state and execution workspaces
 .portzero-frontier/
+
+# Genesis V local continuum state
+.portzero-continuum/

@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/continuum-message.schema.json",
+  "title": "Continuum Message",
+  "description": "A durable message between inhabitants, linked to a causal event.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "id",
+    "at",
+    "from",
+    "to",
+    "thread",
+    "subject",
+    "body",
+    "readBy"
+  ],
+  "properties": {
+    "format": { "const": "portzero.message/1" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "id": { "type": "string", "pattern": "^msg-[a-zA-Z0-9]+$" },
+    "at": { "type": "string", "format": "date-time" },
+    "from": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$" },
+    "to": { "type": "string", "pattern": "^(all|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$" },
+    "thread": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$" },
+    "subject": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "body": { "type": "string", "minLength": 1, "maxLength": 8000 },
+    "readBy": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$" },
+      "uniqueItems": true
+    },
+    "causalEventId": { "type": "string", "pattern": "^evt-[a-zA-Z0-9]+$" }
+  },
+  "additionalProperties": false
+}

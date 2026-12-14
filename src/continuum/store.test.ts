@@ -1,0 +1,165 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { BudgetExceededError, ContinuumStore } from "./store";
+
+const roots: string[] = [];
+
+function temporaryRoot(): string {
+  const root = mkdtempSync(resolve(tmpdir(), "portzero-continuum-test-"));
+  roots.push(root);
+  return root;
+}
+
+afterEach(() => {
+  while (roots.length > 0) rmSync(roots.pop() as string, { recursive: true, force: true });
+});
+
+function storeWithTwoInhabitants(overrides: { inhabitantTokenLimit?: number; inhabitantUsdLimit?: number } = {}): ContinuumStore {
+  const store = new ContinuumStore({
+    root: temporaryRoot(),
+    globalTokenLimit: 10_000,
+    globalUsdLimit: 100,
+    inhabitantTokenLimit: overrides.inhabitantTokenLimit ?? 5_000,
+    inhabitantUsdLimit: overrides.inhabitantUsdLimit ?? 50,
+  });
+  store.createInhabitant({ id: "I-001", name: "Noa Lund", habitatId: "i-001" });
+  store.createInhabitant({ id: "I-002", name: "Maren Brisk", habitatId: "i-002" });
+  return store;
+}
+
+describe("continuum store", () => {
+  it("creates durable identities and authenticates bearer tokens without storing plaintext", () => {
+    const store = storeWithTwoInhabitants();
+    const inhabitant = store.getInhabitant("I-001");
+    expect(inhabitant.tokenHash).toMatch(/^[a-f0-9]{64}$/);
+    const created = store.listInhabitants();
+    expect(created).toHaveLength(2);
+    expect(store.authenticate("not-a-token")).toBeUndefined();
+    expect(store.authenticate("")).toBeUndefined();
+    expect(store.verify().ok).toBe(true);
+    expect(store.eventsSince(10).some((event) => event.type === "inhabitant.created")).toBe(true);
+  });
+
+  it("persists messages, read state, and causal events", () => {
+    const store = storeWithTwoInhabitants();
+    const message = store.createMessage({
+      from: "I-001",
+      to: "I-002",
+      subject: "A shared problem",
+      body: "Can we compare notes on the package registry?",
+    });
+    expect(message.causalEventId).toMatch(/^evt-/);
+    const inbox = store.listMessages("I-002", { box: "inbox", unreadOnly: true });
+    expect(inbox).toHaveLength(1);
+    expect(inbox[0].from).toBe("I-001");
+    store.markMessageRead("I-002", message.id);
+    expect(store.listMessages("I-002", { unreadOnly: true })).toHaveLength(0);
+    expect(store.eventsSince(20).some((event) => event.type === "message.read")).toBe(true);
+  });
+
+  it("requires independent review before a capability becomes available", () => {
+    const store = storeWithTwoInhabitants();
+    const request = store.createCapabilityRequest({
+      inhabitantId: "I-001",
+      title: "A package registry for inherited tools",
+      kind: "integration",
+      limitation: "There is no shared package distribution channel.",
+      purpose: "Let validated tools be installed by another habitat.",
+      implementation: "Run an internal registry and expose it through the gateway.",
+      estimatedCost: "one host service and 1 GB storage",
+      permissions: ["read and publish internal packages"],
+      risks: ["dependency confusion", "unreviewed code execution"],
+      research: ["inspected existing artifact adoption"],
+    });
+    expect(request.status).toBe("proposed");
+    expect(() =>
+      store.decideCapabilityRequest(request.id, {
+        reviewer: "I-001",
+        status: "approved",
+        note: "I approve my own proposal.",
+      }),
+    ).toThrow(/independently/);
+    const approved = store.decideCapabilityRequest(request.id, {
+      reviewer: "operator",
+      status: "approved",
+      note: "Approved for a bounded internal pilot.",
+    });
+    expect(approved.status).toBe("approved");
+    expect(approved.decision?.independent).toBe(true);
+    expect(() =>
+      store.decideCapabilityRequest(request.id, {
+        reviewer: "operator",
+        status: "implemented",
+        note: "Registry is running.",
+      }),
+    ).not.toThrow();
+  });
+
+  it("reserves and settles model budgets, then suspends an account after an overrun", () => {
+    const store = new ContinuumStore({
+      root: temporaryRoot(),
+      globalTokenLimit: 1_000,
+      globalUsdLimit: 10,
+      inhabitantTokenLimit: 100,
+      inhabitantUsdLimit: 1,
+    });
+    store.createInhabitant({ id: "I-001", name: "Noa Lund", habitatId: "i-001" });
+    const reservation = store.reserveBudget("I-001", 80, 0.1);
+    expect(store.budgetStatus("I-001").tokensUsed).toBe(80);
+    store.settleBudget(reservation, 120, 0.2);
+    const status = store.budgetStatus("I-001");
+    expect(status.tokensUsed).toBe(120);
+    expect(status.status).toBe("suspended");
+    expect(() => store.reserveBudget("I-001", 1)).toThrow(BudgetExceededError);
+  });
+
+  it("rejects a chain with a modified event", () => {
+    const store = storeWithTwoInhabitants();
+    store.createMessage({ from: "I-001", to: "I-002", subject: "Tamper test", body: "This line will be changed." });
+    const eventsPath = resolve(store.root, "events.jsonl");
+    const lines = readFileSync(eventsPath, "utf8").trim().split("\n");
+    const last = JSON.parse(lines.at(-1) as string) as Record<string, unknown>;
+    last.data = { messageId: "forged" };
+    lines[lines.length - 1] = JSON.stringify(last);
+    writeFileSync(eventsPath, `${lines.join("\n")}\n`, "utf8");
+    expect(() => new ContinuumStore({ root: store.root })).toThrow(/hash|chain/);
+  });
+
+  it("projects a public world without private tokens or raw paths", () => {
+    const store = storeWithTwoInhabitants();
+    const world = store.publicWorld({
+      host: "test-host",
+      processStartedAt: new Date().toISOString(),
+      supervisor: "running",
+      projects: [
+        {
+          id: "continuum-i-001",
+          inhabitantId: "I-001",
+          habitatId: "i-001",
+          status: "active",
+          steps: 2,
+          modelCalls: 2,
+          inputTokens: 20,
+          outputTokens: 10,
+          services: 0,
+          artifacts: 0,
+          updatedAt: new Date().toISOString(),
+        },
+      ],
+      services: 1,
+      artifacts: 1,
+      externalActions: 0,
+      externalAuthorized: 0,
+      activeLeases: 0,
+    });
+    expect(world.format).toBe("portzero.world/1");
+    expect(world.availability.supervisor).toBe("running");
+    expect(world.counts.inhabitants).toBe(2);
+    expect(world.counts.projects).toBe(1);
+    expect(world.counts.activeProjects).toBe(1);
+    expect(JSON.stringify(world)).not.toContain("tokenHash");
+    expect(world.boundaries.modelAuthority).toBe("none");
+  });
+});

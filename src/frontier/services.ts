@@ -36,6 +36,7 @@ export interface ServicePublic {
   status: ServiceRecord["status"];
   url: string;
   healthPath: string;
+  dnsNames: string[];
   updatedAt: string;
   lastHealthAt?: string;
 }
@@ -86,7 +87,16 @@ export function validateServicePort(port: number): number {
   return port;
 }
 
-export function servicePublic(record: ServiceRecord): ServicePublic {
+export function serviceDnsNames(record: ServiceRecord, all: ServiceRecord[] = []): string[] {
+  const names = new Set<string>([`${record.id}.pz.internal`]);
+  names.add(`${record.name}.${record.habitatId}.pz.internal`);
+  if (all.filter((entry) => entry.name === record.name && entry.status !== "stopped").length <= 1) {
+    names.add(`${record.name}.pz.internal`);
+  }
+  return [...names];
+}
+
+export function servicePublic(record: ServiceRecord, all: ServiceRecord[] = []): ServicePublic {
   return {
     id: record.id,
     name: record.name,
@@ -95,6 +105,7 @@ export function servicePublic(record: ServiceRecord): ServicePublic {
     status: record.status,
     url: record.url,
     healthPath: record.healthPath,
+    dnsNames: serviceDnsNames(record, all),
     updatedAt: record.updatedAt,
     lastHealthAt: record.lastHealthAt,
   };
@@ -128,7 +139,8 @@ export class ServiceRegistry {
   }
 
   publicList(habitatId?: string): ServicePublic[] {
-    return this.list(habitatId).map(servicePublic);
+    const all = this.list();
+    return this.list(habitatId).map((record) => servicePublic(record, all));
   }
 
   get(id: string): ServiceRecord {
@@ -153,6 +165,22 @@ export class ServiceRegistry {
 
   findByPort(habitatId: string, port: number): ServiceRecord | undefined {
     return this.records.find((record) => record.habitatId === habitatId && record.port === port && record.status !== "stopped");
+  }
+
+  findByHost(host: string): ServiceRecord | undefined {
+    const normalized = host.toLowerCase().split(":")[0].replace(/\.$/, "");
+    if (!normalized.endsWith(".pz.internal")) return undefined;
+    return this.records.find((record) =>
+      serviceDnsNames(record, this.records).some((name) => name.toLowerCase() === normalized),
+    );
+  }
+
+  dnsRecords(gatewayAddress: string): { name: string; address: string; serviceId: string }[] {
+    return this.records
+      .filter((record) => record.status !== "stopped")
+      .flatMap((record) =>
+        serviceDnsNames(record, this.records).map((name) => ({ name, address: gatewayAddress, serviceId: record.id })),
+      );
   }
 }
 
@@ -374,8 +402,11 @@ export class InternalGateway {
       this.json(response, 405, { error: "The internal gateway is read-only." });
       return;
     }
-    const url = new URL(request.url ?? "/", `http://${this.host}:${this.port}`);
-    if (url.pathname === "/" || url.pathname === "/services") {
+    const hostHeader = String(request.headers.host ?? `${this.host}:${this.port}`);
+    const url = new URL(request.url ?? "/", `http://${hostHeader}`);
+    const dnsRecord = this.registry.findByHost(url.hostname);
+    const pathname = dnsRecord ? `/s/${dnsRecord.id}${url.pathname === "/" ? "/" : url.pathname}` : url.pathname;
+    if (!dnsRecord && (url.pathname === "/" || url.pathname === "/services")) {
       this.json(response, 200, {
         protocol: SERVICE_PROTOCOL,
         gateway: this.url,
@@ -384,7 +415,7 @@ export class InternalGateway {
       });
       return;
     }
-    const match = url.pathname.match(/^\/s\/([a-zA-Z0-9-]+)(\/.*)?$/);
+    const match = pathname.match(/^\/s\/([a-zA-Z0-9-]+)(\/.*)?$/);
     if (!match) {
       this.json(response, 404, { error: "Unknown route." });
       return;

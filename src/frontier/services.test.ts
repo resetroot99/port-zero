@@ -57,6 +57,11 @@ describe("internal service gateway", () => {
       logPath: "/tmp/test.log",
       url: "http://127.0.0.1:18080/s/svc-test/",
     });
+    expect(registry.findByHost("svc-test.pz.internal")?.id).toBe("svc-test");
+    expect(registry.findByHost("test-service.i-001.pz.internal")?.id).toBe("svc-test");
+    expect(registry.findByHost("test-service.pz.internal")?.id).toBe("svc-test");
+    expect(registry.findByHost("unknown.pz.internal")).toBeUndefined();
+    expect(registry.dnsRecords("10.200.0.1").length).toBeGreaterThanOrEqual(3);
     const gateway = new InternalGateway({
       registry,
       host: "127.0.0.1",

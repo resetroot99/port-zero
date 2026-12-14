@@ -1,0 +1,87 @@
+{
+  "format": "portzero.world/1",
+  "version": "0.1.0",
+  "generatedAt": "2026-12-14T00:30:00.000Z",
+  "availability": {
+    "mode": "continuous",
+    "supervisor": "running",
+    "processStartedAt": "2026-12-14T00:00:00.000Z",
+    "uptimeSeconds": 1800,
+    "host": "continuum.example.org",
+    "recoveryCount": 0,
+    "restartCount": 1
+  },
+  "inhabitants": [
+    {
+      "id": "I-001",
+      "name": "Noa Lund",
+      "status": "active",
+      "habitatId": "i-001",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "model": {
+        "provider": "openai-compatible",
+        "model": "approved-model"
+      }
+    }
+  ],
+  "counts": {
+    "inhabitants": 1,
+    "activeInhabitants": 1,
+    "projects": 1,
+    "activeProjects": 1,
+    "services": 1,
+    "artifacts": 0,
+    "messages": 0,
+    "capabilityRequests": 0,
+    "openCapabilityRequests": 0
+  },
+  "projects": [
+    {
+      "id": "continuum-i-001",
+      "inhabitantId": "I-001",
+      "habitatId": "i-001",
+      "status": "active",
+      "steps": 3,
+      "modelCalls": 3,
+      "inputTokens": 3000,
+      "outputTokens": 400,
+      "services": 1,
+      "artifacts": 0,
+      "updatedAt": "2026-12-14T00:29:00.000Z"
+    }
+  ],
+  "budgets": {
+    "global": {
+      "tokenLimit": 5000000,
+      "tokensUsed": 3400,
+      "usdLimit": 100,
+      "usdUsed": 0.02
+    },
+    "inhabitants": [
+      {
+        "id": "I-001",
+        "tokenLimit": 1000000,
+        "tokensUsed": 3400,
+        "usdLimit": 25,
+        "usdUsed": 0.02
+      }
+    ]
+  },
+  "capabilityRequests": [],
+  "recentEvents": [
+    {
+      "id": "evt-0000000000000003",
+      "at": "2026-12-14T00:29:00.000Z",
+      "type": "project.stepped",
+      "actor": "I-001",
+      "subject": "I-001"
+    }
+  ],
+  "boundaries": {
+    "externalActions": 0,
+    "externalAuthorized": 0,
+    "activeLeases": 0,
+    "publicReadOnly": true,
+    "modelAuthority": "none"
+  }
+}

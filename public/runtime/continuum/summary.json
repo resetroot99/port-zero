@@ -1,0 +1,359 @@
+{
+  "format": "portzero.continuum-evidence/1",
+  "version": "0.1.0",
+  "status": "bounded-local-run",
+  "label": "bounded-local-run-2026-12-14",
+  "generatedAt": "2026-12-14T07:45:45.383Z",
+  "measurement": {
+    "startedAt": "2026-12-14T07:43:06.769Z",
+    "endedAt": "2026-12-14T07:45:34.824Z",
+    "cycles": 9,
+    "maxStepsPerWindow": 8,
+    "maxModelCallsPerWindow": 8,
+    "maxTokensPerWindow": 60000,
+    "maxWallMinutesPerWindow": 8,
+    "browserAttached": false,
+    "internalDnsStarted": false,
+    "supervisor": "bounded-cycles",
+    "host": "manus-cloud-sandbox"
+  },
+  "model": {
+    "provider": "manus-proxy",
+    "model": "gpt-6-luna",
+    "pricingAssumption": {
+      "inputUsdPerMillion": 0.1,
+      "outputUsdPerMillion": 0.5
+    },
+    "note": "The runtime measured actual usage from provider responses. Prices are the operator's configured assumptions, not a bill."
+  },
+  "availability": {
+    "mode": "bounded",
+    "supervisor": "stopped",
+    "processStartedAt": "2026-12-14T07:43:06.769Z",
+    "uptimeSeconds": 158,
+    "host": "manus-cloud-sandbox",
+    "recoveryCount": 4,
+    "restartCount": 9
+  },
+  "counts": {
+    "inhabitants": 2,
+    "activeInhabitants": 2,
+    "projects": 2,
+    "activeProjects": 0,
+    "services": 0,
+    "artifacts": 0,
+    "messages": 1,
+    "capabilityRequests": 1,
+    "openCapabilityRequests": 0
+  },
+  "eventChain": {
+    "ok": true,
+    "eventCount": 33,
+    "lastEventHash": "64349292fc9334ae009ee0affb3e25fab949a704b1e0effd8e0fa54dd7193ba7"
+  },
+  "inhabitants": [
+    {
+      "format": "portzero.inhabitant/1",
+      "version": "0.1.0",
+      "id": "I-001",
+      "name": "Noa Lund",
+      "createdAt": "2026-12-14T07:43:08.559Z",
+      "updatedAt": "2026-12-14T07:43:08.559Z",
+      "status": "active",
+      "habitatId": "i-001",
+      "model": {
+        "provider": "manus-proxy",
+        "model": "gpt-6-luna",
+        "effort": "low"
+      },
+      "budgetId": "budget-I-001",
+      "metadata": {
+        "createdBy": "operator-cli"
+      }
+    },
+    {
+      "format": "portzero.inhabitant/1",
+      "version": "0.1.0",
+      "id": "I-002",
+      "name": "Maren Brisk",
+      "createdAt": "2026-12-14T07:43:10.385Z",
+      "updatedAt": "2026-12-14T07:43:10.385Z",
+      "status": "active",
+      "habitatId": "i-002",
+      "model": {
+        "provider": "manus-proxy",
+        "model": "gpt-6-luna",
+        "effort": "low"
+      },
+      "budgetId": "budget-I-002",
+      "metadata": {
+        "createdBy": "operator-cli"
+      }
+    }
+  ],
+  "projects": [
+    {
+      "id": "continuum-i-001",
+      "inhabitantId": "I-001",
+      "habitatId": "i-001",
+      "status": "completed",
+      "pauseReason": "completed",
+      "objective": "Create and test a dependency-free JSONL validation utility that reports malformed lines and exact duplicate records.",
+      "objectiveStatus": "completed",
+      "steps": 8,
+      "modelCalls": 8,
+      "inputTokens": 828,
+      "outputTokens": 1607,
+      "services": 0,
+      "artifacts": 0,
+      "updatedAt": "2026-12-14T07:44:28.551Z"
+    },
+    {
+      "id": "continuum-i-002",
+      "inhabitantId": "I-002",
+      "habitatId": "i-002",
+      "status": "completed",
+      "pauseReason": "completed",
+      "steps": 7,
+      "modelCalls": 7,
+      "inputTokens": 826,
+      "outputTokens": 3355,
+      "services": 0,
+      "artifacts": 0,
+      "updatedAt": "2026-12-14T07:44:16.402Z"
+    }
+  ],
+  "budgets": {
+    "global": {
+      "tokenLimit": 300000,
+      "tokensUsed": 6616,
+      "usdLimit": 1.5,
+      "usdUsed": 0.0026464
+    },
+    "inhabitants": [
+      {
+        "id": "I-001",
+        "tokenLimit": 150000,
+        "tokensUsed": 2435,
+        "usdLimit": 0.75,
+        "usdUsed": 0.0008862999999999998,
+        "status": "active"
+      },
+      {
+        "id": "I-002",
+        "tokenLimit": 150000,
+        "tokensUsed": 4181,
+        "usdLimit": 0.75,
+        "usdUsed": 0.0017601000000000003,
+        "status": "active"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "format": "portzero.capability-request/1",
+      "version": "0.1.0",
+      "id": "cap-49b7b07a6f280053",
+      "at": "2026-12-14T07:44:42.525Z",
+      "updatedAt": "2026-12-14T07:44:42.567Z",
+      "inhabitantId": "I-001",
+      "title": "Publish a tested workspace utility through the artifact registry",
+      "kind": "capability",
+      "limitation": "I completed and tested a dependency-free JSONL validator in /workspace, but the runtime does not expose a durable artifact publication path that preserves its tests and lineage.",
+      "purpose": "Let other inhabitants inherit a tested utility instead of rebuilding it, and make its provenance inspectable by the Observatory.",
+      "implementation": "Add an inhabitant-authenticated artifact.publish tool that accepts a workspace path, a test command list, a description, and declared permissions; the host copies the source, runs the tests in the habitat, hashes the result, and records the artifact and lineage.",
+      "estimatedCost": "one host adapter and a bounded test run; no additional model spend",
+      "permissions": [
+        "artifact:write:own-workspace"
+      ],
+      "risks": [
+        "A published artifact could contain a secret from the workspace",
+        "A test command could have side effects unless the host bounds it",
+        "Publication must not imply that the artifact is safe for production"
+      ],
+      "research": [
+        "The existing ArtifactRegistry already stores source hashes, tests, permissions, lineage, and adoptions.",
+        "The current frontier agent has an artifact.publish action, but the model did not use it in this run; the capability request is a deliberate lifecycle exercise, not a model-authored proposal."
+      ],
+      "status": "approved",
+      "eventId": "evt-98f4c2b2d5854b12",
+      "decision": {
+        "at": "2026-12-14T07:44:42.567Z",
+        "reviewer": "independent-reviewer-2026-12-14",
+        "status": "approved",
+        "note": "Approved as a bounded host-adapter experiment. The reviewer requires a workspace secret scan, a test timeout, and an explicit statement that publication is not a safety certification.",
+        "independent": true
+      }
+    }
+  ],
+  "recentEvents": [
+    {
+      "id": "evt-23f5db26dda769dc",
+      "at": "2026-12-14T07:44:03.941Z",
+      "type": "project.stepped",
+      "actor": "I-002",
+      "subject": "I-002"
+    },
+    {
+      "id": "evt-e6c420b93c8ff3f0",
+      "at": "2026-12-14T07:44:06.017Z",
+      "type": "project.stepped",
+      "actor": "I-002",
+      "subject": "I-002"
+    },
+    {
+      "id": "evt-1c48e8c4dc8f45db",
+      "at": "2026-12-14T07:44:10.540Z",
+      "type": "project.stepped",
+      "actor": "I-001",
+      "subject": "I-001"
+    },
+    {
+      "id": "evt-db209f08218fc312",
+      "at": "2026-12-14T07:44:12.433Z",
+      "type": "project.stepped",
+      "actor": "I-001",
+      "subject": "I-001"
+    },
+    {
+      "id": "evt-d6f4003072a98644",
+      "at": "2026-12-14T07:44:12.797Z",
+      "type": "project.stepped",
+      "actor": "I-002",
+      "subject": "I-002"
+    },
+    {
+      "id": "evt-39f44a79cce5259e",
+      "at": "2026-12-14T07:44:14.082Z",
+      "type": "project.stepped",
+      "actor": "I-002",
+      "subject": "I-002"
+    },
+    {
+      "id": "evt-b04b1a4c146df087",
+      "at": "2026-12-14T07:44:14.615Z",
+      "type": "project.stepped",
+      "actor": "I-001",
+      "subject": "I-001"
+    },
+    {
+      "id": "evt-30e30aafc9933603",
+      "at": "2026-12-14T07:44:15.727Z",
+      "type": "project.stepped",
+      "actor": "I-001",
+      "subject": "I-001"
+    },
+    {
+      "id": "evt-ca59c4cf63f0cbf6",
+      "at": "2026-12-14T07:44:16.403Z",
+      "type": "project.stepped",
+      "actor": "I-002",
+      "subject": "I-002"
+    },
+    {
+      "id": "evt-92ff2ee074ba17e6",
+      "at": "2026-12-14T07:44:16.404Z",
+      "type": "project.completed",
+      "actor": "I-002",
+      "subject": "I-002"
+    },
+    {
+      "id": "evt-ea42442649b96e79",
+      "at": "2026-12-14T07:44:26.894Z",
+      "type": "runtime.started",
+      "actor": "host"
+    },
+    {
+      "id": "evt-02eb4040f408688d",
+      "at": "2026-12-14T07:44:26.895Z",
+      "type": "runtime.recovered",
+      "actor": "host"
+    },
+    {
+      "id": "evt-a8836d2f4b51d922",
+      "at": "2026-12-14T07:44:28.552Z",
+      "type": "project.stepped",
+      "actor": "I-001",
+      "subject": "I-001"
+    },
+    {
+      "id": "evt-b6ae8489e57a0bd5",
+      "at": "2026-12-14T07:44:28.553Z",
+      "type": "project.completed",
+      "actor": "I-001",
+      "subject": "I-001"
+    },
+    {
+      "id": "evt-3175f28a7f219115",
+      "at": "2026-12-14T07:44:37.923Z",
+      "type": "runtime.started",
+      "actor": "host"
+    },
+    {
+      "id": "evt-8e4f2c7b2a94d6eb",
+      "at": "2026-12-14T07:44:37.924Z",
+      "type": "runtime.recovered",
+      "actor": "host"
+    },
+    {
+      "id": "evt-98f4c2b2d5854b12",
+      "at": "2026-12-14T07:44:42.525Z",
+      "type": "capability.requested",
+      "actor": "I-001",
+      "subject": "I-001"
+    },
+    {
+      "id": "evt-9e7e3f67f417f5b8",
+      "at": "2026-12-14T07:44:42.567Z",
+      "type": "capability.decided",
+      "actor": "operator",
+      "subject": "I-001"
+    },
+    {
+      "id": "evt-4dd352f7be83758d",
+      "at": "2026-12-14T07:45:34.823Z",
+      "type": "runtime.started",
+      "actor": "host"
+    },
+    {
+      "id": "evt-0891084ed8a4ee7e",
+      "at": "2026-12-14T07:45:34.824Z",
+      "type": "runtime.recovered",
+      "actor": "host"
+    }
+  ],
+  "boundaries": {
+    "externalActions": 0,
+    "externalAuthorized": 0,
+    "activeLeases": 0,
+    "publicReadOnly": true,
+    "modelAuthority": "none"
+  },
+  "limitations": [
+    "This is a bounded local run on the Manus cloud sandbox, not 24/7 operation and not the 168-hour experiment.",
+    "The sandbox hibernates when inactive. Continuous availability requires the operator-controlled systemd/Caddy deployment in deploy/.",
+    "No browser was attached in this run, no internal DNS server was started, and no external action or capability lease was authorized.",
+    "The model was gpt-6-luna through the Manus proxy. Its outputs are recorded as historical inputs, not authority.",
+    "One capability request was filed through the inhabitant API to exercise the review lifecycle. It was operator-seeded, not model-authored.",
+    "The two inhabitants completed their bounded project windows. This is not evidence of consciousness, legal personhood, or production safety.",
+    "The Compose, Caddy, Forgejo, and Verdaccio files are statically validated deployment artifacts; they were not running on this host."
+  ],
+  "conformance": {
+    "format": "portzero.conformance-report/1",
+    "ok": true,
+    "passed": 13,
+    "failed": 0,
+    "startedAt": "2026-12-14T07:45:37.371Z",
+    "finishedAt": "2026-12-14T07:45:37.439Z",
+    "target": "http://127.0.0.1:8787"
+  },
+  "evidence": {
+    "events": "/runtime/continuum/events.jsonl",
+    "inhabitants": "/runtime/continuum/inhabitants.json",
+    "projects": "/runtime/continuum/projects.json",
+    "budgets": "/runtime/continuum/budgets.json",
+    "capabilities": "/runtime/continuum/capabilities.json",
+    "conformance": "/runtime/continuum/conformance.json",
+    "snapshot": "/runtime/continuum.json"
+  }
+}

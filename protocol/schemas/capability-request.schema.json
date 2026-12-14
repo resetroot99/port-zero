@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/capability-request.schema.json",
+  "title": "Continuum Capability Request",
+  "description": "An inhabitant's formal proposal for a new capability, resource, permission, or integration, with independent review evidence.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "id",
+    "at",
+    "updatedAt",
+    "inhabitantId",
+    "title",
+    "kind",
+    "limitation",
+    "purpose",
+    "implementation",
+    "estimatedCost",
+    "permissions",
+    "risks",
+    "research",
+    "status",
+    "eventId"
+  ],
+  "properties": {
+    "format": { "const": "portzero.capability-request/1" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "id": { "type": "string", "pattern": "^cap-[a-zA-Z0-9]+$" },
+    "at": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "inhabitantId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "kind": { "type": "string", "enum": ["capability", "resource", "permission", "integration"] },
+    "limitation": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "purpose": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "implementation": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "estimatedCost": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "permissions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "maxItems": 20
+    },
+    "risks": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "maxItems": 20
+    },
+    "research": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "maxItems": 20
+    },
+    "status": { "type": "string", "enum": ["proposed", "under_review", "approved", "rejected", "implemented"] },
+    "decision": {
+      "type": "object",
+      "required": ["at", "reviewer", "status", "note", "independent"],
+      "properties": {
+        "at": { "type": "string", "format": "date-time" },
+        "reviewer": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["approved", "rejected", "implemented"] },
+        "note": { "type": "string", "minLength": 8, "maxLength": 2000 },
+        "independent": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "eventId": { "type": "string", "pattern": "^evt-[a-zA-Z0-9]+$" }
+  },
+  "additionalProperties": false
+}

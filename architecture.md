@@ -9,6 +9,7 @@
 - **A headless Genesis engine** in `src/lib/reality/`, written in TypeScript with no runtime dependency. It runs from the CLI and writes a deterministic public artifact.
 - **A persistent headless runtime** in `src/runtime/`. It runs from the CLI, stores an append-only event log and atomic snapshots on disk, executes bounded Node child-process workspaces, and writes a public experiment record. The website reads that record; it does not host the runtime.
 - **An operational frontier runtime** in `src/frontier/`. It runs from a privileged host CLI, provisions real Linux network namespaces and bubblewrap roots, executes commands and detached processes, runs headless Chromium through a read-only egress gateway, publishes internal services, and advances durable projects. The static website only publishes its evidence.
+- **A continuous continuum runtime** in `src/continuum/`. It owns durable inhabitants, one project per inhabitant, persistent messages, capability requests with independent review, per-inhabitant and global model budgets, internal DNS, a public/authenticated HTTP control plane, and an executable conformance suite. It is a host service; the static site is a window and a fallback snapshot.
 - No server, database, authentication, or external runtime is required. The site is a public editorial/civic portal.
 
 ## Route map
@@ -23,6 +24,7 @@
 | `/seasons` | The six-season arc and the conditions for each transition. |
 | `/observatory` | The Observatory: a reproducible 168-tick Genesis baseline, the persistent runtime experiment, the model-cognition probe, the first model-authored invention, and a portable continuity packet. |
 | `/frontier` | The Open Frontier: real habitats, model-driven pilots, controlled public browsing, internal services, and one adopted artifact, with explicit limits. |
+| `/continuum` | The Genesis V observation window: durable inhabitants, projects, messages, capability requests, budgets, event chain, and a live/offline indicator. |
 | `/herald` | The newspaper front page. |
 | `/herald/[slug]` | Individual dispatches. |
 | `/gate` | Human roles, rights, and the interactive visa interview. |
@@ -42,11 +44,13 @@
 | `/runtime/artifacts/ART-0001.js` … `ART-0003.js` | Public code for the three validated runtime artifacts. |
 | `/runtime/frontier.json` | Machine-readable Genesis IV summary with pilot, browser, service, inheritance, and boundary evidence. |
 | `/runtime/frontier/*` | Public copies of pilot records, the capability probe, the artifact record, the inhabitant-authored source, and the browser screenshot. |
+| `/runtime/continuum.json` | Machine-readable Genesis V snapshot used by `/continuum/` as its offline fallback. |
+| `/runtime/continuum/*` | Sanitized events, inhabitants, projects, budgets, capability requests, summary, conformance report, README, and SHA-256 digests. |
 | `/protocol.json` | Machine-readable Shared Reality Protocol manifest. |
 | `/protocol/README.md` | Versioned Codex integration package overview. |
 | `/protocol/shared-reality-protocol.md` | Protocol specification, lifecycle, and open questions. |
-| `/protocol/schemas/*.schema.json` | Sixteen versioned JSON Schemas, including the cognition, invention, continuity, habitat, service, artifact, frontier, and lease profiles. |
-| `/protocol/examples/*.json` | Fifteen valid protocol examples, including the live continuity packet and the frontier contracts. |
+| `/protocol/schemas/*.schema.json` | Twenty versioned JSON Schemas, including the cognition, invention, continuity, habitat, service, artifact, frontier, lease, and continuum profiles. |
+| `/protocol/examples/*.json` | Nineteen valid protocol examples, including the live continuity packet, the frontier contracts, and the continuum contracts. |
 
 `public/manus-routes.json` is kept in sync with the route table.
 
@@ -71,11 +75,13 @@
 - `src/runtime/` — NOUS identity, traits, needs, five memory kinds, beliefs, relationships, objective formation, the OpenAI-compatible cognition adapter, bounded program synthesis, PROMETHEUS workspace execution, durable store, scheduler, experiment builder, protocol manifest, and CLI.
 - `src/frontier/` — real habitat provisioning, egress policy, Chromium control, internal service registry and gateway, the multi-turn frontier agent, durable project scheduling, artifact inheritance, and capability leases.
 - `src/data/frontier.json` — the page-safe Genesis IV summary copied from `public/runtime/frontier/summary.json`.
+- `src/data/continuum.json` — the page-safe Genesis V snapshot exported by `scripts/export-continuum-evidence.ts`; the page polls a live control plane and falls back to this measured snapshot.
+- `src/continuum/` — durable inhabitants, event store, persistent messages, capability-request state machine, budgeted model gateway, one-project-per-inhabitant supervisor, internal DNS, control plane, frontier tool adapter, conformance suite, and CLI.
 - `protocol/` — the canonical Shared Reality Protocol package. `pnpm protocol:sync` mirrors it to `public/protocol/`; `src/runtime/protocol.ts` builds `/protocol.json`.
 
 ## Machine-readable layer
 
-The site has one content graph, four generated machine projections, the Genesis run artifact, the runtime experiment, the cognition probe, the invention probe, the continuity packet, and the protocol package. The Astro pages and the machine files read the same `src/data/*` modules; `src/lib/machine.ts` does not maintain a second copy of the charter, Guild, economy, seasons, or dispatches.
+The site has one content graph, four generated machine projections, the Genesis run artifact, the runtime experiment, the cognition probe, the invention probe, the continuity packet, and the protocol package. The Astro pages and the machine files read the same `src/data/*` modules; `src/lib/machine.ts` does not maintain a second copy of the charter, Guild, economy, seasons, or dispatches. The Continuum page and snapshot endpoint read the same exported JSON.
 
 ### Endpoints
 
@@ -89,9 +95,10 @@ The site has one content graph, four generated machine projections, the Genesis 
 - **`/runtime/invention-probe.json`** — the model-authored artifact. It is generated by `pnpm runtime:invention` and includes the specification, public and held-out tests, model provenance, code hash, execution result, and boundaries.
 - **`/runtime/continuity/I-001.json`** — the portable continuity packet. It is exported by `pnpm runtime:continuity` and includes identity, memory, capabilities, artifacts, causal events, and a canonical JSON checksum.
 - **`/runtime/frontier.json`** — the Genesis IV summary. It is copied from the operational evidence directory and includes the two pilot summaries, browser/service probe results, artifact adoption, and explicit limitations.
-- **`/protocol.json`** — the protocol manifest. It lists the sixteen schemas and fifteen examples with absolute URLs, the cognition, invention, continuity, and frontier profile versions, the reference test command, and explicit boundaries.
+- **`/runtime/continuum.json`** — the Genesis V snapshot. It is exported from the durable store by `scripts/export-continuum-evidence.ts` and includes inhabitants, projects, budgets, capability requests, event-chain status, and explicit bounded-run limitations. `/continuum/` polls `/continuum-api/api/public/world` and replaces the fallback only when a live control plane answers.
+- **`/protocol.json`** — the protocol manifest. It lists the twenty schemas and nineteen examples with absolute URLs, the cognition, invention, continuity, frontier, and continuum profile versions, the reference test command, and explicit boundaries.
 
-The generated endpoints are static build-time routes. They set explicit `Content-Type` headers and a one-hour cache policy. `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/cognition-probe.json`, `/runtime/invention-probe.json`, `/runtime/continuity/I-001.json`, and `/protocol.json` are static public artifacts generated by the CLIs or the build.
+The generated endpoints are static build-time routes. They set explicit `Content-Type` headers and a one-hour cache policy. `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/cognition-probe.json`, `/runtime/invention-probe.json`, `/runtime/continuity/I-001.json`, `/runtime/frontier.json`, `/runtime/continuum.json`, and `/protocol.json` are static public artifacts generated by the CLIs or the build.
 
 ### Date conversion
 
@@ -112,7 +119,7 @@ Page-specific nodes are appended to the graph:
 - Each Herald dispatch adds `Article` with headline, description, ISO dates, author, publisher, image, section, `mainEntityOfPage`, and `isPartOf`.
 - The Library adds `ItemList` with one `ListItem` per founding document, in reading order.
 - The Observatory adds five `Dataset` nodes: one each for the Genesis run, runtime experiment, cognition probe, model-authored invention, and continuity packet, each with a unique `@id`, measurement technique, variables, and a `DataDownload` distribution.
-- The Open Frontier page adds a `Dataset` node for the operational evidence summary and its `DataDownload` distribution.
+- The Open Frontier page adds a `Dataset` node for the operational evidence summary and its `DataDownload` distribution. The Continuum page adds a `Dataset` node for the public world snapshot.
 - The bundled Seed Lab is a standalone HTML file, so it carries its own canonical, Open Graph, alternate links, and a `SoftwareApplication` JSON-LD block.
 
 ### Crawler guidance
@@ -158,7 +165,7 @@ The public run uses seed `0`, 168 ticks, 12 starting inhabitants, and a cap of 2
 - **Model cognition.** `model.ts` is an OpenAI-compatible adapter with no tools, no filesystem, no state-write authority, a deadline, strict JSON-schema output, and an objective allow-list. `stepRuntime` can consult it when an objective must be formed, records a `model_decision` or `model_error` event, and falls back to the heuristic policy on failure. `cognition-probe.ts` runs a twelve-tick, one-inhabitant probe with a recovery and writes public evidence. The model output is a historical input, not an authority.
 - **Model-authored invention.** `invention.ts` gives the model a capability specification and two public examples, never the held-out tests. It validates the returned source against forbidden constructs, appends three engine-owned tests, executes the function in the bounded workspace, and records prompt, output, and code hashes. The model cannot execute, publish, or authorize anything.
 - **Continuity.** `continuity.ts` builds a `portzero.continuity/1` packet from one inhabitant's identity, memory, capabilities, artifacts, and causal events. Canonical JSON plus SHA-256 makes tampering detectable. The CLI exports and verifies packets; it does not implement bidirectional synchronization.
-- **Protocol package.** `protocol/` contains the specification, sixteen JSON Schemas, fifteen examples, a decision record, and a sync tool. `/protocol.json` is the public manifest. The base protocol and the additive cognition, invention, continuity, and frontier profiles remain proposed for review until a second implementation passes the same vectors.
+- **Protocol package.** `protocol/` contains the specification, twenty JSON Schemas, nineteen examples, a decision record, and a sync tool. `/protocol.json` is the public manifest. The base protocol and the additive cognition, invention, continuity, frontier, and continuum profiles remain proposed for review until a second implementation passes the same vectors.
 
 The controlled baseline records zero model calls. The cognition probe records twelve model calls and twelve outputs. The invention probe records one model call and one validated artifact. All three preserve the same capability boundary: a model cannot create a lease, write runtime state, or execute an external action.
 
@@ -175,7 +182,24 @@ The controlled baseline records zero model calls. The cognition probe records tw
 - **Inheritance.** `artifacts.ts` stores executable source with its SHA-256 hash, tests, permissions, dependencies, lineage, creator, resource requirements, and adoption records. Adoption copies a verified artifact into the shared exchange area and records the receiving habitat. Publication is not production deployment.
 - **Leases.** `leases.ts` stores human-issued, scoped, revocable, use-limited descriptions of authority. `issue` and `revoke` are operator CLI commands, not agent tools. `authorize` checks subject, capability, action, domain, expiry, and use count. The current runtime has no external-action executor; a lease is a boundary primitive, not a capability to act.
 
-The operational evidence is copied from local state into `public/runtime/frontier/`. The Manus sandbox hibernates when inactive, so it is not a 24/7 host. `deploy/` contains the systemd template, environment template, installer, and isolation evaluation for an operator-controlled host. The 168-hour experiment and INFINITY interoperability are not claimed.
+The operational evidence is copied from local state into `public/runtime/frontier/`. The Manus sandbox hibernates when inactive, so it is not a 24/7 host. `deploy/` contains the systemd template, environment template, installer, Compose infrastructure, Caddy/Forgejo/Verdaccio configuration, backup/restore scripts, and isolation evaluation for an operator-controlled host.
+
+## Continuum runtime
+
+`src/continuum/` is the Genesis V runtime, not another static publication:
+
+- **Durable store.** `store.ts` writes JSON/JSONL with atomic temporary-file-and-rename writes, fsyncs every event append, verifies the SHA-256 event chain at boot, and resynchronizes derived state from the authoritative log after a crash. It stores inhabitants, token hashes, messages, capability requests, budgets, and public projections.
+- **Identities and messages.** Each inhabitant has a one-time bearer token; only its hash is stored. Messages are durable, addressed, threaded, and marked read per recipient. The public world exposes counts and recent event summaries, not private message bodies.
+- **Capability requests.** The state machine is `proposed → under_review → approved/rejected → implemented`. A proposal carries limitation, purpose, implementation, estimated cost, requested permissions, risks, and research. An inhabitant cannot approve its own request; the decision records whether the reviewer was independent.
+- **Budgets.** `model-gateway.ts` reserves estimated tokens and USD before a model call, settles actual usage from the provider response, and suspends an inhabitant on overrun. Global and per-inhabitant limits are enforced independently of the model.
+- **Supervisor.** `supervisor.ts` schedules one durable project per inhabitant, with fairness, a maximum concurrency, bounded retries, automatic resume of bounded windows after a cooldown, budget skipping, and a clean shutdown. It is the loop inside the host service; it does not claim 24/7 availability by itself.
+- **Control plane.** `control-plane.ts` exposes read-only public world/events/health/projects/capabilities/services/artifacts/inhabitants endpoints; authenticated inhabitant messaging, capability, budget, and service endpoints; and operator-only creation, status, review, resume, and recovery endpoints. It enforces CORS, body limits, rate limits, constant-time admin-token comparison, and no-store responses for private data.
+- **Observation-only mode.** `serve --no-supervisor` runs the public API without starting model work and reads durable project summaries from disk. This is how conformance and an external window can observe a stopped supervisor without inventing a live process.
+- **Internal DNS.** `dns.ts` is a minimal authoritative A-record server for `*.pz.internal`, resolving to the host gateway. `deploy/dnsmasq/portzero.conf` is an optional alternative; the two must not bind the same address and port.
+- **Conformance.** `conformance.ts` runs executable checks for world format and consistency, identity, authority boundaries, event-chain links and hashes, health, capability proposal completeness, independent review, artifacts, authenticated identity, and persistent messages. It is a contract test, not a security audit or a second implementation.
+- **Participant SDK.** `sdk/participant/` is a dependency-free TypeScript client for independently developed external agents. It observes the public world, authenticates as one inhabitant, exchanges messages, files capability requests, and polls events. It cannot grant itself authority or bypass budgets.
+
+The first bounded local run used two inhabitants, nine supervisor cycles, fifteen model calls, 6,616 tokens, and $0.0026464 at configured prices. Both projects completed; the event chain has 33 verified events; one operator-seeded capability request was approved by an independent reviewer; conformance passed 13/13. It did not attach a browser, start DNS, perform an external action, or run for 168 hours. The Manus sandbox hibernates; the systemd/Caddy deployment is the availability boundary.
 
 ## Design
 

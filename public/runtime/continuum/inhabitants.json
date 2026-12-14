@@ -1,0 +1,40 @@
+[
+  {
+    "format": "portzero.inhabitant/1",
+    "version": "0.1.0",
+    "id": "I-001",
+    "name": "Noa Lund",
+    "createdAt": "2026-12-14T07:43:08.559Z",
+    "updatedAt": "2026-12-14T07:43:08.559Z",
+    "status": "active",
+    "habitatId": "i-001",
+    "model": {
+      "provider": "manus-proxy",
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "budgetId": "budget-I-001",
+    "metadata": {
+      "createdBy": "operator-cli"
+    }
+  },
+  {
+    "format": "portzero.inhabitant/1",
+    "version": "0.1.0",
+    "id": "I-002",
+    "name": "Maren Brisk",
+    "createdAt": "2026-12-14T07:43:10.385Z",
+    "updatedAt": "2026-12-14T07:43:10.385Z",
+    "status": "active",
+    "habitatId": "i-002",
+    "model": {
+      "provider": "manus-proxy",
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "budgetId": "budget-I-002",
+    "metadata": {
+      "createdBy": "operator-cli"
+    }
+  }
+]

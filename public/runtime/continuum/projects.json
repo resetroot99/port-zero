@@ -1,0 +1,32 @@
+[
+  {
+    "id": "continuum-i-001",
+    "inhabitantId": "I-001",
+    "habitatId": "i-001",
+    "status": "completed",
+    "pauseReason": "completed",
+    "objective": "Create and test a dependency-free JSONL validation utility that reports malformed lines and exact duplicate records.",
+    "objectiveStatus": "completed",
+    "steps": 8,
+    "modelCalls": 8,
+    "inputTokens": 828,
+    "outputTokens": 1607,
+    "services": 0,
+    "artifacts": 0,
+    "updatedAt": "2026-12-14T07:44:28.551Z"
+  },
+  {
+    "id": "continuum-i-002",
+    "inhabitantId": "I-002",
+    "habitatId": "i-002",
+    "status": "completed",
+    "pauseReason": "completed",
+    "steps": 7,
+    "modelCalls": 7,
+    "inputTokens": 826,
+    "outputTokens": 3355,
+    "services": 0,
+    "artifacts": 0,
+    "updatedAt": "2026-12-14T07:44:16.402Z"
+  }
+]

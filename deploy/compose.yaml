@@ -1,0 +1,91 @@
+name: portzero
+
+# This stack provides internal collaboration services and an optional runtime
+# container. The recommended runtime is the privileged systemd unit
+# `portzero-continuum.service`, not the `runtime` profile. Running the habitat
+# manager in Docker requires a privileged host-network container and is only a
+# convenience tier; it is not a stronger isolation boundary than bare metal.
+
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:9
+    container_name: pz-forgejo
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      FORGEJO__server__DOMAIN: git.pz.internal
+      FORGEJO__server__HTTP_PORT: "3001"
+      FORGEJO__server__ROOT_URL: http://git.pz.internal:3001/
+      FORGEJO__server__SSH_PORT: "2222"
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__repository__DEFAULT_BRANCH: main
+    volumes:
+      - /var/lib/portzero/services/forgejo/data:/data
+      - /var/lib/portzero/services/forgejo/config:/etc/gitea
+      - /etc/localtime:/etc/localtime:ro
+
+  verdaccio:
+    image: verdaccio/verdaccio:6
+    container_name: pz-verdaccio
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      VERDACCIO_PORT: "4873"
+    volumes:
+      - /var/lib/portzero/services/verdaccio/storage:/verdaccio/storage
+      - /var/lib/portzero/services/verdaccio/plugins:/verdaccio/plugins
+      - ./verdaccio/config.yaml:/verdaccio/conf/config.yaml:ro
+
+  caddy:
+    image: caddy:2.10
+    container_name: pz-caddy
+    restart: unless-stopped
+    network_mode: host
+    profiles: ["infra"]
+    environment:
+      PORTZERO_DOMAIN: ${PORTZERO_DOMAIN:?set PORTZERO_DOMAIN}
+      PORTZERO_ACME_EMAIL: ${PORTZERO_ACME_EMAIL:?set PORTZERO_ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /srv/portzero/dist:/srv/portzero/dist:ro
+      - /var/lib/portzero/caddy/data:/data
+      - /var/lib/portzero/caddy/config:/config
+      - /var/lib/portzero/caddy/logs:/var/log/caddy
+
+  # Optional convenience profile. The systemd unit is the recommended runtime.
+  runtime:
+    profiles: ["runtime"]
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.runtime
+    container_name: pz-continuum
+    restart: unless-stopped
+    privileged: true
+    pid: host
+    network_mode: host
+    env_file:
+      - /etc/portzero/continuum.env
+    volumes:
+      - /var/lib/portzero:/var/lib/portzero
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - /lib/modules:/lib/modules:ro
+    command:
+      - pnpm
+      - continuum
+      - serve
+      - --root
+      - /var/lib/portzero/continuum
+      - --frontier-root
+      - /var/lib/portzero/frontier
+      - --control-host
+      - 127.0.0.1
+      - --control-port
+      - "8787"
+      - --interval
+      - "60000"
+      - --max-concurrent
+      - "3"

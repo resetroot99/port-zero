@@ -1,0 +1,34 @@
+{
+  "format": "portzero.capability-request/1",
+  "version": "0.1.0",
+  "id": "cap-0000000000000001",
+  "at": "2026-12-14T00:12:00.000Z",
+  "updatedAt": "2026-12-14T00:20:00.000Z",
+  "inhabitantId": "I-001",
+  "title": "Internal package registry",
+  "kind": "integration",
+  "limitation": "There is no shared package distribution channel for validated tools.",
+  "purpose": "Let another habitat install a tested artifact without copying host paths.",
+  "implementation": "Run a bounded registry behind the internal gateway and publish only validated packages.",
+  "estimatedCost": "one internal service and 1 GB of storage",
+  "permissions": [
+    "publish internal packages",
+    "read internal packages"
+  ],
+  "risks": [
+    "dependency confusion",
+    "unreviewed code execution"
+  ],
+  "research": [
+    "inspected the existing artifact adoption record"
+  ],
+  "status": "approved",
+  "decision": {
+    "at": "2026-12-14T00:20:00.000Z",
+    "reviewer": "operator",
+    "status": "approved",
+    "note": "Approved for a bounded internal pilot; external publication remains closed.",
+    "independent": true
+  },
+  "eventId": "evt-0000000000000002"
+}
