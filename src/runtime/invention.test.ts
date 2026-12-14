@@ -194,6 +194,10 @@ describe("model-authored invention in the runtime", () => {
     expect(experiment.invention.calls).toBe(1);
     expect(experiment.invention.validated).toBe(1);
     expect(experiment.invention.failures).toBe(0);
+    expect(experiment.metadata.deterministic).toBe(false);
+    expect(experiment.metadata.note).toContain("1 model-authored invention proposal");
+    expect(experiment.summary.modelCalls).toBe(1);
+    expect(experiment.model.modelCalls).toBe(0);
     expect(experiment.invention.invocations[0].codeHash).toHaveLength(64);
     expect(experiment.artifacts[0].invention?.promptHash).toBe("a".repeat(64));
     expect(experiment.boundaries.externalActions).toBe(0);

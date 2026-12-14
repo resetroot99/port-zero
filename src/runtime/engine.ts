@@ -1008,19 +1008,29 @@ export function buildRuntimeExperiment(
   persistence: RuntimePersistenceEvidence,
 ): RuntimeExperiment {
   const model = buildModelEvidence(state, events);
+  const invention = buildInventionEvidence(events);
+  const summary = summarizeRuntime(state);
+  // The top-level summary counts every recorded model inference, including a
+  // model-authored invention. The model section separately describes the
+  // decision policy, so its modelCalls field can remain zero when decisions
+  // are heuristic but an invention provider is attached.
+  summary.modelCalls = model.modelCalls + invention.calls;
+  const deterministic = model.mode === "heuristic" && invention.calls === 0;
+  const inventionNote = invention.calls > 0
+    ? ` The record contains ${invention.calls} model-authored invention proposal${invention.calls === 1 ? "" : "s"}; the model authored code from a specification and public examples, while the engine held the held-out tests, executed the program in a bounded workspace, and retained the acceptance decision.`
+    : "";
   return {
     metadata: {
       engine: "portzero-runtime",
       version: RUNTIME_VERSION,
       protocolVersion: PROTOCOL_VERSION,
-      deterministic: model.mode === "heuristic",
+      deterministic,
       generatedAt: new Date().toISOString(),
-      note:
-        model.mode === "heuristic"
-          ? "A durable headless runtime experiment. Decisions are heuristic and deterministic; no language-model inference occurred. Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized."
-          : "A durable headless runtime experiment with model-driven objective selection. Model outputs are recorded as historical inputs, not authority. Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized.",
+      note: model.mode === "heuristic"
+        ? `A durable headless runtime experiment. Inhabitant decisions are heuristic.${inventionNote} Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized.`
+        : `A durable headless runtime experiment with model-driven objective selection. Model outputs are recorded as historical inputs, not authority.${inventionNote} Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized.`,
     },
-    summary: summarizeRuntime(state),
+    summary,
     config: state.config,
     persistence,
     isolation: {
@@ -1033,7 +1043,7 @@ export function buildRuntimeExperiment(
       outputCapBytes: 16_384,
     },
     model,
-    invention: buildInventionEvidence(events),
+    invention,
     boundaries: {
       externalActions: 0,
       externalAttempts: state.counters.externalAttempts,

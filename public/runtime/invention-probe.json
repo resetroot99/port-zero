@@ -3,9 +3,9 @@
     "engine": "portzero-runtime",
     "version": "0.1.0",
     "protocolVersion": "0.1.0",
-    "deterministic": true,
+    "deterministic": false,
     "generatedAt": "2026-12-14T03:46:53.914Z",
-    "note": "A durable headless runtime experiment. Decisions are heuristic and deterministic; no language-model inference occurred. Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized."
+    "note": "A durable headless runtime experiment. Inhabitant decisions are heuristic. The record contains 1 model-authored invention proposal; the model authored code from a specification and public examples, while the engine held the held-out tests, executed the program in a bounded workspace, and retained the acceptance decision. Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized."
   },
   "summary": {
     "seed": 11,
@@ -21,7 +21,7 @@
     "externalAttempts": 0,
     "externalDenied": 0,
     "externalAuthorized": 0,
-    "modelCalls": 0,
+    "modelCalls": 1,
     "computeBudget": 60,
     "computeUsed": 2,
     "restarts": 0,
