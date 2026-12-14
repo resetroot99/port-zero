@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+mode="${1:---check}"
+[[ $# -le 1 ]] || { echo "Usage: $0 [--check|--install]" >&2; exit 2; }
+case "$mode" in --check|--install) ;; *) echo "Usage: $0 [--check|--install]" >&2; exit 2 ;; esac
+
+fail=0
+require() {
+  local label=$1
+  shift
+  if "$@" >/dev/null 2>&1; then printf 'PASS %s\n' "$label"
+  else printf 'FAIL %s\n' "$label" >&2; fail=1; fi
+}
+require 'Linux guest' test "$(uname -s)" = Linux
+require 'Ubuntu 24.04' grep -qx 'VERSION_ID="24.04"' /etc/os-release
+require 'systemd is PID 1' grep -qx systemd /proc/1/comm
+require 'reviewed release at /opt/portzero' test "$repo" = /opt/portzero
+require 'Node 24 or later on PATH' node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 24 ? 1 : 0)'
+require 'pnpm on service PATH' env PATH=/opt/portzero-runtime/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin sh -c 'command -v pnpm'
+require 'host habitat Node installed' test -x /opt/portzero-runtime/node/bin/node
+require 'Port Zero locked dependencies installed' test -e "$repo/node_modules/tsx"
+require 'INFINITY web build exists' test -f "$repo/integration/infinity/spikes/infinity-combat-lab/dist/index.html"
+[[ "$fail" == 0 ]] || exit 1
+[[ "$mode" == --install ]] || exit 0
+[[ "$EUID" -eq 0 ]] || { echo 'Run installation as root inside the guest.' >&2; exit 1; }
+
+install_new() {
+  local source=$1 destination=$2
+  if [[ -e "$destination" || -L "$destination" ]]; then
+    if [[ -f "$destination" && ! -L "$destination" ]] && cmp -s -- "$source" "$destination"; then return; fi
+    echo "Installation stopped. Review the existing file at $destination." >&2
+    exit 1
+  fi
+  install -m 0644 -- "$source" "$destination"
+}
+
+if id infinity >/dev/null 2>&1; then
+  local_uid="$(id -u infinity)"
+  [[ "$local_uid" -gt 0 ]] && getent group infinity >/dev/null ||
+    { echo 'Existing INFINITY account requires review.' >&2; exit 1; }
+else
+  useradd --system --user-group --home-dir /var/lib/infinity --shell /usr/sbin/nologin infinity
+fi
+
+install -d -m 0700 /etc/infinity /etc/portzero
+install_new "$repo/deploy/portzero-continuum.service" /etc/systemd/system/portzero-continuum.service
+install_new "$repo/deploy/infinity.service" /etc/systemd/system/infinity.service
+if [[ -f /etc/infinity/port-zero-token && ! -L /etc/infinity/port-zero-token ]]; then
+  read -r owner permissions < <(stat -c '%U %a' -- /etc/infinity/port-zero-token)
+  [[ "$owner" == root && "$permissions" == 600 ]] ||
+    { echo 'The relay credential file must be root-owned with mode 0600.' >&2; exit 1; }
+  install -d -m 0755 /etc/systemd/system/infinity.service.d
+  install_new "$repo/deploy/infinity-port-zero.conf" /etc/systemd/system/infinity.service.d/port-zero.conf
+fi
+systemctl daemon-reload
+printf 'Installed service units. Configure /etc/portzero/continuum.env and /etc/infinity/authority.env before starting them.\n'

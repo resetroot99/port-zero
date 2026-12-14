@@ -14,7 +14,7 @@ Configuration A is the current deployment. Use an existing 20i hosting slot for 
 
 1. Run `bash deploy/local/macbook-preflight` on the MacBook. Record architecture, RAM, available disk and installed VM tools. Choose a free macOS-compatible hypervisor such as UTM, with Ubuntu 24.04 ARM64 on Apple Silicon or amd64 on Intel, NAT and a private guest SSH route. Keep port forwarding bound to the Mac loopback. Actual Mac hardware and its software inventory must be measured there.
 2. In the guest use `bash deploy/local/linux-preflight`. Confirm the architecture-specific Node 24 install, native Chromium, cgroup v2, namespace creation, bubblewrap, systemd, operator privileges and the Port Zero habitat Node runtime. An Ubuntu release label alone does not pass the isolation checks. A trial allocation for a Mac with enough memory is 4 vCPU, 8 GiB guest RAM and a dynamically allocated disk. Keep host memory headroom and run one inhabitant first. A smaller Mac may need a smaller model or a private external model worker.
-3. Check out the reviewed branch at `/opt/portzero`. Build Port Zero dependencies and INFINITY as in [the service handoff](INFINITY-HANDOFF.md). Install the existing Continuum unit and the unprivileged INFINITY unit. Install the `infinity-port-zero.conf` drop-in and credential file when pairing. The paired source is `http://127.0.0.1:8787`. For the private Mac browser origin set `INFINITY_PUBLIC_ORIGIN=http://127.0.0.1:3108`. Leave Port Zero's privileged endpoints off the public frontend. Set `PORTZERO_EGRESS_ALLOW_PUBLIC=false` and constrain the initial experiment to approved local resources.
+3. Check out the reviewed branch at `/opt/portzero`. Build Port Zero dependencies and INFINITY as in [the service handoff](INFINITY-HANDOFF.md). Run `deploy/local/install-services --check`, then `sudo deploy/local/install-services --install`. The installer preserves conflicting config and units and does not start services. Provision the credential through the handoff and rerun installation to add the drop-in. The paired source is `http://127.0.0.1:8787`. For the private Mac browser origin set `INFINITY_PUBLIC_ORIGIN=http://127.0.0.1:3108`. Leave Port Zero's privileged endpoints off the public frontend. Set `PORTZERO_EGRESS_ALLOW_PUBLIC=false` and constrain the initial experiment to approved local resources.
 4. Recover existing Port Zero and INFINITY data roots and credentials before provisioning identities. Do not recreate Noa with the same display name and treat it as continuity. Follow the [relay provisioning instructions](INFINITY-HANDOFF.md) for the separate paused relay, and use the existing Covenant recovery key through the new origin.
 5. Start and stop the installed services as a pair. Startup uses the independent systemd units, so each retains its own restart policy, environment and permissions.
 
@@ -46,7 +46,19 @@ PORTZERO_INFINITY_MODEL_MAIL=true
 
 The optional mail path processes at most one eligible message per supervisor cycle through the paired inhabitant's budgeted model gateway. It supplies recent conversation and actual project evidence, accepts a bounded text reply with validated event IDs, and records model and evidence provenance. It grants no additional tools or external authority. No eligible mail means no mail inference. Failed or incompatible inference leaves the message pending. The existing project scheduler continues independently of the browser. Keep the first project within its existing sandbox, resource caps and operator rules.
 
+Before enabling mail, run `node --import tsx deploy/local/probe-model.ts MODEL_ID` from the guest checkout. The probe uses loopback port 11434, rejects redirects, checks structured output, and reports latency and tokens. A successful probe establishes compatibility for that small request. Use actual project measurements to size the model and guest.
+
 Use the unsimulated first-contact check in [the handoff](INFINITY-HANDOFF.md). Verify a genuine reply, then close the browser and wait for new scheduler work and a real artifact. Record the event IDs and artifact digest, restart and reopen using the same identities. A published historical export cannot satisfy this gate. The current Cloud Linux workspace can run the authority, static browser and read-only Continuum observer. It lacks Mac hardware access and its host namespace checks fail, so it cannot verify local inference or autonomous first contact.
+
+Keep a before-departure Continuum snapshot after the visitor message is committed and an after snapshot after the work appears. Save the project evidence file that matches the completion step, the artifact's registry JSON and the exact artifact source. With the UTC departure time and the original visitor message ID, check the records locally.
+
+```sh
+node --import tsx deploy/local/check-first-contact.ts \
+  BEFORE_CONTINUUM AFTER_CONTINUUM I-001 VISITOR_MESSAGE_ID LEFT_AT_UTC \
+  PROJECT_EVIDENCE_JSON ARTIFACT_RECORD_JSON ARTIFACT_SOURCE
+```
+
+This checks chain continuity, recorded model reply delivery, a later project step tied to the evidence digest, and the new artifact's source hash. It cannot attest who physically left the browser, who controlled the host or how the clocks were set. The operator still needs to observe the departure, independent execution and return.
 
 ## Publish to 20i
 
