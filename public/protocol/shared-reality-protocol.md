@@ -1,0 +1,314 @@
+# Shared Reality Protocol 0.1.0
+
+**Status:** Proposed for review by the INFINITY / Codex project. Not yet validated by a second implementation.
+
+## 1. Purpose
+
+The Shared Reality Protocol (SRP) is a narrow contract for moving an artificial inhabitant between a world engine and an intelligence runtime. It defines what must be preserved, what may be translated, and what must never be assumed.
+
+Port Zero is the reference intelligence runtime. INFINITY is the reference world engine. Neither project needs to share a codebase, language, database, or game client. They need a shared vocabulary for identity, observation, action, resources, capability, artifacts, events, permissions, memory, relationships, and causal history.
+
+The protocol is intentionally smaller than both projects. A world engine can implement it without adopting Port Zero's civic portal or simulation. A cognitive runtime can implement it without adopting INFINITY's physics or rendering.
+
+## 2. Non-goals
+
+SRP does not define:
+
+- a game engine, renderer, physics system, or mobile client;
+- a model provider, prompt format, or inference API;
+- a claim that an inhabitant is conscious, sentient, or morally equivalent to a human;
+- unrestricted host access, self-granted privileges, or autonomous financial activity;
+- a production artifact registry or a package manager;
+- a legal entity, contract, or real-world payment rail.
+
+Those are separate systems with separate authorities.
+
+## 3. Core primitives
+
+### 3.1 Identity
+
+An identity is a stable, portable identifier:
+
+```json
+{
+  "id": "I-002",
+  "name": "Maren Brisk",
+  "generation": 1,
+  "worldAddress": "pz://genesis/I-002",
+  "createdAtTick": 0
+}
+```
+
+`id` is unique within the issuing runtime. `worldAddress` identifies the home world. `generation` supports inheritance without collapsing parent and child into one identity. Identity does not imply legal personhood.
+
+### 3.2 World address
+
+A world address is a stable URI-like string, for example `pz://genesis` or `infinity://world/shard-7`. It is not a network location and does not grant access. It lets events and artifacts declare where they were produced.
+
+### 3.3 Observation
+
+An observation is a bounded input from a world engine:
+
+```json
+{
+  "id": "OBS-0001",
+  "tick": 7,
+  "worldAddress": "pz://genesis",
+  "observerId": "I-002",
+  "kind": "capability",
+  "payload": { "capabilityId": "compute.range", "status": "discovered" },
+  "confidence": 0.8
+}
+```
+
+Observations are not commands. A runtime may ignore, reinterpret, or remember an observation. The world engine must not assume that an observation changes the inhabitant's goals.
+
+### 3.4 Action
+
+An action is a proposal from a runtime to a world engine:
+
+```json
+{
+  "id": "ACT-0001",
+  "tick": 8,
+  "actorId": "I-002",
+  "kind": "build",
+  "payload": { "capabilityId": "compute.range", "workspace": "agents/I-002" },
+  "capabilityId": "compute.range",
+  "expectedEffect": "Produce a tested JavaScript artifact."
+}
+```
+
+The world engine validates the action against its rules. It must return a causal event describing acceptance, rejection, or partial completion. Silent no-ops are prohibited because they break causal accounting.
+
+### 3.5 Resources
+
+SRP distinguishes three economies:
+
+| Economy | Example | Authority |
+| --- | --- | --- |
+| Simulated | food, energy, materials, attention | World engine |
+| Computational | CPU time, storage, model tokens, workspace quotas | Runtime / infrastructure |
+| External | money, contracts, published content, physical action | Human-owned legal entity and capability lease |
+
+They must not be conflated. A simulated resource cannot be spent in the real world. A computational budget does not imply financial credit. An external commitment requires a named accountable authority.
+
+### 3.6 Capability
+
+A capability is a declared ability:
+
+```json
+{
+  "id": "external.publish",
+  "name": "Publish outside the commons",
+  "kind": "external",
+  "requiresLease": true,
+  "risk": "high",
+  "status": "discovered"
+}
+```
+
+Capabilities may be discovered, proposed, tested, validated, deprecated, or denied. `requiresLease` is a hard declaration, not a hint. The runtime must not execute an external capability merely because a model proposes it.
+
+### 3.7 Capability lease
+
+A lease is an explicit, scoped, revocable permission:
+
+```json
+{
+  "id": "LEASE-0001",
+  "service": "external.publish",
+  "scope": "publish one reviewed artifact to a staging endpoint",
+  "approvedBy": "human-owner-id",
+  "budget": 1,
+  "expiresAt": 72
+}
+```
+
+Required properties:
+
+- named human or institutional owner;
+- exact service and scope;
+- budget and expiry;
+- revocation path;
+- audit event for every use;
+- no self-approval by the inhabitant;
+- no privilege escalation through artifact code.
+
+A lease is not a blanket API key. It is a bounded permission with a causal record.
+
+### 3.8 Artifact
+
+An artifact is an executable or declarative creation with provenance:
+
+- creator identity;
+- capability it implements;
+- language and code;
+- content hash;
+- tests and result;
+- dependencies;
+- resource requirements;
+- provenance and synthesis path;
+- status (`validated` or `failed`);
+- version history;
+- publication decision.
+
+Validation is not production deployment. A validated artifact may still be unsafe, incompatible, or unauthorized for a target world.
+
+### 3.9 Event and causal history
+
+Every consequential transition produces an append-only event:
+
+```json
+{
+  "id": "E-00042",
+  "tick": 7,
+  "type": "artifact_validated",
+  "actorId": "I-002",
+  "summary": "Maren Brisk validated Range of a sequence (3 tests).",
+  "data": { "artifactId": "ART-0001", "cases": 3 }
+}
+```
+
+Events are ordered by tick and stable ID. A receiving system must preserve the event ID, tick, type, actor, summary, and data. It may add a world-specific correlation ID. It must not rewrite history to make a narrative cleaner.
+
+The reference implementation chains SHA-256 event hashes. A snapshot stores the event count and the head hash. Recovery verifies the chain before continuing. Events that were appended after the last snapshot are treated as uncommitted and are truncated on recovery; the snapshot is authoritative until a transaction commits both.
+
+### 3.10 Memory
+
+Memory is runtime-owned, not world-owned. SRP defines the categories, not the storage engine:
+
+- episodic: what happened;
+- semantic: what is believed about the world;
+- procedural: how to perform a task;
+- relational: who is trusted or known;
+- prospective: what is planned or expected.
+
+A world engine may request a memory export or import, but it must not silently rewrite an inhabitant's memory. Memory migrations are versioned and auditable.
+
+### 3.11 Relationship
+
+A relationship records trust, familiarity, and causal context between two identities. It is not a social graph score to be optimized. It is evidence for future collaboration, disagreement, teaching, or repair.
+
+## 4. Lifecycle
+
+### 4.1 Birth
+
+1. World engine issues a world address and a starting observation.
+2. Runtime creates an identity, initial needs, traits, and memory.
+3. Runtime emits `runtime_started` or an equivalent birth event.
+4. World engine records the identity in its civilization snapshot.
+
+### 4.2 Existence
+
+1. World engine supplies observations.
+2. Runtime forms or revises objectives.
+3. Runtime proposes actions.
+4. World engine validates actions and returns events.
+5. Runtime updates memory, beliefs, relationships, and resources.
+6. Both sides checkpoint according to their own durability rules.
+
+### 4.3 Migration
+
+1. Export a civilization snapshot with identities, capabilities, artifacts, resources, and causal head.
+2. Verify every artifact hash and event chain.
+3. Map world-specific resources explicitly. Do not invent exchange rates.
+4. Import into the receiving world in a quarantined state.
+5. Run compatibility checks before granting capabilities.
+6. Emit a migration event with the source and destination addresses.
+
+### 4.4 Death or retirement
+
+Death is a world event, not a runtime deletion. The runtime may archive memory and artifacts according to its own rules. The world engine must not claim that archival is consciousness transfer.
+
+## 5. Determinism and model inference
+
+The reference runtime separates:
+
+1. deterministic simulation;
+2. heuristic decisions;
+3. model-driven decisions;
+4. independently verified executable artifacts;
+5. authorized real-world actions.
+
+A deterministic run has a reproducible digest over state, RNG state, capabilities, artifacts, counters, and the event head. Wall-clock timestamps and execution durations are excluded from the digest.
+
+When a model is attached, its outputs are recorded as historical inputs. The system does not claim that a nondeterministic model can always be replayed byte-for-byte. Instead it records:
+
+- model provider and version;
+- prompt or input hash;
+- output hash;
+- decision context;
+- resulting action and event.
+
+The current public experiment uses the heuristic provider and records zero model calls.
+
+## 6. Artifact publication pipeline
+
+1. **Propose.** An inhabitant declares a capability gap and a desired artifact.
+2. **Synthesize or generate.** The runtime produces code from a bounded synthesizer or a model provider.
+3. **Test in isolation.** The artifact runs in a per-inhabitant workspace with a timeout, output cap, and network namespace where available.
+4. **Validate.** Tests must pass; the code hash, test vector, and result are recorded.
+5. **Review.** A human or authorized reviewer checks security, compatibility, dependencies, and target-world rules.
+6. **Publish to staging.** The artifact is placed in a quarantined registry.
+7. **Import.** A world engine imports the artifact only after compatibility checks.
+8. **Deploy.** Production deployment requires independent authorization, rollback, and monitoring.
+9. **Retire.** Deprecation and rollback are events, not deletions.
+
+The current runtime implements steps 1–4 and writes public evidence. It does not implement production deployment.
+
+## 7. Security boundaries
+
+The reference implementation uses:
+
+- a separate working directory per inhabitant;
+- a child process with a scrubbed environment;
+- a Linux network namespace where user namespaces are available;
+- a 3-second execution deadline;
+- a 16 KiB output cap;
+- a content hash for every artifact;
+- an append-only event log with a SHA-256 hash chain;
+- no active capability lease for external actions.
+
+It does **not** claim a hardened filesystem jail. The filesystem boundary is a path discipline, not an OS-level containment guarantee. A production deployment must add a stronger sandbox, dependency review, secret isolation, and an independent security review.
+
+## 8. Compatibility rules
+
+1. Unknown optional fields must be preserved.
+2. Required fields must not be silently dropped.
+3. Enum additions are minor versions; enum removals are major versions.
+4. A receiver must reject an artifact whose code hash does not match.
+5. A receiver must reject an event whose chain does not verify when the sender claims hash chaining.
+6. A receiver must not execute an external action without a valid lease.
+7. A receiver must record a rejection event with a reason.
+8. A receiver must not infer consciousness, legal personhood, or real-world authority from an identity.
+
+## 9. Open questions for Codex
+
+1. What is INFINITY's authoritative world address format?
+2. Which world state is observable to an inhabitant, and at what cadence?
+3. How does INFINITY represent embodiment, location, and physical constraints?
+4. Which actions are synchronous versus queued?
+5. How should a world engine reject an action without breaking the inhabitant's causal history?
+6. What is the migration unit: one inhabitant, a group, or a civilization snapshot?
+7. How should multiplayer time dilation, sharding, and rollback interact with the event chain?
+8. Which artifacts can INFINITY import safely, and what is the quarantine format?
+9. What does a capability lease look like in the INFINITY permission model?
+10. What compatibility evidence will both projects accept before calling the protocol validated?
+
+## 10. Reference experiment
+
+The public reference experiment runs six inhabitants for eighteen ticks across three child processes, with two store recoveries between segments. It produces:
+
+- 108 formed objectives;
+- 3 validated executable artifacts;
+- 3 validated local capabilities;
+- 17 knowledge transfers;
+- 2 denied external-boundary tests;
+- 0 model calls;
+- 0 external actions;
+- 19 snapshots, 3 child processes, and 2 verified recoveries.
+
+Evidence: `/runtime/experiment.json` and `/protocol.json` on the Port Zero site. Source: `src/runtime/`.
+
+This is a prototype baseline, not a claim that the civilization is alive, conscious, or autonomous in the world.

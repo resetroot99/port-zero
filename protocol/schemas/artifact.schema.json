@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/artifact.schema.json",
+  "title": "Shared Reality Artifact",
+  "description": "An executable artifact with creator provenance, tests, a result, and a content hash. Publication does not imply production deployment.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "version",
+    "creatorId",
+    "createdAtTick",
+    "capabilityId",
+    "language",
+    "code",
+    "codeHash",
+    "tests",
+    "result",
+    "status",
+    "provenance"
+  ],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "creatorId": { "type": "string" },
+    "createdAtTick": { "type": "integer", "minimum": 0 },
+    "capabilityId": { "type": "string" },
+    "language": { "type": "string", "enum": ["javascript"] },
+    "code": { "type": "string", "minLength": 1 },
+    "codeHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["input", "expected"],
+        "properties": {
+          "input": {},
+          "expected": {}
+        },
+        "additionalProperties": false
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["passed", "cases", "output", "durationMs", "isolation"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "cases": { "type": "integer", "minimum": 0 },
+        "output": { "type": "string" },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "isolation": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "status": { "type": "string", "enum": ["validated", "failed"] },
+    "provenance": {
+      "type": "object",
+      "required": ["runtime", "protocol", "synthesis"],
+      "properties": {
+        "runtime": { "type": "string" },
+        "protocol": { "type": "string" },
+        "synthesis": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

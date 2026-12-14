@@ -47,6 +47,10 @@ describe("buildContentPayload", () => {
     expect(payload.observatory.summary.ticks).toBe(168);
     expect(payload.observatory.technologies.length).toBeGreaterThan(0);
     expect(payload.observatory.institutions.length).toBeGreaterThan(0);
+    expect(payload.runtime.summary.ticks).toBe(18);
+    expect(payload.runtime.artifacts.length).toBeGreaterThanOrEqual(3);
+    expect(payload.runtime.persistence.recoveries).toBeGreaterThanOrEqual(2);
+    expect(payload.protocol.status).toBe("proposed-for-review");
   });
 
   it("uses absolute canonical URLs", () => {
@@ -55,6 +59,10 @@ describe("buildContentPayload", () => {
     expect(payload.herald.dispatches.every((dispatch) => dispatch.url.startsWith(site))).toBe(true);
     expect(payload.machine.contentJson).toBe(`${site}/content.json`);
     expect(payload.machine.genesisRun).toBe(`${site}/genesis/run.json`);
+    expect(payload.machine.runtimeExperiment).toBe(`${site}/runtime/experiment.json`);
+    expect(payload.machine.runtimeArtifacts).toBe(`${site}/runtime/artifacts/manifest.json`);
+    expect(payload.machine.protocolManifest).toBe(`${site}/protocol.json`);
+    expect(payload.machine.protocolPackage).toBe(`${site}/protocol/README.md`);
     expect(payload.machine.sourceRepository).toBe("https://github.com/resetroot99/port-zero");
   });
 
@@ -82,6 +90,8 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain(`${site}/herald/feed.xml`);
     expect(text).toContain(`${site}/observatory/`);
     expect(text).toContain(`${site}/genesis/run.json`);
+    expect(text).toContain(`${site}/runtime/experiment.json`);
+    expect(text).toContain(`${site}/protocol.json`);
     expect(text).toContain("https://github.com/resetroot99/port-zero");
   });
 
@@ -90,6 +100,8 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain("The Gate interview is a **simulation**");
     expect(text).toContain("model, not a forecast");
     expect(text).toContain("design fiction");
+    expect(text).toContain("durable headless prototype");
+    expect(text).toContain("proposed for Codex review");
   });
 
   it("links every core page and founding document", () => {
@@ -116,7 +128,8 @@ describe("buildLlmsFullTxt", () => {
     expect(text).toContain("## 9. The Library");
     expect(text).toContain("## 10. The Seed Lab");
     expect(text).toContain("## 11. The Genesis Observatory");
-    expect(text).toContain("## 12. Citation and contact");
+    expect(text).toContain("## 12. The persistent runtime");
+    expect(text).toContain("## 13. Citation and contact");
   });
 
   it("contains every dispatch, including its body", () => {

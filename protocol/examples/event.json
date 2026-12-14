@@ -1,0 +1,13 @@
+{
+  "id": "E-00042",
+  "tick": 7,
+  "type": "artifact_validated",
+  "actorId": "I-002",
+  "summary": "Maren Brisk validated Range of a sequence (3 tests, add172352790).",
+  "data": {
+    "artifactId": "ART-0001",
+    "capabilityId": "compute.range",
+    "cases": 3,
+    "codeHash": "add172352790"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/capability.schema.json",
+  "title": "Shared Reality Capability",
+  "description": "A capability that an inhabitant can inspect, propose, test, and request. External capabilities require an independently enforced lease.",
+  "type": "object",
+  "required": ["id", "name", "description", "kind", "requiresLease", "risk", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]+$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "kind": { "type": "string", "enum": ["local", "external"] },
+    "requiresLease": { "type": "boolean" },
+    "risk": { "type": "string", "enum": ["low", "medium", "high"] },
+    "status": { "type": "string", "enum": ["undiscovered", "discovered", "validated"] },
+    "discoveredAt": { "type": "integer", "minimum": 0 },
+    "proposedBy": { "type": "string" },
+    "artifactId": { "type": "string" }
+  },
+  "additionalProperties": true
+}

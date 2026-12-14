@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/civilization.schema.json",
+  "title": "Shared Reality Civilization Snapshot",
+  "description": "A portable snapshot of a civilization's identities, capabilities, artifacts, resources, and causal head. It is not a game-engine save format.",
+  "type": "object",
+  "required": ["protocolVersion", "worldAddress", "tick", "identities", "capabilities", "artifacts", "resources", "causalHead"],
+  "properties": {
+    "protocolVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "worldAddress": { "type": "string", "minLength": 1 },
+    "tick": { "type": "integer", "minimum": 0 },
+    "identities": {
+      "type": "array",
+      "items": { "$ref": "identity.schema.json" }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": { "$ref": "capability.schema.json" }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "artifact.schema.json" }
+    },
+    "resources": {
+      "type": "object",
+      "required": ["simulated", "computational", "external"],
+      "properties": {
+        "simulated": { "type": "object" },
+        "computational": { "type": "object" },
+        "external": {
+          "type": "object",
+          "required": ["authorized", "note"],
+          "properties": {
+            "authorized": { "type": "boolean" },
+            "note": { "type": "string" }
+          }
+        }
+      }
+    },
+    "causalHead": { "type": "string", "description": "Hash or identifier of the latest event in the append-only causal history." },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "event.schema.json" }
+    }
+  },
+  "additionalProperties": true
+}

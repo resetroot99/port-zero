@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/event.schema.json",
+  "title": "Shared Reality Event",
+  "description": "An append-only causal event. The event ID, tick, and summary are the minimum a receiving world must preserve.",
+  "type": "object",
+  "required": ["id", "tick", "type", "summary"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]+$" },
+    "tick": { "type": "integer", "minimum": 0 },
+    "type": {
+      "type": "string",
+      "enum": [
+        "runtime_started",
+        "objective_formed",
+        "objective_completed",
+        "capability_discovered",
+        "artifact_proposed",
+        "artifact_validated",
+        "artifact_failed",
+        "experiment_completed",
+        "knowledge_shared",
+        "teaching",
+        "resource_allocated",
+        "rest",
+        "external_denied",
+        "checkpoint",
+        "runtime_ended"
+      ]
+    },
+    "actorId": { "type": "string", "pattern": "^[A-Za-z0-9._:-]+$" },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "data": {
+      "type": "object",
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    }
+  },
+  "additionalProperties": true
+}

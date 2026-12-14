@@ -4059,6 +4059,22 @@ p {
   font-size: 0.95rem;
 }
 
+.genesis-home__copy .genesis-home__runtime {
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.7;
+}
+
+.genesis-home__runtime .text-link {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-size: 0.64rem;
+}
+
 .genesis-home__stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4099,6 +4115,138 @@ p {
   text-transform: uppercase;
 }
 
+.runtime-metrics {
+  margin-top: 1rem;
+}
+
+.runtime-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 1rem;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+.runtime-grid .genesis-card {
+  border: 0;
+}
+
+.runtime-card__meta {
+  color: var(--muted) !important;
+  font-family: var(--font-mono);
+  font-size: 0.6rem !important;
+  letter-spacing: 0.04em;
+  line-height: 1.6 !important;
+}
+
+.runtime-artifacts {
+  margin-top: 2rem;
+}
+
+.runtime-artifacts__head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.runtime-artifacts__head h3 {
+  color: var(--paper);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.runtime-hash {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  font-weight: 400;
+}
+
+.runtime-boundary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2rem;
+  align-items: center;
+  margin-top: 2rem;
+  padding: 1.6rem;
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, rgba(111, 214, 208, 0.06), transparent 60%);
+}
+
+.runtime-boundary h3 {
+  margin-top: 0.4rem;
+  color: var(--paper);
+  font-size: 1.25rem;
+}
+
+.runtime-boundary p:not(.genesis-boundary__number) {
+  max-width: 60ch;
+  margin-top: 0.65rem;
+  color: var(--paper-dim);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.runtime-events {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.runtime-events ol {
+  margin-top: 1rem;
+  padding: 0;
+  border-left: 1px solid var(--line-strong);
+  list-style: none;
+}
+
+.runtime-events li {
+  display: grid;
+  grid-template-columns: 4.2rem 10rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.65rem 0 0.65rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.runtime-events li:last-child {
+  border-bottom: 0;
+}
+
+.runtime-events li span {
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+}
+
+.runtime-events li strong {
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.runtime-events li p {
+  margin: 0;
+  color: var(--paper-dim);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.runtime-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
 @media (max-width: 980px) {
   .genesis-metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4121,6 +4269,10 @@ p {
   .genesis-home {
     grid-template-columns: 1fr;
   }
+
+  .runtime-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 720px) {
@@ -4132,6 +4284,95 @@ p {
   .genesis-banner__status {
     flex-wrap: wrap;
     white-space: normal;
+  }
+
+  .runtime-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .runtime-artifacts .genesis-table-wrap {
+    overflow: visible;
+    border: 0;
+  }
+
+  .runtime-artifacts .genesis-table,
+  .runtime-artifacts .genesis-table tbody,
+  .runtime-artifacts .genesis-table tr,
+  .runtime-artifacts .genesis-table th,
+  .runtime-artifacts .genesis-table td {
+    display: block;
+  }
+
+  .runtime-artifacts .genesis-table {
+    font-size: 0.65rem;
+  }
+
+  .runtime-artifacts .genesis-table caption {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+  }
+
+  .runtime-artifacts .genesis-table thead {
+    display: none;
+  }
+
+  .runtime-artifacts .genesis-table tbody {
+    display: grid;
+    gap: 1px;
+    border: 1px solid var(--line);
+    background: var(--line);
+  }
+
+  .runtime-artifacts .genesis-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+    padding: 1rem;
+    background: var(--ink);
+  }
+
+  .runtime-artifacts .genesis-table th,
+  .runtime-artifacts .genesis-table td {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .runtime-artifacts .genesis-table tbody th {
+    grid-column: 1 / -1;
+    font-size: 0.8rem;
+  }
+
+  .runtime-artifacts .genesis-table td::before {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+    content: attr(data-label);
+    font-size: 0.52rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .runtime-artifacts .genesis-table tbody th::before {
+    display: none;
+  }
+
+  .runtime-artifacts__head,
+  .runtime-boundary {
+    align-items: flex-start;
+    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+
+  .runtime-events li {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+  }
+
+  .runtime-events li p {
+    grid-column: 2;
   }
 
   .genesis-metrics {

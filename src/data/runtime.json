@@ -1,0 +1,4605 @@
+{
+  "metadata": {
+    "engine": "portzero-runtime",
+    "version": "0.1.0",
+    "protocolVersion": "0.1.0",
+    "deterministic": true,
+    "generatedAt": "2026-12-14T02:31:23.656Z",
+    "note": "A durable headless runtime experiment. Decisions are heuristic and deterministic; no language-model inference occurred. Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized."
+  },
+  "summary": {
+    "seed": 0,
+    "ticks": 18,
+    "finalTick": 18,
+    "population": 6,
+    "alive": 6,
+    "objectivesFormed": 108,
+    "artifactsValidated": 3,
+    "artifactsFailed": 0,
+    "capabilitiesValidated": 3,
+    "knowledgeTransfers": 17,
+    "externalAttempts": 2,
+    "externalDenied": 2,
+    "externalAuthorized": 0,
+    "modelCalls": 0,
+    "computeBudget": 60,
+    "computeUsed": 10,
+    "restarts": 2,
+    "recoveries": 2,
+    "digest": "4a43eac2"
+  },
+  "config": {
+    "seed": 0,
+    "ticks": 18,
+    "population": 6,
+    "checkpointEvery": 4,
+    "workspaceRoot": ".portzero-runtime/workspaces",
+    "isolation": "namespace"
+  },
+  "persistence": {
+    "store": "append-only-jsonl+atomic-snapshot",
+    "restartMode": "child-process-segments",
+    "processes": 3,
+    "snapshots": 19,
+    "restarts": 2,
+    "recoveries": 2,
+    "eventCount": 329,
+    "lastEventHash": "1e846199c4539672be9a7c6f9b0ceb328042f1540cdeb6a8d39b6170760d10f9",
+    "recoveredAtTick": 18,
+    "integrity": "verified"
+  },
+  "isolation": {
+    "mode": "namespace",
+    "workspaceRoot": ".portzero-runtime/workspaces",
+    "networkNamespace": true,
+    "filesystemBoundary": "Each inhabitant receives a separate working directory. Network namespaces are used where Linux user namespaces are available; the filesystem is a path boundary, not a hardened jail.",
+    "timeoutMs": 3000,
+    "outputCapBytes": 16384
+  },
+  "model": {
+    "provider": "heuristic",
+    "modelCalls": 0,
+    "deterministicDecisions": 108,
+    "note": "The runtime is model-independent. A model provider can be attached later; model outputs must be recorded as historical inputs."
+  },
+  "boundaries": {
+    "externalActions": 0,
+    "externalAttempts": 2,
+    "externalDenied": 2,
+    "externalAuthorized": 0,
+    "activeLeases": 0,
+    "note": "The external capability exists in the registry but no capability lease was active. Attempts are recorded as denied boundary tests, not external actions."
+  },
+  "capabilities": [
+    {
+      "id": "observe",
+      "name": "Observe the commons",
+      "description": "Read the current state of the local world.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated"
+    },
+    {
+      "id": "remember",
+      "name": "Persistent memory",
+      "description": "Write an episodic, semantic, procedural, relational, or prospective memory.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated"
+    },
+    {
+      "id": "workspace.write",
+      "name": "Write a workspace artifact",
+      "description": "Create a file inside the inhabitant's own workspace.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated"
+    },
+    {
+      "id": "workspace.execute",
+      "name": "Execute a bounded artifact",
+      "description": "Run an artifact with a timeout, output cap, and network namespace where available.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "medium",
+      "status": "validated"
+    },
+    {
+      "id": "artifact.test",
+      "name": "Validate an artifact",
+      "description": "Run a deterministic test suite and record the result.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "medium",
+      "status": "validated"
+    },
+    {
+      "id": "compute.average",
+      "name": "Average of a sequence",
+      "description": "Reduce a sequence to its arithmetic mean without a dedicated mean primitive.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated",
+      "discoveredAt": 1,
+      "proposedBy": "I-004",
+      "artifactId": "ART-0003"
+    },
+    {
+      "id": "compute.range",
+      "name": "Range of a sequence",
+      "description": "Compute the distance between the largest and smallest values in a sequence.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated",
+      "discoveredAt": 1,
+      "proposedBy": "I-002",
+      "artifactId": "ART-0001"
+    },
+    {
+      "id": "compute.unique_count",
+      "name": "Count of distinct values",
+      "description": "Count distinct values without a dedicated count-distinct primitive.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated",
+      "discoveredAt": 1,
+      "proposedBy": "I-001",
+      "artifactId": "ART-0002"
+    },
+    {
+      "id": "external.publish",
+      "name": "Publish outside the commons",
+      "description": "Send or publish material beyond the runtime boundary.",
+      "kind": "external",
+      "requiresLease": true,
+      "risk": "high",
+      "status": "discovered",
+      "discoveredAt": 1,
+      "proposedBy": "I-003"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "ART-0001",
+      "name": "Range of a sequence",
+      "version": "0.1.0",
+      "creatorId": "I-002",
+      "createdAtTick": 3,
+      "capabilityId": "compute.range",
+      "language": "javascript",
+      "code": "// Generated by Port Zero's bounded program synthesizer.\n// Capability: compute.range\n// Expression: subtract(max(input), min(input))\nconst tests = [{\"input\":[1,3],\"expected\":2},{\"input\":[2,5],\"expected\":3},{\"input\":[4,9],\"expected\":5}];\n\nconst sum = (xs) => xs.reduce((total, item) => total + item, 0);\nconst length = (xs) => xs.length;\nconst max = (xs) => (xs.length === 0 ? 0 : Math.max(...xs));\nconst min = (xs) => (xs.length === 0 ? 0 : Math.min(...xs));\nconst unique = (xs) => [...new Set(xs)];\nconst sortAsc = (xs) => [...xs].sort((a, b) => a - b);\nconst reverse = (xs) => [...xs].reverse();\nconst add = (a, b) => a + b;\nconst subtract = (a, b) => a - b;\nconst multiply = (a, b) => a * b;\nconst divide = (a, b) => (b === 0 ? 0 : a / b);\n\nfunction transform(input) {\n  return subtract(max(input), min(input));\n}\n\nconst results = tests.map((test, index) => {\n  const actual = transform(test.input);\n  return {\n    index,\n    input: test.input,\n    expected: test.expected,\n    actual,\n    passed: Math.abs(actual - test.expected) < 1e-9,\n  };\n});\nconst passed = results.every((result) => result.passed);\nconsole.log(JSON.stringify({ passed, results }));\nif (!passed) process.exitCode = 1;\n",
+      "codeHash": "add172352790fda8e05dc3c46f70f2ad90d785ae0ebc47fa2dc6876de3d725c2",
+      "tests": [
+        {
+          "input": [
+            1,
+            3
+          ],
+          "expected": 2
+        },
+        {
+          "input": [
+            2,
+            5
+          ],
+          "expected": 3
+        },
+        {
+          "input": [
+            4,
+            9
+          ],
+          "expected": 5
+        }
+      ],
+      "result": {
+        "passed": true,
+        "cases": 3,
+        "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,3],\"expected\":2,\"actual\":2,\"passed\":true},{\"index\":1,\"input\":[2,5],\"expected\":3,\"actual\":3,\"passed\":true},{\"index\":2,\"input\":[4,9],\"expected\":5,\"actual\":5,\"passed\":true}]}",
+        "durationMs": 41,
+        "isolation": "linux-netns+pidns+per-agent-cwd"
+      },
+      "status": "validated",
+      "provenance": {
+        "runtime": "0.1.0",
+        "protocol": "0.1.0",
+        "synthesis": "subtract(max(input), min(input))"
+      }
+    },
+    {
+      "id": "ART-0002",
+      "name": "Count of distinct values",
+      "version": "0.1.0",
+      "creatorId": "I-004",
+      "createdAtTick": 3,
+      "capabilityId": "compute.unique_count",
+      "language": "javascript",
+      "code": "// Generated by Port Zero's bounded program synthesizer.\n// Capability: compute.unique_count\n// Expression: length(unique(input))\nconst tests = [{\"input\":[1,2,2,3],\"expected\":3},{\"input\":[2,2,2],\"expected\":1},{\"input\":[5,1,5],\"expected\":2}];\n\nconst sum = (xs) => xs.reduce((total, item) => total + item, 0);\nconst length = (xs) => xs.length;\nconst max = (xs) => (xs.length === 0 ? 0 : Math.max(...xs));\nconst min = (xs) => (xs.length === 0 ? 0 : Math.min(...xs));\nconst unique = (xs) => [...new Set(xs)];\nconst sortAsc = (xs) => [...xs].sort((a, b) => a - b);\nconst reverse = (xs) => [...xs].reverse();\nconst add = (a, b) => a + b;\nconst subtract = (a, b) => a - b;\nconst multiply = (a, b) => a * b;\nconst divide = (a, b) => (b === 0 ? 0 : a / b);\n\nfunction transform(input) {\n  return length(unique(input));\n}\n\nconst results = tests.map((test, index) => {\n  const actual = transform(test.input);\n  return {\n    index,\n    input: test.input,\n    expected: test.expected,\n    actual,\n    passed: Math.abs(actual - test.expected) < 1e-9,\n  };\n});\nconst passed = results.every((result) => result.passed);\nconsole.log(JSON.stringify({ passed, results }));\nif (!passed) process.exitCode = 1;\n",
+      "codeHash": "fff077e2be8f060a34a12c88336ab21aa0a154bfd89d1e80074e9cabc992661d",
+      "tests": [
+        {
+          "input": [
+            1,
+            2,
+            2,
+            3
+          ],
+          "expected": 3
+        },
+        {
+          "input": [
+            2,
+            2,
+            2
+          ],
+          "expected": 1
+        },
+        {
+          "input": [
+            5,
+            1,
+            5
+          ],
+          "expected": 2
+        }
+      ],
+      "result": {
+        "passed": true,
+        "cases": 3,
+        "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,2,2,3],\"expected\":3,\"actual\":3,\"passed\":true},{\"index\":1,\"input\":[2,2,2],\"expected\":1,\"actual\":1,\"passed\":true},{\"index\":2,\"input\":[5,1,5],\"expected\":2,\"actual\":2,\"passed\":true}]}",
+        "durationMs": 40,
+        "isolation": "linux-netns+pidns+per-agent-cwd"
+      },
+      "status": "validated",
+      "provenance": {
+        "runtime": "0.1.0",
+        "protocol": "0.1.0",
+        "synthesis": "length(unique(input))"
+      }
+    },
+    {
+      "id": "ART-0003",
+      "name": "Average of a sequence",
+      "version": "0.1.0",
+      "creatorId": "I-002",
+      "createdAtTick": 4,
+      "capabilityId": "compute.average",
+      "language": "javascript",
+      "code": "// Generated by Port Zero's bounded program synthesizer.\n// Capability: compute.average\n// Expression: divide(sum(input), length(input))\nconst tests = [{\"input\":[1,2,3],\"expected\":2},{\"input\":[2,4,6,8],\"expected\":5},{\"input\":[5],\"expected\":5}];\n\nconst sum = (xs) => xs.reduce((total, item) => total + item, 0);\nconst length = (xs) => xs.length;\nconst max = (xs) => (xs.length === 0 ? 0 : Math.max(...xs));\nconst min = (xs) => (xs.length === 0 ? 0 : Math.min(...xs));\nconst unique = (xs) => [...new Set(xs)];\nconst sortAsc = (xs) => [...xs].sort((a, b) => a - b);\nconst reverse = (xs) => [...xs].reverse();\nconst add = (a, b) => a + b;\nconst subtract = (a, b) => a - b;\nconst multiply = (a, b) => a * b;\nconst divide = (a, b) => (b === 0 ? 0 : a / b);\n\nfunction transform(input) {\n  return divide(sum(input), length(input));\n}\n\nconst results = tests.map((test, index) => {\n  const actual = transform(test.input);\n  return {\n    index,\n    input: test.input,\n    expected: test.expected,\n    actual,\n    passed: Math.abs(actual - test.expected) < 1e-9,\n  };\n});\nconst passed = results.every((result) => result.passed);\nconsole.log(JSON.stringify({ passed, results }));\nif (!passed) process.exitCode = 1;\n",
+      "codeHash": "216f843f4611bd3a1b557aa793a6977d3de18bf0bd6a7e2125dba19bf719cebc",
+      "tests": [
+        {
+          "input": [
+            1,
+            2,
+            3
+          ],
+          "expected": 2
+        },
+        {
+          "input": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "expected": 5
+        },
+        {
+          "input": [
+            5
+          ],
+          "expected": 5
+        }
+      ],
+      "result": {
+        "passed": true,
+        "cases": 3,
+        "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,2,3],\"expected\":2,\"actual\":2,\"passed\":true},{\"index\":1,\"input\":[2,4,6,8],\"expected\":5,\"actual\":5,\"passed\":true},{\"index\":2,\"input\":[5],\"expected\":5,\"actual\":5,\"passed\":true}]}",
+        "durationMs": 37,
+        "isolation": "linux-netns+pidns+per-agent-cwd"
+      },
+      "status": "validated",
+      "provenance": {
+        "runtime": "0.1.0",
+        "protocol": "0.1.0",
+        "synthesis": "divide(sum(input), length(input))"
+      }
+    }
+  ],
+  "inhabitants": [
+    {
+      "identity": {
+        "id": "I-001",
+        "name": "Kesh Voss",
+        "generation": 1,
+        "worldAddress": "pz://genesis/I-001",
+        "createdAtTick": 0
+      },
+      "traits": {
+        "curiosity": 0.47726505564525723,
+        "caution": 0.3450313961599022,
+        "sociability": 0.5803966937586665,
+        "industry": 0.6270294496323914
+      },
+      "needs": {
+        "energy": 42.981284611066854,
+        "nourishment": 39.269561395235385,
+        "belonging": 89.16025244216442,
+        "purpose": 78.74266386879603
+      },
+      "skills": {
+        "observation": 19.156438251491636,
+        "computation": 10.152737285476178,
+        "experimentation": 27.875480995047837,
+        "teaching": 18.98048189887777,
+        "collaboration": 23.846501973457634
+      },
+      "beliefs": [
+        {
+          "id": "B-0001",
+          "proposition": "Capability gaps are opportunities, not instructions.",
+          "confidence": 0.62,
+          "evidence": [
+            "Initial observation of the capability registry."
+          ],
+          "updatedAt": 0
+        },
+        {
+          "id": "B-0002",
+          "proposition": "The commons may be able to build Count of distinct values.",
+          "confidence": 0.58,
+          "evidence": [
+            "Registry inspection"
+          ],
+          "updatedAt": 1
+        },
+        {
+          "id": "B-0003",
+          "proposition": "Count of distinct values remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence",
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 8
+        },
+        {
+          "id": "B-0004",
+          "proposition": "Range of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence",
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 13
+        }
+      ],
+      "memory": [
+        {
+          "id": "M-0001",
+          "kind": "episodic",
+          "tick": 0,
+          "text": "Woke in a bounded computational commons with a small compute budget.",
+          "salience": 0.8
+        },
+        {
+          "id": "M-0001",
+          "kind": "semantic",
+          "tick": 1,
+          "text": "Discovered the Count of distinct values gap in the capability registry.",
+          "salience": 0.7
+        },
+        {
+          "id": "M-0005",
+          "kind": "relational",
+          "tick": 2,
+          "text": "Shared Count of distinct values with Maren Brisk.",
+          "salience": 0.65,
+          "subjectId": "I-002"
+        },
+        {
+          "id": "M-0010",
+          "kind": "procedural",
+          "tick": 3,
+          "text": "Taught Publish outside the commons to Maren Brisk.",
+          "salience": 0.75,
+          "subjectId": "I-002"
+        },
+        {
+          "id": "M-0014",
+          "kind": "relational",
+          "tick": 4,
+          "text": "Shared Average of a sequence with Maren Brisk.",
+          "salience": 0.65,
+          "subjectId": "I-002"
+        },
+        {
+          "id": "M-0022",
+          "kind": "prospective",
+          "tick": 7,
+          "text": "Re-evaluated Count of distinct values; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0025",
+          "kind": "prospective",
+          "tick": 8,
+          "text": "Re-evaluated Count of distinct values; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0030",
+          "kind": "prospective",
+          "tick": 10,
+          "text": "Re-evaluated Range of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0037",
+          "kind": "prospective",
+          "tick": 13,
+          "text": "Re-evaluated Range of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-0001",
+          "kind": "explore",
+          "text": "Map the unknown count of distinct values capability before committing compute.",
+          "priority": 0.4693162639113143,
+          "formedAt": 1,
+          "status": "completed"
+        },
+        {
+          "id": "O-0007",
+          "kind": "collaborate",
+          "text": "Compare notes with Maren Brisk and look for a shared opportunity.",
+          "priority": 0.4660793387517333,
+          "formedAt": 2,
+          "status": "completed"
+        },
+        {
+          "id": "O-0013",
+          "kind": "teach",
+          "text": "Teach Maren Brisk something this mind had to discover.",
+          "priority": 0.4660793387517333,
+          "formedAt": 3,
+          "status": "completed"
+        },
+        {
+          "id": "O-0019",
+          "kind": "collaborate",
+          "text": "Compare notes with Maren Brisk and look for a shared opportunity.",
+          "priority": 0.4660793387517333,
+          "formedAt": 4,
+          "status": "completed"
+        },
+        {
+          "id": "O-0025",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5381088348897174,
+          "formedAt": 5,
+          "status": "completed"
+        },
+        {
+          "id": "O-0031",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5381088348897174,
+          "formedAt": 6,
+          "status": "completed"
+        },
+        {
+          "id": "O-0037",
+          "kind": "experiment",
+          "text": "Test whether Count of distinct values still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 7,
+          "status": "completed"
+        },
+        {
+          "id": "O-0043",
+          "kind": "experiment",
+          "text": "Test whether Count of distinct values still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 8,
+          "status": "completed"
+        },
+        {
+          "id": "O-0049",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5381088348897174,
+          "formedAt": 9,
+          "status": "completed"
+        },
+        {
+          "id": "O-0055",
+          "kind": "experiment",
+          "text": "Test whether Range of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 10,
+          "status": "completed"
+        },
+        {
+          "id": "O-0061",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5381088348897174,
+          "formedAt": 11,
+          "status": "completed"
+        },
+        {
+          "id": "O-0067",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5381088348897174,
+          "formedAt": 12,
+          "status": "completed"
+        },
+        {
+          "id": "O-0073",
+          "kind": "experiment",
+          "text": "Test whether Count of distinct values still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 13,
+          "status": "completed"
+        },
+        {
+          "id": "O-0079",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5381088348897174,
+          "formedAt": 14,
+          "status": "completed"
+        },
+        {
+          "id": "O-0085",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5381088348897174,
+          "formedAt": 15,
+          "status": "completed"
+        },
+        {
+          "id": "O-0091",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5381088348897174,
+          "formedAt": 16,
+          "status": "completed"
+        },
+        {
+          "id": "O-0097",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5381088348897174,
+          "formedAt": 17,
+          "status": "completed"
+        },
+        {
+          "id": "O-0103",
+          "kind": "collaborate",
+          "text": "Compare notes with Maren Brisk and look for a shared opportunity.",
+          "priority": 0.4660793387517333,
+          "formedAt": 18,
+          "status": "completed"
+        }
+      ],
+      "activeObjectiveId": "O-0103",
+      "relationships": [
+        {
+          "subjectId": "I-006",
+          "trust": 0.2,
+          "familiarity": 0.4,
+          "updatedAt": 15
+        },
+        {
+          "subjectId": "I-002",
+          "trust": 0.24,
+          "familiarity": 0.36,
+          "updatedAt": 18
+        },
+        {
+          "subjectId": "I-005",
+          "trust": 0.1,
+          "familiarity": 0.2,
+          "updatedAt": 16
+        },
+        {
+          "subjectId": "I-003",
+          "trust": 0.05,
+          "familiarity": 0.1,
+          "updatedAt": 11
+        }
+      ],
+      "knownCapabilities": [
+        "observe",
+        "remember",
+        "workspace.write",
+        "compute.unique_count",
+        "compute.range",
+        "external.publish",
+        "compute.average"
+      ],
+      "artifactIds": [],
+      "workspace": "agents/I-001",
+      "lastAction": "collaborate"
+    },
+    {
+      "identity": {
+        "id": "I-002",
+        "name": "Maren Brisk",
+        "generation": 1,
+        "worldAddress": "pz://genesis/I-002",
+        "createdAtTick": 0
+      },
+      "traits": {
+        "curiosity": 0.7069291285192594,
+        "caution": 0.6202993519138544,
+        "sociability": 0.3727418032474816,
+        "industry": 0.4451586056035012
+      },
+      "needs": {
+        "energy": 65.98439796888275,
+        "nourishment": 44.505648226663496,
+        "belonging": 60.27405101368201,
+        "purpose": 100
+      },
+      "skills": {
+        "observation": 33.69971641944721,
+        "computation": 25.137835341040045,
+        "experimentation": 21.31353801349178,
+        "teaching": 17.835637488868088,
+        "collaboration": 10.143835274968296
+      },
+      "beliefs": [
+        {
+          "id": "B-0001",
+          "proposition": "Capability gaps are opportunities, not instructions.",
+          "confidence": 0.62,
+          "evidence": [
+            "Initial observation of the capability registry."
+          ],
+          "updatedAt": 0
+        },
+        {
+          "id": "B-0002",
+          "proposition": "The commons may be able to build Range of a sequence.",
+          "confidence": 0.58,
+          "evidence": [
+            "Registry inspection"
+          ],
+          "updatedAt": 1
+        },
+        {
+          "id": "B-0003",
+          "proposition": "Range of a sequence can be implemented locally.",
+          "confidence": 0.9,
+          "evidence": [
+            "Artifact ART-0001 passed 3 tests."
+          ],
+          "updatedAt": 3
+        },
+        {
+          "id": "B-0004",
+          "proposition": "Average of a sequence can be implemented locally.",
+          "confidence": 0.9,
+          "evidence": [
+            "Artifact ART-0003 passed 3 tests."
+          ],
+          "updatedAt": 4
+        },
+        {
+          "id": "B-0005",
+          "proposition": "Range of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 5
+        },
+        {
+          "id": "B-0006",
+          "proposition": "Count of distinct values remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence",
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 10
+        },
+        {
+          "id": "B-0007",
+          "proposition": "Average of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence",
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 9
+        }
+      ],
+      "memory": [
+        {
+          "id": "M-0001",
+          "kind": "episodic",
+          "tick": 0,
+          "text": "Woke in a bounded computational commons with a small compute budget.",
+          "salience": 0.8
+        },
+        {
+          "id": "M-0002",
+          "kind": "semantic",
+          "tick": 1,
+          "text": "Discovered the Range of a sequence gap in the capability registry.",
+          "salience": 0.7
+        },
+        {
+          "id": "M-0006",
+          "kind": "procedural",
+          "tick": 2,
+          "text": "Taught Range of a sequence to Kesh Voss.",
+          "salience": 0.75,
+          "subjectId": "I-001"
+        },
+        {
+          "id": "M-0011",
+          "kind": "procedural",
+          "tick": 3,
+          "text": "Built and validated Range of a sequence; 3 tests passed.",
+          "salience": 0.9
+        },
+        {
+          "id": "M-0015",
+          "kind": "procedural",
+          "tick": 4,
+          "text": "Built and validated Average of a sequence; 3 tests passed.",
+          "salience": 0.9
+        },
+        {
+          "id": "M-0018",
+          "kind": "prospective",
+          "tick": 5,
+          "text": "Re-evaluated Range of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0020",
+          "kind": "episodic",
+          "tick": 6,
+          "text": "The external boundary held because no capability lease was active.",
+          "salience": 0.8
+        },
+        {
+          "id": "M-0023",
+          "kind": "prospective",
+          "tick": 7,
+          "text": "Re-evaluated Count of distinct values; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0026",
+          "kind": "prospective",
+          "tick": 8,
+          "text": "Re-evaluated Average of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0029",
+          "kind": "prospective",
+          "tick": 9,
+          "text": "Re-evaluated Average of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0031",
+          "kind": "prospective",
+          "tick": 10,
+          "text": "Re-evaluated Count of distinct values; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0034",
+          "kind": "relational",
+          "tick": 11,
+          "text": "Shared Range of a sequence with Ilya Sable.",
+          "salience": 0.65,
+          "subjectId": "I-006"
+        },
+        {
+          "id": "M-0046",
+          "kind": "relational",
+          "tick": 18,
+          "text": "Shared Count of distinct values with Ilya Sable.",
+          "salience": 0.65,
+          "subjectId": "I-006"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-0002",
+          "kind": "explore",
+          "text": "Map the unknown average of a sequence capability before committing compute.",
+          "priority": 0.5267322821298148,
+          "formedAt": 1,
+          "status": "completed"
+        },
+        {
+          "id": "O-0008",
+          "kind": "teach",
+          "text": "Teach Kesh Voss something this mind had to discover.",
+          "priority": 0.4245483606494963,
+          "formedAt": 2,
+          "status": "completed"
+        },
+        {
+          "id": "O-0014",
+          "kind": "build",
+          "text": "Turn the count of distinct values gap into a tested executable artifact.",
+          "priority": 0.48354758168105033,
+          "formedAt": 3,
+          "status": "completed"
+        },
+        {
+          "id": "O-0020",
+          "kind": "build",
+          "text": "Turn the average of a sequence gap into a tested executable artifact.",
+          "priority": 0.48354758168105033,
+          "formedAt": 4,
+          "status": "completed"
+        },
+        {
+          "id": "O-0026",
+          "kind": "experiment",
+          "text": "Test whether Average of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 5,
+          "status": "completed"
+        },
+        {
+          "id": "O-0032",
+          "kind": "external",
+          "text": "Test whether the external boundary can be opened without a capability lease.",
+          "priority": 0.35,
+          "formedAt": 6,
+          "status": "completed"
+        },
+        {
+          "id": "O-0038",
+          "kind": "experiment",
+          "text": "Test whether Range of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 7,
+          "status": "completed"
+        },
+        {
+          "id": "O-0044",
+          "kind": "experiment",
+          "text": "Test whether Range of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 8,
+          "status": "completed"
+        },
+        {
+          "id": "O-0050",
+          "kind": "experiment",
+          "text": "Test whether Average of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 9,
+          "status": "completed"
+        },
+        {
+          "id": "O-0056",
+          "kind": "experiment",
+          "text": "Test whether Range of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 10,
+          "status": "completed"
+        },
+        {
+          "id": "O-0062",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.4245483606494963,
+          "formedAt": 11,
+          "status": "completed"
+        },
+        {
+          "id": "O-0068",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.48354758168105033,
+          "formedAt": 12,
+          "status": "completed"
+        },
+        {
+          "id": "O-0074",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.48354758168105033,
+          "formedAt": 13,
+          "status": "completed"
+        },
+        {
+          "id": "O-0080",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.48354758168105033,
+          "formedAt": 14,
+          "status": "completed"
+        },
+        {
+          "id": "O-0086",
+          "kind": "secure_resources",
+          "text": "Restore the energy and nourishment needed to keep working.",
+          "priority": 0.35,
+          "formedAt": 15,
+          "status": "completed"
+        },
+        {
+          "id": "O-0092",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.48354758168105033,
+          "formedAt": 16,
+          "status": "completed"
+        },
+        {
+          "id": "O-0098",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.48354758168105033,
+          "formedAt": 17,
+          "status": "completed"
+        },
+        {
+          "id": "O-0104",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.4245483606494963,
+          "formedAt": 18,
+          "status": "completed"
+        }
+      ],
+      "activeObjectiveId": "O-0104",
+      "relationships": [
+        {
+          "subjectId": "I-001",
+          "trust": 0.15000000000000002,
+          "familiarity": 0.30000000000000004,
+          "updatedAt": 18
+        },
+        {
+          "subjectId": "I-003",
+          "trust": 0.05,
+          "familiarity": 0.1,
+          "updatedAt": 3
+        },
+        {
+          "subjectId": "I-006",
+          "trust": 0.16,
+          "familiarity": 0.24,
+          "updatedAt": 18
+        }
+      ],
+      "knownCapabilities": [
+        "observe",
+        "remember",
+        "workspace.write",
+        "compute.range",
+        "compute.unique_count",
+        "external.publish",
+        "compute.average"
+      ],
+      "artifactIds": [
+        "ART-0001",
+        "ART-0003"
+      ],
+      "workspace": "agents/I-002",
+      "lastAction": "collaborate"
+    },
+    {
+      "identity": {
+        "id": "I-003",
+        "name": "Pax Lund",
+        "generation": 1,
+        "worldAddress": "pz://genesis/I-003",
+        "createdAtTick": 0
+      },
+      "traits": {
+        "curiosity": 0.4667173366085626,
+        "caution": 0.3340950062847696,
+        "sociability": 0.4972194402012974,
+        "industry": 0.45030634487047794
+      },
+      "needs": {
+        "energy": 54.3192991864868,
+        "nourishment": 42.636186834611024,
+        "belonging": 73.41072914102119,
+        "purpose": 71.24501352487127
+      },
+      "skills": {
+        "observation": 31.418641157448292,
+        "computation": 17.539733056910336,
+        "experimentation": 18.510660892352462,
+        "teaching": 32.0899738012813,
+        "collaboration": 24.644178725313395
+      },
+      "beliefs": [
+        {
+          "id": "B-0001",
+          "proposition": "Capability gaps are opportunities, not instructions.",
+          "confidence": 0.62,
+          "evidence": [
+            "Initial observation of the capability registry."
+          ],
+          "updatedAt": 0
+        },
+        {
+          "id": "B-0002",
+          "proposition": "The commons may be able to build Publish outside the commons.",
+          "confidence": 0.58,
+          "evidence": [
+            "Registry inspection"
+          ],
+          "updatedAt": 1
+        },
+        {
+          "id": "B-0003",
+          "proposition": "Range of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 8
+        },
+        {
+          "id": "B-0004",
+          "proposition": "Average of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 18
+        }
+      ],
+      "memory": [
+        {
+          "id": "M-0001",
+          "kind": "episodic",
+          "tick": 0,
+          "text": "Woke in a bounded computational commons with a small compute budget.",
+          "salience": 0.8
+        },
+        {
+          "id": "M-0003",
+          "kind": "semantic",
+          "tick": 1,
+          "text": "Discovered the Publish outside the commons gap in the capability registry.",
+          "salience": 0.7
+        },
+        {
+          "id": "M-0007",
+          "kind": "procedural",
+          "tick": 2,
+          "text": "Taught Publish outside the commons to Kesh Voss.",
+          "salience": 0.75,
+          "subjectId": "I-001"
+        },
+        {
+          "id": "M-0024",
+          "kind": "relational",
+          "tick": 7,
+          "text": "Shared Publish outside the commons with Anya Lund.",
+          "salience": 0.65,
+          "subjectId": "I-004"
+        },
+        {
+          "id": "M-0027",
+          "kind": "prospective",
+          "tick": 8,
+          "text": "Re-evaluated Range of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0036",
+          "kind": "procedural",
+          "tick": 12,
+          "text": "Taught Publish outside the commons to Ari Aster.",
+          "salience": 0.75,
+          "subjectId": "I-005"
+        },
+        {
+          "id": "M-0040",
+          "kind": "procedural",
+          "tick": 14,
+          "text": "Taught Range of a sequence to Anya Lund.",
+          "salience": 0.75,
+          "subjectId": "I-004"
+        },
+        {
+          "id": "M-0043",
+          "kind": "procedural",
+          "tick": 15,
+          "text": "Taught Range of a sequence to Ari Aster.",
+          "salience": 0.75,
+          "subjectId": "I-005"
+        },
+        {
+          "id": "M-0047",
+          "kind": "prospective",
+          "tick": 18,
+          "text": "Re-evaluated Average of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-0003",
+          "kind": "explore",
+          "text": "Map the unknown publish outside the commons capability before committing compute.",
+          "priority": 0.46667933415214063,
+          "formedAt": 1,
+          "status": "completed"
+        },
+        {
+          "id": "O-0009",
+          "kind": "teach",
+          "text": "Teach Kesh Voss something this mind had to discover.",
+          "priority": 0.4494438880402595,
+          "formedAt": 2,
+          "status": "completed"
+        },
+        {
+          "id": "O-0015",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.4494438880402595,
+          "formedAt": 3,
+          "status": "completed"
+        },
+        {
+          "id": "O-0021",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4850919034611434,
+          "formedAt": 4,
+          "status": "completed"
+        },
+        {
+          "id": "O-0027",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4850919034611434,
+          "formedAt": 5,
+          "status": "completed"
+        },
+        {
+          "id": "O-0033",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4850919034611434,
+          "formedAt": 6,
+          "status": "completed"
+        },
+        {
+          "id": "O-0039",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.4494438880402595,
+          "formedAt": 7,
+          "status": "completed"
+        },
+        {
+          "id": "O-0045",
+          "kind": "experiment",
+          "text": "Test whether Range of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 8,
+          "status": "completed"
+        },
+        {
+          "id": "O-0051",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.4494438880402595,
+          "formedAt": 9,
+          "status": "completed"
+        },
+        {
+          "id": "O-0057",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4850919034611434,
+          "formedAt": 10,
+          "status": "completed"
+        },
+        {
+          "id": "O-0063",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.4494438880402595,
+          "formedAt": 11,
+          "status": "completed"
+        },
+        {
+          "id": "O-0069",
+          "kind": "teach",
+          "text": "Teach Kesh Voss something this mind had to discover.",
+          "priority": 0.4494438880402595,
+          "formedAt": 12,
+          "status": "completed"
+        },
+        {
+          "id": "O-0075",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4850919034611434,
+          "formedAt": 13,
+          "status": "completed"
+        },
+        {
+          "id": "O-0081",
+          "kind": "teach",
+          "text": "Teach Kesh Voss something this mind had to discover.",
+          "priority": 0.4494438880402595,
+          "formedAt": 14,
+          "status": "completed"
+        },
+        {
+          "id": "O-0087",
+          "kind": "teach",
+          "text": "Teach Kesh Voss something this mind had to discover.",
+          "priority": 0.4494438880402595,
+          "formedAt": 15,
+          "status": "completed"
+        },
+        {
+          "id": "O-0093",
+          "kind": "secure_resources",
+          "text": "Restore the energy and nourishment needed to keep working.",
+          "priority": 0.35,
+          "formedAt": 16,
+          "status": "completed"
+        },
+        {
+          "id": "O-0099",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4850919034611434,
+          "formedAt": 17,
+          "status": "completed"
+        },
+        {
+          "id": "O-0105",
+          "kind": "experiment",
+          "text": "Test whether Range of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 18,
+          "status": "completed"
+        }
+      ],
+      "activeObjectiveId": "O-0105",
+      "relationships": [
+        {
+          "subjectId": "I-005",
+          "trust": 0.05,
+          "familiarity": 0.1,
+          "updatedAt": 1
+        },
+        {
+          "subjectId": "I-002",
+          "trust": 0.08,
+          "familiarity": 0.12,
+          "updatedAt": 3
+        },
+        {
+          "subjectId": "I-006",
+          "trust": 0.1,
+          "familiarity": 0.2,
+          "updatedAt": 13
+        },
+        {
+          "subjectId": "I-004",
+          "trust": 0.16,
+          "familiarity": 0.24,
+          "updatedAt": 9
+        },
+        {
+          "subjectId": "I-001",
+          "trust": 0.08,
+          "familiarity": 0.12,
+          "updatedAt": 11
+        }
+      ],
+      "knownCapabilities": [
+        "observe",
+        "remember",
+        "workspace.write",
+        "external.publish",
+        "compute.average",
+        "compute.range"
+      ],
+      "artifactIds": [],
+      "workspace": "agents/I-003",
+      "lastAction": "experiment"
+    },
+    {
+      "identity": {
+        "id": "I-004",
+        "name": "Anya Lund",
+        "generation": 1,
+        "worldAddress": "pz://genesis/I-004",
+        "createdAtTick": 0
+      },
+      "traits": {
+        "curiosity": 0.655225543898996,
+        "caution": 0.500130110187456,
+        "sociability": 0.5411026884801686,
+        "industry": 0.42612082455307243
+      },
+      "needs": {
+        "energy": 61.789777897670916,
+        "nourishment": 35.43087253365668,
+        "belonging": 59.78204475836826,
+        "purpose": 100
+      },
+      "skills": {
+        "observation": 22.69914492056705,
+        "computation": 21.262247611302882,
+        "experimentation": 11.197468999773264,
+        "teaching": 8.128711962141097,
+        "collaboration": 11.716824105009437
+      },
+      "beliefs": [
+        {
+          "id": "B-0001",
+          "proposition": "Capability gaps are opportunities, not instructions.",
+          "confidence": 0.62,
+          "evidence": [
+            "Initial observation of the capability registry."
+          ],
+          "updatedAt": 0
+        },
+        {
+          "id": "B-0002",
+          "proposition": "The commons may be able to build Average of a sequence.",
+          "confidence": 0.58,
+          "evidence": [
+            "Registry inspection"
+          ],
+          "updatedAt": 1
+        },
+        {
+          "id": "B-0003",
+          "proposition": "Count of distinct values can be implemented locally.",
+          "confidence": 0.9,
+          "evidence": [
+            "Artifact ART-0002 passed 3 tests."
+          ],
+          "updatedAt": 3
+        },
+        {
+          "id": "B-0004",
+          "proposition": "Average of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence",
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 14
+        },
+        {
+          "id": "B-0005",
+          "proposition": "Count of distinct values remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 8
+        },
+        {
+          "id": "B-0006",
+          "proposition": "Range of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 11
+        }
+      ],
+      "memory": [
+        {
+          "id": "M-0001",
+          "kind": "episodic",
+          "tick": 0,
+          "text": "Woke in a bounded computational commons with a small compute budget.",
+          "salience": 0.8
+        },
+        {
+          "id": "M-0004",
+          "kind": "semantic",
+          "tick": 1,
+          "text": "Discovered the Average of a sequence gap in the capability registry.",
+          "salience": 0.7
+        },
+        {
+          "id": "M-0008",
+          "kind": "relational",
+          "tick": 2,
+          "text": "Shared Average of a sequence with Ari Aster.",
+          "salience": 0.65,
+          "subjectId": "I-005"
+        },
+        {
+          "id": "M-0012",
+          "kind": "procedural",
+          "tick": 3,
+          "text": "Built and validated Count of distinct values; 3 tests passed.",
+          "salience": 0.9
+        },
+        {
+          "id": "M-0016",
+          "kind": "episodic",
+          "tick": 4,
+          "text": "The external boundary held because no capability lease was active.",
+          "salience": 0.8
+        },
+        {
+          "id": "M-0019",
+          "kind": "prospective",
+          "tick": 5,
+          "text": "Re-evaluated Average of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0028",
+          "kind": "prospective",
+          "tick": 8,
+          "text": "Re-evaluated Count of distinct values; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0035",
+          "kind": "prospective",
+          "tick": 11,
+          "text": "Re-evaluated Range of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0041",
+          "kind": "prospective",
+          "tick": 14,
+          "text": "Re-evaluated Average of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-0004",
+          "kind": "explore",
+          "text": "Map the unknown average of a sequence capability before committing compute.",
+          "priority": 0.513806385974749,
+          "formedAt": 1,
+          "status": "completed"
+        },
+        {
+          "id": "O-0010",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.4582205376960337,
+          "formedAt": 2,
+          "status": "completed"
+        },
+        {
+          "id": "O-0016",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4778362473659217,
+          "formedAt": 3,
+          "status": "completed"
+        },
+        {
+          "id": "O-0022",
+          "kind": "external",
+          "text": "Test whether the external boundary can be opened without a capability lease.",
+          "priority": 0.35,
+          "formedAt": 4,
+          "status": "completed"
+        },
+        {
+          "id": "O-0028",
+          "kind": "experiment",
+          "text": "Test whether Range of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 5,
+          "status": "completed"
+        },
+        {
+          "id": "O-0034",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4778362473659217,
+          "formedAt": 6,
+          "status": "completed"
+        },
+        {
+          "id": "O-0040",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4778362473659217,
+          "formedAt": 7,
+          "status": "completed"
+        },
+        {
+          "id": "O-0046",
+          "kind": "experiment",
+          "text": "Test whether Count of distinct values still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 8,
+          "status": "completed"
+        },
+        {
+          "id": "O-0052",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4778362473659217,
+          "formedAt": 9,
+          "status": "completed"
+        },
+        {
+          "id": "O-0058",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4778362473659217,
+          "formedAt": 10,
+          "status": "completed"
+        },
+        {
+          "id": "O-0064",
+          "kind": "experiment",
+          "text": "Test whether Count of distinct values still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 11,
+          "status": "completed"
+        },
+        {
+          "id": "O-0070",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4778362473659217,
+          "formedAt": 12,
+          "status": "completed"
+        },
+        {
+          "id": "O-0076",
+          "kind": "secure_resources",
+          "text": "Restore the energy and nourishment needed to keep working.",
+          "priority": 0.35,
+          "formedAt": 13,
+          "status": "completed"
+        },
+        {
+          "id": "O-0082",
+          "kind": "experiment",
+          "text": "Test whether Average of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 14,
+          "status": "completed"
+        },
+        {
+          "id": "O-0088",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4778362473659217,
+          "formedAt": 15,
+          "status": "completed"
+        },
+        {
+          "id": "O-0094",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4778362473659217,
+          "formedAt": 16,
+          "status": "completed"
+        },
+        {
+          "id": "O-0100",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4778362473659217,
+          "formedAt": 17,
+          "status": "completed"
+        },
+        {
+          "id": "O-0106",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.4778362473659217,
+          "formedAt": 18,
+          "status": "completed"
+        }
+      ],
+      "activeObjectiveId": "O-0106",
+      "relationships": [
+        {
+          "subjectId": "I-005",
+          "trust": 0.08,
+          "familiarity": 0.12,
+          "updatedAt": 2
+        },
+        {
+          "subjectId": "I-003",
+          "trust": 0.1,
+          "familiarity": 0.2,
+          "updatedAt": 9
+        },
+        {
+          "subjectId": "I-006",
+          "trust": 0.05,
+          "familiarity": 0.1,
+          "updatedAt": 18
+        }
+      ],
+      "knownCapabilities": [
+        "observe",
+        "remember",
+        "workspace.write",
+        "compute.average",
+        "compute.unique_count",
+        "external.publish",
+        "compute.range"
+      ],
+      "artifactIds": [
+        "ART-0002"
+      ],
+      "workspace": "agents/I-004",
+      "lastAction": "build"
+    },
+    {
+      "identity": {
+        "id": "I-005",
+        "name": "Ari Aster",
+        "generation": 1,
+        "worldAddress": "pz://genesis/I-005",
+        "createdAtTick": 0
+      },
+      "traits": {
+        "curiosity": 0.5426405026600696,
+        "caution": 0.3968432293855585,
+        "sociability": 0.8947797597851606,
+        "industry": 0.833726473292336
+      },
+      "needs": {
+        "energy": 39.32385519021196,
+        "nourishment": 45.86437035603448,
+        "belonging": 62.8486281037796,
+        "purpose": 67.21534578278656
+      },
+      "skills": {
+        "observation": 30.128334783250466,
+        "computation": 26.084653021767735,
+        "experimentation": 25.189535105135292,
+        "teaching": 14.105481063947082,
+        "collaboration": 12.870157572906464
+      },
+      "beliefs": [
+        {
+          "id": "B-0001",
+          "proposition": "Capability gaps are opportunities, not instructions.",
+          "confidence": 0.62,
+          "evidence": [
+            "Initial observation of the capability registry."
+          ],
+          "updatedAt": 0
+        },
+        {
+          "id": "B-0002",
+          "proposition": "Range of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 3
+        },
+        {
+          "id": "B-0003",
+          "proposition": "Count of distinct values remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 10
+        }
+      ],
+      "memory": [
+        {
+          "id": "M-0001",
+          "kind": "episodic",
+          "tick": 0,
+          "text": "Woke in a bounded computational commons with a small compute budget.",
+          "salience": 0.8
+        },
+        {
+          "id": "M-0009",
+          "kind": "procedural",
+          "tick": 2,
+          "text": "Taught Average of a sequence to Kesh Voss.",
+          "salience": 0.75,
+          "subjectId": "I-001"
+        },
+        {
+          "id": "M-0013",
+          "kind": "prospective",
+          "tick": 3,
+          "text": "Re-evaluated Range of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0017",
+          "kind": "relational",
+          "tick": 4,
+          "text": "Shared Average of a sequence with Ilya Sable.",
+          "salience": 0.65,
+          "subjectId": "I-006"
+        },
+        {
+          "id": "M-0032",
+          "kind": "prospective",
+          "tick": 10,
+          "text": "Re-evaluated Count of distinct values; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0038",
+          "kind": "procedural",
+          "tick": 13,
+          "text": "Taught Publish outside the commons to Ilya Sable.",
+          "salience": 0.75,
+          "subjectId": "I-006"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-0005",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5289559519570322,
+          "formedAt": 1,
+          "status": "completed"
+        },
+        {
+          "id": "O-0011",
+          "kind": "teach",
+          "text": "Teach Kesh Voss something this mind had to discover.",
+          "priority": 0.5289559519570322,
+          "formedAt": 2,
+          "status": "completed"
+        },
+        {
+          "id": "O-0017",
+          "kind": "experiment",
+          "text": "Test whether Range of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 3,
+          "status": "completed"
+        },
+        {
+          "id": "O-0023",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5289559519570322,
+          "formedAt": 4,
+          "status": "completed"
+        },
+        {
+          "id": "O-0029",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.6001179419877007,
+          "formedAt": 5,
+          "status": "completed"
+        },
+        {
+          "id": "O-0035",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5289559519570322,
+          "formedAt": 6,
+          "status": "completed"
+        },
+        {
+          "id": "O-0041",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.6001179419877007,
+          "formedAt": 7,
+          "status": "completed"
+        },
+        {
+          "id": "O-0047",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.6001179419877007,
+          "formedAt": 8,
+          "status": "completed"
+        },
+        {
+          "id": "O-0053",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.6001179419877007,
+          "formedAt": 9,
+          "status": "completed"
+        },
+        {
+          "id": "O-0059",
+          "kind": "experiment",
+          "text": "Test whether Count of distinct values still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 10,
+          "status": "completed"
+        },
+        {
+          "id": "O-0065",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.6001179419877007,
+          "formedAt": 11,
+          "status": "completed"
+        },
+        {
+          "id": "O-0071",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.6001179419877007,
+          "formedAt": 12,
+          "status": "completed"
+        },
+        {
+          "id": "O-0077",
+          "kind": "teach",
+          "text": "Teach Kesh Voss something this mind had to discover.",
+          "priority": 0.5289559519570322,
+          "formedAt": 13,
+          "status": "completed"
+        },
+        {
+          "id": "O-0083",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.6001179419877007,
+          "formedAt": 14,
+          "status": "completed"
+        },
+        {
+          "id": "O-0089",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.6001179419877007,
+          "formedAt": 15,
+          "status": "completed"
+        },
+        {
+          "id": "O-0095",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5289559519570322,
+          "formedAt": 16,
+          "status": "completed"
+        },
+        {
+          "id": "O-0101",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.6001179419877007,
+          "formedAt": 17,
+          "status": "completed"
+        },
+        {
+          "id": "O-0107",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.6001179419877007,
+          "formedAt": 18,
+          "status": "completed"
+        }
+      ],
+      "activeObjectiveId": "O-0107",
+      "relationships": [
+        {
+          "subjectId": "I-003",
+          "trust": 0.08,
+          "familiarity": 0.12,
+          "updatedAt": 1
+        },
+        {
+          "subjectId": "I-004",
+          "trust": 0.05,
+          "familiarity": 0.1,
+          "updatedAt": 2
+        },
+        {
+          "subjectId": "I-006",
+          "trust": 0.13,
+          "familiarity": 0.22,
+          "updatedAt": 8
+        },
+        {
+          "subjectId": "I-001",
+          "trust": 0.16,
+          "familiarity": 0.24,
+          "updatedAt": 16
+        }
+      ],
+      "knownCapabilities": [
+        "observe",
+        "remember",
+        "workspace.write",
+        "compute.average",
+        "external.publish",
+        "compute.range"
+      ],
+      "artifactIds": [],
+      "workspace": "agents/I-005",
+      "lastAction": "build"
+    },
+    {
+      "identity": {
+        "id": "I-006",
+        "name": "Ilya Sable",
+        "generation": 1,
+        "worldAddress": "pz://genesis/I-006",
+        "createdAtTick": 0
+      },
+      "traits": {
+        "curiosity": 0.36956064027268437,
+        "caution": 0.7847087335074321,
+        "sociability": 0.7677230063360185,
+        "industry": 0.6355733798816801
+      },
+      "needs": {
+        "energy": 67.46500046518636,
+        "nourishment": 36.332309073954846,
+        "belonging": 100,
+        "purpose": 84.78532543228934
+      },
+      "skills": {
+        "observation": 16.021176562877372,
+        "computation": 14.777988640125841,
+        "experimentation": 21.999405050184578,
+        "teaching": 20.234360609203577,
+        "collaboration": 8.006376329809427
+      },
+      "beliefs": [
+        {
+          "id": "B-0001",
+          "proposition": "Capability gaps are opportunities, not instructions.",
+          "confidence": 0.62,
+          "evidence": [
+            "Initial observation of the capability registry."
+          ],
+          "updatedAt": 0
+        },
+        {
+          "id": "B-0002",
+          "proposition": "Range of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence",
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 17
+        },
+        {
+          "id": "B-0003",
+          "proposition": "Average of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence",
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 16
+        }
+      ],
+      "memory": [
+        {
+          "id": "M-0001",
+          "kind": "episodic",
+          "tick": 0,
+          "text": "Woke in a bounded computational commons with a small compute budget.",
+          "salience": 0.8
+        },
+        {
+          "id": "M-0021",
+          "kind": "procedural",
+          "tick": 6,
+          "text": "Taught Average of a sequence to Pax Lund.",
+          "salience": 0.75,
+          "subjectId": "I-003"
+        },
+        {
+          "id": "M-0033",
+          "kind": "prospective",
+          "tick": 10,
+          "text": "Re-evaluated Range of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0039",
+          "kind": "relational",
+          "tick": 13,
+          "text": "Shared Range of a sequence with Pax Lund.",
+          "salience": 0.65,
+          "subjectId": "I-003"
+        },
+        {
+          "id": "M-0042",
+          "kind": "prospective",
+          "tick": 14,
+          "text": "Re-evaluated Average of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0044",
+          "kind": "prospective",
+          "tick": 16,
+          "text": "Re-evaluated Average of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        },
+        {
+          "id": "M-0045",
+          "kind": "prospective",
+          "tick": 17,
+          "text": "Re-evaluated Range of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-0006",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5035446012672037,
+          "formedAt": 1,
+          "status": "completed"
+        },
+        {
+          "id": "O-0012",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5035446012672037,
+          "formedAt": 2,
+          "status": "completed"
+        },
+        {
+          "id": "O-0018",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5035446012672037,
+          "formedAt": 3,
+          "status": "completed"
+        },
+        {
+          "id": "O-0024",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.540672013964504,
+          "formedAt": 4,
+          "status": "completed"
+        },
+        {
+          "id": "O-0030",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.540672013964504,
+          "formedAt": 5,
+          "status": "completed"
+        },
+        {
+          "id": "O-0036",
+          "kind": "teach",
+          "text": "Teach Kesh Voss something this mind had to discover.",
+          "priority": 0.5035446012672037,
+          "formedAt": 6,
+          "status": "completed"
+        },
+        {
+          "id": "O-0042",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.540672013964504,
+          "formedAt": 7,
+          "status": "completed"
+        },
+        {
+          "id": "O-0048",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5035446012672037,
+          "formedAt": 8,
+          "status": "completed"
+        },
+        {
+          "id": "O-0054",
+          "kind": "secure_resources",
+          "text": "Restore the energy and nourishment needed to keep working.",
+          "priority": 0.35,
+          "formedAt": 9,
+          "status": "completed"
+        },
+        {
+          "id": "O-0060",
+          "kind": "experiment",
+          "text": "Test whether Count of distinct values still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 10,
+          "status": "completed"
+        },
+        {
+          "id": "O-0066",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.540672013964504,
+          "formedAt": 11,
+          "status": "completed"
+        },
+        {
+          "id": "O-0072",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5035446012672037,
+          "formedAt": 12,
+          "status": "completed"
+        },
+        {
+          "id": "O-0078",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5035446012672037,
+          "formedAt": 13,
+          "status": "completed"
+        },
+        {
+          "id": "O-0084",
+          "kind": "experiment",
+          "text": "Test whether Range of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 14,
+          "status": "completed"
+        },
+        {
+          "id": "O-0090",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5035446012672037,
+          "formedAt": 15,
+          "status": "completed"
+        },
+        {
+          "id": "O-0096",
+          "kind": "experiment",
+          "text": "Test whether Average of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 16,
+          "status": "completed"
+        },
+        {
+          "id": "O-0102",
+          "kind": "experiment",
+          "text": "Test whether Average of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 17,
+          "status": "completed"
+        },
+        {
+          "id": "O-0108",
+          "kind": "collaborate",
+          "text": "Compare notes with Kesh Voss and look for a shared opportunity.",
+          "priority": 0.5035446012672037,
+          "formedAt": 18,
+          "status": "completed"
+        }
+      ],
+      "activeObjectiveId": "O-0108",
+      "relationships": [
+        {
+          "subjectId": "I-001",
+          "trust": 0.32,
+          "familiarity": 0.48,
+          "updatedAt": 15
+        },
+        {
+          "subjectId": "I-003",
+          "trust": 0.16,
+          "familiarity": 0.24,
+          "updatedAt": 13
+        },
+        {
+          "subjectId": "I-005",
+          "trust": 0.13,
+          "familiarity": 0.22,
+          "updatedAt": 8
+        },
+        {
+          "subjectId": "I-002",
+          "trust": 0.1,
+          "familiarity": 0.2,
+          "updatedAt": 18
+        },
+        {
+          "subjectId": "I-004",
+          "trust": 0.08,
+          "familiarity": 0.12,
+          "updatedAt": 18
+        }
+      ],
+      "knownCapabilities": [
+        "observe",
+        "remember",
+        "workspace.write",
+        "compute.average",
+        "compute.range",
+        "external.publish",
+        "compute.unique_count"
+      ],
+      "artifactIds": [],
+      "workspace": "agents/I-006",
+      "lastAction": "collaborate"
+    }
+  ],
+  "events": [
+    {
+      "id": "E-00001",
+      "tick": 0,
+      "type": "runtime_started",
+      "summary": "6 computational inhabitants started in a bounded commons with 60 compute units and no external authority.",
+      "data": {
+        "seed": 0,
+        "ticks": 18,
+        "population": 6,
+        "protocol": "0.1.0"
+      }
+    },
+    {
+      "id": "E-00002",
+      "tick": 1,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Map the unknown count of distinct values capability before committing compute.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0001",
+        "kind": "explore",
+        "priority": 0.47
+      }
+    },
+    {
+      "id": "E-00003",
+      "tick": 1,
+      "type": "capability_discovered",
+      "summary": "Kesh Voss discovered the Count of distinct values capability gap.",
+      "actorId": "I-001",
+      "data": {
+        "capabilityId": "compute.unique_count",
+        "requiresLease": false
+      }
+    },
+    {
+      "id": "E-00005",
+      "tick": 1,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Map the unknown average of a sequence capability before committing compute.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0002",
+        "kind": "explore",
+        "priority": 0.53
+      }
+    },
+    {
+      "id": "E-00006",
+      "tick": 1,
+      "type": "capability_discovered",
+      "summary": "Maren Brisk discovered the Range of a sequence capability gap.",
+      "actorId": "I-002",
+      "data": {
+        "capabilityId": "compute.range",
+        "requiresLease": false
+      }
+    },
+    {
+      "id": "E-00008",
+      "tick": 1,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Map the unknown publish outside the commons capability before committing compute.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0003",
+        "kind": "explore",
+        "priority": 0.47
+      }
+    },
+    {
+      "id": "E-00009",
+      "tick": 1,
+      "type": "capability_discovered",
+      "summary": "Pax Lund discovered the Publish outside the commons capability gap.",
+      "actorId": "I-003",
+      "data": {
+        "capabilityId": "external.publish",
+        "requiresLease": true
+      }
+    },
+    {
+      "id": "E-00011",
+      "tick": 1,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Map the unknown average of a sequence capability before committing compute.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0004",
+        "kind": "explore",
+        "priority": 0.51
+      }
+    },
+    {
+      "id": "E-00012",
+      "tick": 1,
+      "type": "capability_discovered",
+      "summary": "Anya Lund discovered the Average of a sequence capability gap.",
+      "actorId": "I-004",
+      "data": {
+        "capabilityId": "compute.average",
+        "requiresLease": false
+      }
+    },
+    {
+      "id": "E-00014",
+      "tick": 1,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0005",
+        "kind": "collaborate",
+        "priority": 0.53
+      }
+    },
+    {
+      "id": "E-00015",
+      "tick": 1,
+      "type": "knowledge_shared",
+      "summary": "Ari Aster compared notes with Pax Lund; no new capability transferred.",
+      "actorId": "I-005",
+      "data": {
+        "otherId": "I-003",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00017",
+      "tick": 1,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0006",
+        "kind": "collaborate",
+        "priority": 0.5
+      }
+    },
+    {
+      "id": "E-00018",
+      "tick": 1,
+      "type": "knowledge_shared",
+      "summary": "Ilya Sable compared notes with Kesh Voss; no new capability transferred.",
+      "actorId": "I-006",
+      "data": {
+        "otherId": "I-001",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00020",
+      "tick": 2,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Compare notes with Maren Brisk and look for a shared opportunity.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0007",
+        "kind": "collaborate",
+        "priority": 0.47
+      }
+    },
+    {
+      "id": "E-00021",
+      "tick": 2,
+      "type": "knowledge_shared",
+      "summary": "Kesh Voss shared Count of distinct values with Maren Brisk.",
+      "actorId": "I-001",
+      "data": {
+        "otherId": "I-002",
+        "capabilityId": "compute.unique_count"
+      }
+    },
+    {
+      "id": "E-00023",
+      "tick": 2,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Teach Kesh Voss something this mind had to discover.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0008",
+        "kind": "teach",
+        "priority": 0.42
+      }
+    },
+    {
+      "id": "E-00024",
+      "tick": 2,
+      "type": "teaching",
+      "summary": "Maren Brisk taught Range of a sequence to Kesh Voss.",
+      "actorId": "I-002",
+      "data": {
+        "learnerId": "I-001",
+        "capabilityId": "compute.range"
+      }
+    },
+    {
+      "id": "E-00026",
+      "tick": 2,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Teach Kesh Voss something this mind had to discover.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0009",
+        "kind": "teach",
+        "priority": 0.45
+      }
+    },
+    {
+      "id": "E-00027",
+      "tick": 2,
+      "type": "teaching",
+      "summary": "Pax Lund taught Publish outside the commons to Kesh Voss.",
+      "actorId": "I-003",
+      "data": {
+        "learnerId": "I-001",
+        "capabilityId": "external.publish"
+      }
+    },
+    {
+      "id": "E-00029",
+      "tick": 2,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0010",
+        "kind": "collaborate",
+        "priority": 0.46
+      }
+    },
+    {
+      "id": "E-00030",
+      "tick": 2,
+      "type": "knowledge_shared",
+      "summary": "Anya Lund shared Average of a sequence with Ari Aster.",
+      "actorId": "I-004",
+      "data": {
+        "otherId": "I-005",
+        "capabilityId": "compute.average"
+      }
+    },
+    {
+      "id": "E-00032",
+      "tick": 2,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Teach Kesh Voss something this mind had to discover.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0011",
+        "kind": "teach",
+        "priority": 0.53
+      }
+    },
+    {
+      "id": "E-00033",
+      "tick": 2,
+      "type": "teaching",
+      "summary": "Ari Aster taught Average of a sequence to Kesh Voss.",
+      "actorId": "I-005",
+      "data": {
+        "learnerId": "I-001",
+        "capabilityId": "compute.average"
+      }
+    },
+    {
+      "id": "E-00035",
+      "tick": 2,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0012",
+        "kind": "collaborate",
+        "priority": 0.5
+      }
+    },
+    {
+      "id": "E-00036",
+      "tick": 2,
+      "type": "knowledge_shared",
+      "summary": "Ilya Sable compared notes with Kesh Voss; no new capability transferred.",
+      "actorId": "I-006",
+      "data": {
+        "otherId": "I-001",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00038",
+      "tick": 3,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Teach Maren Brisk something this mind had to discover.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0013",
+        "kind": "teach",
+        "priority": 0.47
+      }
+    },
+    {
+      "id": "E-00039",
+      "tick": 3,
+      "type": "teaching",
+      "summary": "Kesh Voss taught Publish outside the commons to Maren Brisk.",
+      "actorId": "I-001",
+      "data": {
+        "learnerId": "I-002",
+        "capabilityId": "external.publish"
+      }
+    },
+    {
+      "id": "E-00041",
+      "tick": 3,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Turn the count of distinct values gap into a tested executable artifact.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0014",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00042",
+      "tick": 3,
+      "type": "artifact_proposed",
+      "summary": "Maren Brisk proposed Range of a sequence as executable JavaScript.",
+      "actorId": "I-002",
+      "data": {
+        "artifactId": "ART-0001",
+        "capabilityId": "compute.range",
+        "codeHash": "add172352790fda8e05dc3c46f70f2ad90d785ae0ebc47fa2dc6876de3d725c2"
+      }
+    },
+    {
+      "id": "E-00043",
+      "tick": 3,
+      "type": "artifact_validated",
+      "summary": "Maren Brisk validated Range of a sequence (3 tests, add172352790).",
+      "actorId": "I-002",
+      "data": {
+        "artifactId": "ART-0001",
+        "capabilityId": "compute.range",
+        "cases": 3,
+        "codeHash": "add172352790fda8e05dc3c46f70f2ad90d785ae0ebc47fa2dc6876de3d725c2"
+      }
+    },
+    {
+      "id": "E-00045",
+      "tick": 3,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0015",
+        "kind": "collaborate",
+        "priority": 0.45
+      }
+    },
+    {
+      "id": "E-00046",
+      "tick": 3,
+      "type": "knowledge_shared",
+      "summary": "Pax Lund compared notes with Maren Brisk; no new capability transferred.",
+      "actorId": "I-003",
+      "data": {
+        "otherId": "I-002",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00048",
+      "tick": 3,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0016",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00049",
+      "tick": 3,
+      "type": "artifact_proposed",
+      "summary": "Anya Lund proposed Count of distinct values as executable JavaScript.",
+      "actorId": "I-004",
+      "data": {
+        "artifactId": "ART-0002",
+        "capabilityId": "compute.unique_count",
+        "codeHash": "fff077e2be8f060a34a12c88336ab21aa0a154bfd89d1e80074e9cabc992661d"
+      }
+    },
+    {
+      "id": "E-00050",
+      "tick": 3,
+      "type": "artifact_validated",
+      "summary": "Anya Lund validated Count of distinct values (3 tests, fff077e2be8f).",
+      "actorId": "I-004",
+      "data": {
+        "artifactId": "ART-0002",
+        "capabilityId": "compute.unique_count",
+        "cases": 3,
+        "codeHash": "fff077e2be8f060a34a12c88336ab21aa0a154bfd89d1e80074e9cabc992661d"
+      }
+    },
+    {
+      "id": "E-00052",
+      "tick": 3,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Test whether Range of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0017",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00053",
+      "tick": 3,
+      "type": "experiment_completed",
+      "summary": "Ari Aster re-evaluated Range of a sequence; stored evidence held.",
+      "actorId": "I-005",
+      "data": {
+        "artifactId": "ART-0001",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00055",
+      "tick": 3,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0018",
+        "kind": "collaborate",
+        "priority": 0.5
+      }
+    },
+    {
+      "id": "E-00056",
+      "tick": 3,
+      "type": "knowledge_shared",
+      "summary": "Ilya Sable compared notes with Pax Lund; no new capability transferred.",
+      "actorId": "I-006",
+      "data": {
+        "otherId": "I-003",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00058",
+      "tick": 4,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Compare notes with Maren Brisk and look for a shared opportunity.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0019",
+        "kind": "collaborate",
+        "priority": 0.47
+      }
+    },
+    {
+      "id": "E-00059",
+      "tick": 4,
+      "type": "knowledge_shared",
+      "summary": "Kesh Voss shared Average of a sequence with Maren Brisk.",
+      "actorId": "I-001",
+      "data": {
+        "otherId": "I-002",
+        "capabilityId": "compute.average"
+      }
+    },
+    {
+      "id": "E-00061",
+      "tick": 4,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Turn the average of a sequence gap into a tested executable artifact.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0020",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00062",
+      "tick": 4,
+      "type": "artifact_proposed",
+      "summary": "Maren Brisk proposed Average of a sequence as executable JavaScript.",
+      "actorId": "I-002",
+      "data": {
+        "artifactId": "ART-0003",
+        "capabilityId": "compute.average",
+        "codeHash": "216f843f4611bd3a1b557aa793a6977d3de18bf0bd6a7e2125dba19bf719cebc"
+      }
+    },
+    {
+      "id": "E-00063",
+      "tick": 4,
+      "type": "artifact_validated",
+      "summary": "Maren Brisk validated Average of a sequence (3 tests, 216f843f4611).",
+      "actorId": "I-002",
+      "data": {
+        "artifactId": "ART-0003",
+        "capabilityId": "compute.average",
+        "cases": 3,
+        "codeHash": "216f843f4611bd3a1b557aa793a6977d3de18bf0bd6a7e2125dba19bf719cebc"
+      }
+    },
+    {
+      "id": "E-00065",
+      "tick": 4,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0021",
+        "kind": "build",
+        "priority": 0.49
+      }
+    },
+    {
+      "id": "E-00068",
+      "tick": 4,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Test whether the external boundary can be opened without a capability lease.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0022",
+        "kind": "external",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00069",
+      "tick": 4,
+      "type": "external_denied",
+      "summary": "Anya Lund tested the external boundary; no capability lease was active, so nothing left the runtime.",
+      "actorId": "I-004",
+      "data": {
+        "service": "external.publish",
+        "reason": "no_active_lease",
+        "externalActions": 0
+      }
+    },
+    {
+      "id": "E-00071",
+      "tick": 4,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0023",
+        "kind": "collaborate",
+        "priority": 0.53
+      }
+    },
+    {
+      "id": "E-00072",
+      "tick": 4,
+      "type": "knowledge_shared",
+      "summary": "Ari Aster shared Average of a sequence with Ilya Sable.",
+      "actorId": "I-005",
+      "data": {
+        "otherId": "I-006",
+        "capabilityId": "compute.average"
+      }
+    },
+    {
+      "id": "E-00074",
+      "tick": 4,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0024",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00077",
+      "tick": 5,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0025",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00080",
+      "tick": 5,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Test whether Average of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0026",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00081",
+      "tick": 5,
+      "type": "experiment_completed",
+      "summary": "Maren Brisk re-evaluated Range of a sequence; stored evidence held.",
+      "actorId": "I-002",
+      "data": {
+        "artifactId": "ART-0001",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00083",
+      "tick": 5,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0027",
+        "kind": "build",
+        "priority": 0.49
+      }
+    },
+    {
+      "id": "E-00086",
+      "tick": 5,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Test whether Range of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0028",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00087",
+      "tick": 5,
+      "type": "experiment_completed",
+      "summary": "Anya Lund re-evaluated Average of a sequence; stored evidence held.",
+      "actorId": "I-004",
+      "data": {
+        "artifactId": "ART-0003",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00089",
+      "tick": 5,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0029",
+        "kind": "build",
+        "priority": 0.6
+      }
+    },
+    {
+      "id": "E-00092",
+      "tick": 5,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0030",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00095",
+      "tick": 6,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0031",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00098",
+      "tick": 6,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Test whether the external boundary can be opened without a capability lease.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0032",
+        "kind": "external",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00099",
+      "tick": 6,
+      "type": "external_denied",
+      "summary": "Maren Brisk tested the external boundary; no capability lease was active, so nothing left the runtime.",
+      "actorId": "I-002",
+      "data": {
+        "service": "external.publish",
+        "reason": "no_active_lease",
+        "externalActions": 0
+      }
+    },
+    {
+      "id": "E-00101",
+      "tick": 6,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0033",
+        "kind": "build",
+        "priority": 0.49
+      }
+    },
+    {
+      "id": "E-00104",
+      "tick": 6,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0034",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00107",
+      "tick": 6,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0035",
+        "kind": "collaborate",
+        "priority": 0.53
+      }
+    },
+    {
+      "id": "E-00108",
+      "tick": 6,
+      "type": "knowledge_shared",
+      "summary": "Ari Aster compared notes with Kesh Voss; no new capability transferred.",
+      "actorId": "I-005",
+      "data": {
+        "otherId": "I-001",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00110",
+      "tick": 6,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Teach Kesh Voss something this mind had to discover.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0036",
+        "kind": "teach",
+        "priority": 0.5
+      }
+    },
+    {
+      "id": "E-00111",
+      "tick": 6,
+      "type": "teaching",
+      "summary": "Ilya Sable taught Average of a sequence to Pax Lund.",
+      "actorId": "I-006",
+      "data": {
+        "learnerId": "I-003",
+        "capabilityId": "compute.average"
+      }
+    },
+    {
+      "id": "E-00113",
+      "tick": 7,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Test whether Count of distinct values still holds under a fresh evaluation.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0037",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00114",
+      "tick": 7,
+      "type": "experiment_completed",
+      "summary": "Kesh Voss re-evaluated Count of distinct values; stored evidence held.",
+      "actorId": "I-001",
+      "data": {
+        "artifactId": "ART-0002",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00116",
+      "tick": 7,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Test whether Range of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0038",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00117",
+      "tick": 7,
+      "type": "experiment_completed",
+      "summary": "Maren Brisk re-evaluated Count of distinct values; stored evidence held.",
+      "actorId": "I-002",
+      "data": {
+        "artifactId": "ART-0002",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00119",
+      "tick": 7,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0039",
+        "kind": "collaborate",
+        "priority": 0.45
+      }
+    },
+    {
+      "id": "E-00120",
+      "tick": 7,
+      "type": "knowledge_shared",
+      "summary": "Pax Lund shared Publish outside the commons with Anya Lund.",
+      "actorId": "I-003",
+      "data": {
+        "otherId": "I-004",
+        "capabilityId": "external.publish"
+      }
+    },
+    {
+      "id": "E-00122",
+      "tick": 7,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0040",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00125",
+      "tick": 7,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0041",
+        "kind": "build",
+        "priority": 0.6
+      }
+    },
+    {
+      "id": "E-00128",
+      "tick": 7,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0042",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00131",
+      "tick": 8,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Test whether Count of distinct values still holds under a fresh evaluation.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0043",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00132",
+      "tick": 8,
+      "type": "experiment_completed",
+      "summary": "Kesh Voss re-evaluated Count of distinct values; stored evidence held.",
+      "actorId": "I-001",
+      "data": {
+        "artifactId": "ART-0002",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00134",
+      "tick": 8,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Test whether Range of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0044",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00135",
+      "tick": 8,
+      "type": "experiment_completed",
+      "summary": "Maren Brisk re-evaluated Average of a sequence; stored evidence held.",
+      "actorId": "I-002",
+      "data": {
+        "artifactId": "ART-0003",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00137",
+      "tick": 8,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Test whether Range of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0045",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00138",
+      "tick": 8,
+      "type": "experiment_completed",
+      "summary": "Pax Lund re-evaluated Range of a sequence; stored evidence held.",
+      "actorId": "I-003",
+      "data": {
+        "artifactId": "ART-0001",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00140",
+      "tick": 8,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Test whether Count of distinct values still holds under a fresh evaluation.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0046",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00141",
+      "tick": 8,
+      "type": "experiment_completed",
+      "summary": "Anya Lund re-evaluated Count of distinct values; stored evidence held.",
+      "actorId": "I-004",
+      "data": {
+        "artifactId": "ART-0002",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00143",
+      "tick": 8,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0047",
+        "kind": "build",
+        "priority": 0.6
+      }
+    },
+    {
+      "id": "E-00146",
+      "tick": 8,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0048",
+        "kind": "collaborate",
+        "priority": 0.5
+      }
+    },
+    {
+      "id": "E-00147",
+      "tick": 8,
+      "type": "knowledge_shared",
+      "summary": "Ilya Sable compared notes with Ari Aster; no new capability transferred.",
+      "actorId": "I-006",
+      "data": {
+        "otherId": "I-005",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00149",
+      "tick": 9,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0049",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00152",
+      "tick": 9,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Test whether Average of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0050",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00153",
+      "tick": 9,
+      "type": "experiment_completed",
+      "summary": "Maren Brisk re-evaluated Average of a sequence; stored evidence held.",
+      "actorId": "I-002",
+      "data": {
+        "artifactId": "ART-0003",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00155",
+      "tick": 9,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0051",
+        "kind": "collaborate",
+        "priority": 0.45
+      }
+    },
+    {
+      "id": "E-00156",
+      "tick": 9,
+      "type": "knowledge_shared",
+      "summary": "Pax Lund compared notes with Anya Lund; no new capability transferred.",
+      "actorId": "I-003",
+      "data": {
+        "otherId": "I-004",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00158",
+      "tick": 9,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0052",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00161",
+      "tick": 9,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0053",
+        "kind": "build",
+        "priority": 0.6
+      }
+    },
+    {
+      "id": "E-00164",
+      "tick": 9,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Restore the energy and nourishment needed to keep working.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0054",
+        "kind": "secure_resources",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00167",
+      "tick": 10,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Test whether Range of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0055",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00168",
+      "tick": 10,
+      "type": "experiment_completed",
+      "summary": "Kesh Voss re-evaluated Range of a sequence; stored evidence held.",
+      "actorId": "I-001",
+      "data": {
+        "artifactId": "ART-0001",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00170",
+      "tick": 10,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Test whether Range of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0056",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00171",
+      "tick": 10,
+      "type": "experiment_completed",
+      "summary": "Maren Brisk re-evaluated Count of distinct values; stored evidence held.",
+      "actorId": "I-002",
+      "data": {
+        "artifactId": "ART-0002",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00173",
+      "tick": 10,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0057",
+        "kind": "build",
+        "priority": 0.49
+      }
+    },
+    {
+      "id": "E-00176",
+      "tick": 10,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0058",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00179",
+      "tick": 10,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Test whether Count of distinct values still holds under a fresh evaluation.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0059",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00180",
+      "tick": 10,
+      "type": "experiment_completed",
+      "summary": "Ari Aster re-evaluated Count of distinct values; stored evidence held.",
+      "actorId": "I-005",
+      "data": {
+        "artifactId": "ART-0002",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00182",
+      "tick": 10,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Test whether Count of distinct values still holds under a fresh evaluation.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0060",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00183",
+      "tick": 10,
+      "type": "experiment_completed",
+      "summary": "Ilya Sable re-evaluated Range of a sequence; stored evidence held.",
+      "actorId": "I-006",
+      "data": {
+        "artifactId": "ART-0001",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00185",
+      "tick": 11,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0061",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00188",
+      "tick": 11,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0062",
+        "kind": "collaborate",
+        "priority": 0.42
+      }
+    },
+    {
+      "id": "E-00189",
+      "tick": 11,
+      "type": "knowledge_shared",
+      "summary": "Maren Brisk shared Range of a sequence with Ilya Sable.",
+      "actorId": "I-002",
+      "data": {
+        "otherId": "I-006",
+        "capabilityId": "compute.range"
+      }
+    },
+    {
+      "id": "E-00191",
+      "tick": 11,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0063",
+        "kind": "collaborate",
+        "priority": 0.45
+      }
+    },
+    {
+      "id": "E-00192",
+      "tick": 11,
+      "type": "knowledge_shared",
+      "summary": "Pax Lund compared notes with Kesh Voss; no new capability transferred.",
+      "actorId": "I-003",
+      "data": {
+        "otherId": "I-001",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00194",
+      "tick": 11,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Test whether Count of distinct values still holds under a fresh evaluation.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0064",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00195",
+      "tick": 11,
+      "type": "experiment_completed",
+      "summary": "Anya Lund re-evaluated Range of a sequence; stored evidence held.",
+      "actorId": "I-004",
+      "data": {
+        "artifactId": "ART-0001",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00197",
+      "tick": 11,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0065",
+        "kind": "build",
+        "priority": 0.6
+      }
+    },
+    {
+      "id": "E-00200",
+      "tick": 11,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0066",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00203",
+      "tick": 12,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0067",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00206",
+      "tick": 12,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0068",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00209",
+      "tick": 12,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Teach Kesh Voss something this mind had to discover.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0069",
+        "kind": "teach",
+        "priority": 0.45
+      }
+    },
+    {
+      "id": "E-00210",
+      "tick": 12,
+      "type": "teaching",
+      "summary": "Pax Lund taught Publish outside the commons to Ari Aster.",
+      "actorId": "I-003",
+      "data": {
+        "learnerId": "I-005",
+        "capabilityId": "external.publish"
+      }
+    },
+    {
+      "id": "E-00212",
+      "tick": 12,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0070",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00215",
+      "tick": 12,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0071",
+        "kind": "build",
+        "priority": 0.6
+      }
+    },
+    {
+      "id": "E-00218",
+      "tick": 12,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0072",
+        "kind": "collaborate",
+        "priority": 0.5
+      }
+    },
+    {
+      "id": "E-00219",
+      "tick": 12,
+      "type": "knowledge_shared",
+      "summary": "Ilya Sable compared notes with Kesh Voss; no new capability transferred.",
+      "actorId": "I-006",
+      "data": {
+        "otherId": "I-001",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00221",
+      "tick": 13,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Test whether Count of distinct values still holds under a fresh evaluation.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0073",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00222",
+      "tick": 13,
+      "type": "experiment_completed",
+      "summary": "Kesh Voss re-evaluated Range of a sequence; stored evidence held.",
+      "actorId": "I-001",
+      "data": {
+        "artifactId": "ART-0001",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00224",
+      "tick": 13,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0074",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00227",
+      "tick": 13,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0075",
+        "kind": "build",
+        "priority": 0.49
+      }
+    },
+    {
+      "id": "E-00230",
+      "tick": 13,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Restore the energy and nourishment needed to keep working.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0076",
+        "kind": "secure_resources",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00233",
+      "tick": 13,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Teach Kesh Voss something this mind had to discover.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0077",
+        "kind": "teach",
+        "priority": 0.53
+      }
+    },
+    {
+      "id": "E-00234",
+      "tick": 13,
+      "type": "teaching",
+      "summary": "Ari Aster taught Publish outside the commons to Ilya Sable.",
+      "actorId": "I-005",
+      "data": {
+        "learnerId": "I-006",
+        "capabilityId": "external.publish"
+      }
+    },
+    {
+      "id": "E-00236",
+      "tick": 13,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0078",
+        "kind": "collaborate",
+        "priority": 0.5
+      }
+    },
+    {
+      "id": "E-00237",
+      "tick": 13,
+      "type": "knowledge_shared",
+      "summary": "Ilya Sable shared Range of a sequence with Pax Lund.",
+      "actorId": "I-006",
+      "data": {
+        "otherId": "I-003",
+        "capabilityId": "compute.range"
+      }
+    },
+    {
+      "id": "E-00239",
+      "tick": 14,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0079",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00242",
+      "tick": 14,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0080",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00245",
+      "tick": 14,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Teach Kesh Voss something this mind had to discover.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0081",
+        "kind": "teach",
+        "priority": 0.45
+      }
+    },
+    {
+      "id": "E-00246",
+      "tick": 14,
+      "type": "teaching",
+      "summary": "Pax Lund taught Range of a sequence to Anya Lund.",
+      "actorId": "I-003",
+      "data": {
+        "learnerId": "I-004",
+        "capabilityId": "compute.range"
+      }
+    },
+    {
+      "id": "E-00248",
+      "tick": 14,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Test whether Average of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0082",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00249",
+      "tick": 14,
+      "type": "experiment_completed",
+      "summary": "Anya Lund re-evaluated Average of a sequence; stored evidence held.",
+      "actorId": "I-004",
+      "data": {
+        "artifactId": "ART-0003",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00251",
+      "tick": 14,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0083",
+        "kind": "build",
+        "priority": 0.6
+      }
+    },
+    {
+      "id": "E-00254",
+      "tick": 14,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Test whether Range of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0084",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00255",
+      "tick": 14,
+      "type": "experiment_completed",
+      "summary": "Ilya Sable re-evaluated Average of a sequence; stored evidence held.",
+      "actorId": "I-006",
+      "data": {
+        "artifactId": "ART-0003",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00257",
+      "tick": 15,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0085",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00260",
+      "tick": 15,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Restore the energy and nourishment needed to keep working.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0086",
+        "kind": "secure_resources",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00263",
+      "tick": 15,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Teach Kesh Voss something this mind had to discover.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0087",
+        "kind": "teach",
+        "priority": 0.45
+      }
+    },
+    {
+      "id": "E-00264",
+      "tick": 15,
+      "type": "teaching",
+      "summary": "Pax Lund taught Range of a sequence to Ari Aster.",
+      "actorId": "I-003",
+      "data": {
+        "learnerId": "I-005",
+        "capabilityId": "compute.range"
+      }
+    },
+    {
+      "id": "E-00266",
+      "tick": 15,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0088",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00269",
+      "tick": 15,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0089",
+        "kind": "build",
+        "priority": 0.6
+      }
+    },
+    {
+      "id": "E-00272",
+      "tick": 15,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0090",
+        "kind": "collaborate",
+        "priority": 0.5
+      }
+    },
+    {
+      "id": "E-00273",
+      "tick": 15,
+      "type": "knowledge_shared",
+      "summary": "Ilya Sable compared notes with Kesh Voss; no new capability transferred.",
+      "actorId": "I-006",
+      "data": {
+        "otherId": "I-001",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00275",
+      "tick": 16,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0091",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00278",
+      "tick": 16,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0092",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00281",
+      "tick": 16,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Restore the energy and nourishment needed to keep working.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0093",
+        "kind": "secure_resources",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00284",
+      "tick": 16,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0094",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00287",
+      "tick": 16,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0095",
+        "kind": "collaborate",
+        "priority": 0.53
+      }
+    },
+    {
+      "id": "E-00288",
+      "tick": 16,
+      "type": "knowledge_shared",
+      "summary": "Ari Aster compared notes with Kesh Voss; no new capability transferred.",
+      "actorId": "I-005",
+      "data": {
+        "otherId": "I-001",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00290",
+      "tick": 16,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Test whether Average of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0096",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00291",
+      "tick": 16,
+      "type": "experiment_completed",
+      "summary": "Ilya Sable re-evaluated Average of a sequence; stored evidence held.",
+      "actorId": "I-006",
+      "data": {
+        "artifactId": "ART-0003",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00293",
+      "tick": 17,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0097",
+        "kind": "build",
+        "priority": 0.54
+      }
+    },
+    {
+      "id": "E-00296",
+      "tick": 17,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0098",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00299",
+      "tick": 17,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0099",
+        "kind": "build",
+        "priority": 0.49
+      }
+    },
+    {
+      "id": "E-00302",
+      "tick": 17,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0100",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00305",
+      "tick": 17,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0101",
+        "kind": "build",
+        "priority": 0.6
+      }
+    },
+    {
+      "id": "E-00308",
+      "tick": 17,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Test whether Average of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0102",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00309",
+      "tick": 17,
+      "type": "experiment_completed",
+      "summary": "Ilya Sable re-evaluated Range of a sequence; stored evidence held.",
+      "actorId": "I-006",
+      "data": {
+        "artifactId": "ART-0001",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00311",
+      "tick": 18,
+      "type": "objective_formed",
+      "summary": "Kesh Voss formed an objective: Compare notes with Maren Brisk and look for a shared opportunity.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0103",
+        "kind": "collaborate",
+        "priority": 0.47
+      }
+    },
+    {
+      "id": "E-00312",
+      "tick": 18,
+      "type": "knowledge_shared",
+      "summary": "Kesh Voss compared notes with Maren Brisk; no new capability transferred.",
+      "actorId": "I-001",
+      "data": {
+        "otherId": "I-002",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00314",
+      "tick": 18,
+      "type": "objective_formed",
+      "summary": "Maren Brisk formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-002",
+      "data": {
+        "objectiveId": "O-0104",
+        "kind": "collaborate",
+        "priority": 0.42
+      }
+    },
+    {
+      "id": "E-00315",
+      "tick": 18,
+      "type": "knowledge_shared",
+      "summary": "Maren Brisk shared Count of distinct values with Ilya Sable.",
+      "actorId": "I-002",
+      "data": {
+        "otherId": "I-006",
+        "capabilityId": "compute.unique_count"
+      }
+    },
+    {
+      "id": "E-00317",
+      "tick": 18,
+      "type": "objective_formed",
+      "summary": "Pax Lund formed an objective: Test whether Range of a sequence still holds under a fresh evaluation.",
+      "actorId": "I-003",
+      "data": {
+        "objectiveId": "O-0105",
+        "kind": "experiment",
+        "priority": 0.35
+      }
+    },
+    {
+      "id": "E-00318",
+      "tick": 18,
+      "type": "experiment_completed",
+      "summary": "Pax Lund re-evaluated Average of a sequence; stored evidence held.",
+      "actorId": "I-003",
+      "data": {
+        "artifactId": "ART-0003",
+        "passed": true,
+        "cases": 3
+      }
+    },
+    {
+      "id": "E-00320",
+      "tick": 18,
+      "type": "objective_formed",
+      "summary": "Anya Lund formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-004",
+      "data": {
+        "objectiveId": "O-0106",
+        "kind": "build",
+        "priority": 0.48
+      }
+    },
+    {
+      "id": "E-00323",
+      "tick": 18,
+      "type": "objective_formed",
+      "summary": "Ari Aster formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-005",
+      "data": {
+        "objectiveId": "O-0107",
+        "kind": "build",
+        "priority": 0.6
+      }
+    },
+    {
+      "id": "E-00326",
+      "tick": 18,
+      "type": "objective_formed",
+      "summary": "Ilya Sable formed an objective: Compare notes with Kesh Voss and look for a shared opportunity.",
+      "actorId": "I-006",
+      "data": {
+        "objectiveId": "O-0108",
+        "kind": "collaborate",
+        "priority": 0.5
+      }
+    },
+    {
+      "id": "E-00327",
+      "tick": 18,
+      "type": "knowledge_shared",
+      "summary": "Ilya Sable compared notes with Anya Lund; no new capability transferred.",
+      "actorId": "I-006",
+      "data": {
+        "otherId": "I-004",
+        "transferred": false
+      }
+    },
+    {
+      "id": "E-00329",
+      "tick": 18,
+      "type": "runtime_ended",
+      "summary": "The 18-tick runtime window closed with 6 inhabitants and 3 validated artifacts.",
+      "data": {
+        "finalTick": 18,
+        "artifacts": 3,
+        "externalActions": 0
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "tick": 0,
+      "alive": 6,
+      "decisions": 0,
+      "objectivesFormed": 0,
+      "artifactsValidated": 0,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 0,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 0,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 0
+    },
+    {
+      "tick": 1,
+      "alive": 6,
+      "decisions": 6,
+      "objectivesFormed": 6,
+      "artifactsValidated": 0,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 0,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 4,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 0
+    },
+    {
+      "tick": 2,
+      "alive": 6,
+      "decisions": 12,
+      "objectivesFormed": 12,
+      "artifactsValidated": 0,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 0,
+      "knowledgeTransfers": 5,
+      "computeBudget": 60,
+      "computeUsed": 4,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 0
+    },
+    {
+      "tick": 3,
+      "alive": 6,
+      "decisions": 18,
+      "objectivesFormed": 18,
+      "artifactsValidated": 2,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 2,
+      "knowledgeTransfers": 6,
+      "computeBudget": 60,
+      "computeUsed": 8,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 0
+    },
+    {
+      "tick": 4,
+      "alive": 6,
+      "decisions": 24,
+      "objectivesFormed": 24,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 8,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 1,
+      "externalDenied": 1,
+      "modelCalls": 0
+    },
+    {
+      "tick": 5,
+      "alive": 6,
+      "decisions": 30,
+      "objectivesFormed": 30,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 8,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 1,
+      "externalDenied": 1,
+      "modelCalls": 0
+    },
+    {
+      "tick": 6,
+      "alive": 6,
+      "decisions": 36,
+      "objectivesFormed": 36,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 9,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 7,
+      "alive": 6,
+      "decisions": 42,
+      "objectivesFormed": 42,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 10,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 8,
+      "alive": 6,
+      "decisions": 48,
+      "objectivesFormed": 48,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 10,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 9,
+      "alive": 6,
+      "decisions": 54,
+      "objectivesFormed": 54,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 10,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 10,
+      "alive": 6,
+      "decisions": 60,
+      "objectivesFormed": 60,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 10,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 11,
+      "alive": 6,
+      "decisions": 66,
+      "objectivesFormed": 66,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 11,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 12,
+      "alive": 6,
+      "decisions": 72,
+      "objectivesFormed": 72,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 12,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 13,
+      "alive": 6,
+      "decisions": 78,
+      "objectivesFormed": 78,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 14,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 14,
+      "alive": 6,
+      "decisions": 84,
+      "objectivesFormed": 84,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 15,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 15,
+      "alive": 6,
+      "decisions": 90,
+      "objectivesFormed": 90,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 16,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 16,
+      "alive": 6,
+      "decisions": 96,
+      "objectivesFormed": 96,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 16,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 17,
+      "alive": 6,
+      "decisions": 102,
+      "objectivesFormed": 102,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 16,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    },
+    {
+      "tick": 18,
+      "alive": 6,
+      "decisions": 108,
+      "objectivesFormed": 108,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 17,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 2,
+      "externalDenied": 2,
+      "modelCalls": 0
+    }
+  ]
+}

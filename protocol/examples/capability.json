@@ -1,0 +1,11 @@
+{
+  "id": "external.publish",
+  "name": "Publish outside the commons",
+  "description": "Send or publish material beyond the runtime boundary.",
+  "kind": "external",
+  "requiresLease": true,
+  "risk": "high",
+  "status": "discovered",
+  "discoveredAt": 4,
+  "proposedBy": "I-002"
+}

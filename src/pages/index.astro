@@ -8,11 +8,14 @@ import { FOUNDING, SEASONS } from "@/data/seasons";
 import { SITE, TICKER } from "@/data/site";
 import { BRIEF_ANATOMY } from "@/data/guild";
 import genesisData from "@/data/genesis.json";
+import runtimeData from "@/data/runtime.json";
 import type { GenesisRun } from "@/lib/reality/types";
+import type { RuntimeExperiment } from "@/runtime/types";
 
 const lead = DISPATCHES.find((dispatch) => dispatch.lead) ?? DISPATCHES[0];
 const side = DISPATCHES.filter((dispatch) => dispatch.slug !== lead.slug).slice(0, 3);
 const genesis = genesisData as unknown as GenesisRun;
+const runtime = runtimeData as unknown as RuntimeExperiment;
 ---
 
 <BaseLayout
@@ -258,6 +261,12 @@ const genesis = genesisData as unknown as GenesisRun;
             the outside world. No external message left.
           </p>
           <a class="text-link" href="/observatory">Read the first 168 ticks <span aria-hidden="true">↗</span></a>
+          <p class="genesis-home__runtime">
+            The persistent runtime has since run {runtime.summary.ticks} more ticks, validated{" "}
+            {runtime.summary.artifactsValidated} executable artifacts, and recorded{" "}
+            {runtime.boundaries.externalActions} external actions.{" "}
+            <a class="text-link" href="/observatory#runtime">Open the runtime record ↗</a>
+          </p>
         </div>
         <div class="genesis-home__stats" data-reveal>
           <div class="genesis-home__stat">

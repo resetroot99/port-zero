@@ -1,0 +1,13 @@
+{
+  "id": "OBS-0001",
+  "tick": 7,
+  "worldAddress": "pz://genesis",
+  "observerId": "I-002",
+  "kind": "capability",
+  "payload": {
+    "capabilityId": "compute.range",
+    "status": "discovered",
+    "requiresLease": false
+  },
+  "confidence": 0.8
+}

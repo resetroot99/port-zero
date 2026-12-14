@@ -1,0 +1,29 @@
+[
+  {
+    "id": "ART-0001",
+    "name": "Range of a sequence",
+    "creatorId": "I-002",
+    "capabilityId": "compute.range",
+    "status": "validated",
+    "codeHash": "add172352790fda8e05dc3c46f70f2ad90d785ae0ebc47fa2dc6876de3d725c2",
+    "url": "/runtime/artifacts/ART-0001.js"
+  },
+  {
+    "id": "ART-0002",
+    "name": "Count of distinct values",
+    "creatorId": "I-004",
+    "capabilityId": "compute.unique_count",
+    "status": "validated",
+    "codeHash": "fff077e2be8f060a34a12c88336ab21aa0a154bfd89d1e80074e9cabc992661d",
+    "url": "/runtime/artifacts/ART-0002.js"
+  },
+  {
+    "id": "ART-0003",
+    "name": "Average of a sequence",
+    "creatorId": "I-002",
+    "capabilityId": "compute.average",
+    "status": "validated",
+    "codeHash": "216f843f4611bd3a1b557aa793a6977d3de18bf0bd6a7e2125dba19bf719cebc",
+    "url": "/runtime/artifacts/ART-0003.js"
+  }
+]

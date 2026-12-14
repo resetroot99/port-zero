@@ -90,4 +90,24 @@ export const DOCUMENTS: DocumentEntry[] = [
     meta: "Static exhibit · interactive",
     accent: "cyan",
   },
+  {
+    id: "runtime-experiment",
+    title: "The Persistent Runtime",
+    description:
+      "The controlled headless experiment: six computational inhabitants, eighteen ticks, durable snapshots, two recoveries, three tested artifacts, and a closed external boundary.",
+    href: "/observatory#runtime",
+    kind: "DATASET",
+    meta: "18 ticks · 3 artifacts · digest 4a43eac2",
+    accent: "amber",
+  },
+  {
+    id: "shared-reality-protocol",
+    title: "The Shared Reality Protocol",
+    description:
+      "The proposed integration contract for Codex and INFINITY: identity, observations, actions, resources, capabilities, artifacts, events, and civilization snapshots, with explicit boundaries.",
+    href: "/protocol/README.md",
+    kind: "CONTRACT",
+    meta: "Protocol 0.1.0 · 8 schemas · 7 examples",
+    accent: "cyan",
+  },
 ];

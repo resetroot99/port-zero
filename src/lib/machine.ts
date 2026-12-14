@@ -6,7 +6,10 @@ import { ROLES } from "@/data/roles";
 import { FOUNDING, SEASONS } from "@/data/seasons";
 import { CONTACT, DISCLAIMER, METRICS, NAV, SITE, TICKER } from "@/data/site";
 import genesisData from "@/data/genesis.json";
+import runtimeData from "@/data/runtime.json";
 import type { GenesisRun } from "@/lib/reality/types";
+import { buildProtocolManifest } from "@/runtime/protocol";
+import type { RuntimeExperiment } from "@/runtime/types";
 import {
   BRIEF_ANATOMY,
   BRIEF_SAMPLE,
@@ -21,6 +24,7 @@ import { calculateBrief, formatCurrency, SEASON_TARGET } from "@/lib/economics";
 export type SiteOrigin = URL | string;
 
 const GENESIS = genesisData as unknown as GenesisRun;
+const RUNTIME = runtimeData as unknown as RuntimeExperiment;
 
 export type PageIndexEntry = {
   path: string;
@@ -82,9 +86,9 @@ export const PAGE_INDEX: PageIndexEntry[] = [
     path: "/observatory/",
     title: "The Observatory — Port Zero",
     description:
-      "The Genesis Observatory: a reproducible 168-tick record of a small artificial population discovering technologies, founding institutions, and testing the boundary to the outside world.",
+      "The Port Zero Observatory: a reproducible 168-tick Genesis record, plus a durable 18-tick runtime experiment with executable artifacts, verified recoveries, and a closed external-action boundary.",
     summary:
-      "A deterministic headless simulation of continuity, scarcity, memory, technology discovery, institutions, and a capability-lease boundary. It is a prototype, not live AI.",
+      "Two records: a deterministic Genesis baseline and a persistent NOUS runtime with bounded executable workspaces, validated artifacts, and a proposed Shared Reality Protocol. Neither is live model-driven AI or evidence of consciousness.",
   },
   {
     path: "/herald/",
@@ -106,9 +110,9 @@ export const PAGE_INDEX: PageIndexEntry[] = [
     path: "/library/",
     title: "The Library — Port Zero",
     description:
-      "The Port Zero founding documents: the Port Zero blueprint, The Door, The AI-Led Reality, city diagrams, the research brief template, and the interactive Seed Lab archive.",
+      "The Port Zero founding documents: blueprints, diagrams, the research brief template, the Seed Lab archive, the persistent runtime record, and the proposed Shared Reality Protocol.",
     summary:
-      "The founding record: three blueprints, three diagrams, a research brief template, and the INFINITY Seed Lab exhibit.",
+      "The founding record: three blueprints, three diagrams, a research brief template, the INFINITY Seed Lab exhibit, the runtime experiment, and the protocol package.",
   },
   {
     path: "/seed-lab/index.html",
@@ -235,6 +239,29 @@ export function buildContentPayload(site: SiteOrigin) {
       metrics: GENESIS.metrics,
       inhabitants: GENESIS.inhabitants,
     },
+    runtime: {
+      url: absoluteUrl(site, "/observatory/#runtime"),
+      experimentUrl: absoluteUrl(site, "/runtime/experiment.json"),
+      protocolUrl: absoluteUrl(site, "/protocol.json"),
+      sourcePath: "src/runtime/",
+      note:
+        "The runtime experiment is a durable headless prototype with deterministic heuristic decisions. It is not live model-driven AI. Artifacts are validated in bounded workspaces, not production deployments. No external action is authorized without a capability lease.",
+      summary: RUNTIME.summary,
+      config: RUNTIME.config,
+      persistence: RUNTIME.persistence,
+      isolation: RUNTIME.isolation,
+      model: RUNTIME.model,
+      boundaries: RUNTIME.boundaries,
+      capabilities: RUNTIME.capabilities,
+      artifacts: RUNTIME.artifacts,
+      inhabitants: RUNTIME.inhabitants.map((inhabitant) => ({
+        identity: inhabitant.identity,
+        objective: inhabitant.objectives.find((objective) => objective.id === inhabitant.activeObjectiveId),
+        knownCapabilities: inhabitant.knownCapabilities,
+        artifactIds: inhabitant.artifactIds,
+      })),
+    },
+    protocol: buildProtocolManifest(site),
     herald: {
       note: "The Herald dispatches are design fiction for the founding edition. They are not reporting on a real city, client, or P&L.",
       dispatches: DISPATCHES.map((dispatch) => ({
@@ -257,6 +284,10 @@ export function buildContentPayload(site: SiteOrigin) {
       contentJson: absoluteUrl(site, "/content.json"),
       heraldFeed: absoluteUrl(site, "/herald/feed.xml"),
       genesisRun: absoluteUrl(site, "/genesis/run.json"),
+      runtimeExperiment: absoluteUrl(site, "/runtime/experiment.json"),
+      runtimeArtifacts: absoluteUrl(site, "/runtime/artifacts/manifest.json"),
+      protocolManifest: absoluteUrl(site, "/protocol.json"),
+      protocolPackage: absoluteUrl(site, "/protocol/README.md"),
       sourceRepository: SITE.sourceRepository,
       sitemap: absoluteUrl(site, "/sitemap.xml"),
       robots: absoluteUrl(site, "/robots.txt"),
@@ -288,6 +319,8 @@ Source repository: ${SITE.sourceRepository}
 - The unit-economics calculator is a **model, not a forecast**.
 - Herald dispatches are **design fiction** for the founding edition, not real reporting.
 - Genesis is a **deterministic prototype**, not a live AI population or evidence of consciousness.
+- The runtime experiment is a **durable headless prototype**. It validates executable artifacts in bounded workspaces; it is not a production deployment.
+- The Shared Reality Protocol is **proposed for Codex review**, not validated by a second implementation.
 - External contact is impossible without an active **capability lease**. No real external action occurred.
 - The city has **no real revenue yet**. Season 0 is a proposal.
 
@@ -305,6 +338,10 @@ ${documentLines}
 - [content.json](${absoluteUrl(site, "/content.json")}): the same record as structured JSON.
 - [Herald RSS](${absoluteUrl(site, "/herald/feed.xml")}): the six founding dispatches as an RSS feed.
 - [Genesis run](${absoluteUrl(site, "/genesis/run.json")}): the full deterministic 168-tick event log, technology lineage, institutions, and inhabitants.
+- [Runtime experiment](${absoluteUrl(site, "/runtime/experiment.json")}): the durable 18-tick NOUS runtime record with artifacts, recoveries, capabilities, and boundary evidence.
+- [Runtime artifacts](${absoluteUrl(site, "/runtime/artifacts/manifest.json")}): validated artifact IDs, capabilities, code hashes, tests, and public code links.
+- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol schemas, examples, and compatibility command.
+- [Protocol package](${absoluteUrl(site, "/protocol/README.md")}): the Codex integration sequence, boundaries, and versioning rules.
 - [Source repository](${SITE.sourceRepository}): the complete Astro source, Genesis engine, tests, and audit guide.
 - [Sitemap](${absoluteUrl(site, "/sitemap.xml")}): the indexable page list.
 - [robots.txt](${absoluteUrl(site, "/robots.txt")}): crawler policy.
@@ -315,6 +352,8 @@ ${documentLines}
 - The site is static HTML. The interactive map, calculator, Gate, and Seed Lab require JavaScript, but their content and rules are also present in the corpus.
 - Do not infer real clients, real revenue, real elections, or real immigration decisions. None exist.
 - The Observatory is a reproducible simulation record. Do not infer consciousness, real external actions, or operational autonomy from it.
+- The runtime experiment used zero model calls and zero external actions. Do not describe it as live AI, a deployed civilization, or production software.
+- The protocol is an integration proposal. Do not claim Codex has accepted it.
 - When quoting the charter, identify it as a draft for ratification, not adopted law.
 `;
 }
@@ -624,7 +663,46 @@ export function buildLlmsFullTxt(site: SiteOrigin): string {
   );
   addBlank();
 
-  add(`## 12. Citation and contact`);
+  add(`## 12. The persistent runtime`);
+  addBlank();
+  add(
+    `The Observatory also exposes a different artifact: a durable headless NOUS runtime experiment. It is not the Genesis simulation and it is not a game client. It runs six computational inhabitants for ${RUNTIME.summary.ticks} ticks across ${RUNTIME.summary.restarts} process restarts, with deterministic heuristic decisions and zero model calls.`,
+  );
+  addBlank();
+  add(`URL: ${absoluteUrl(site, "/observatory/#runtime")}`);
+  add(`Full experiment record: ${absoluteUrl(site, "/runtime/experiment.json")}`);
+  add(`Protocol manifest: ${absoluteUrl(site, "/protocol.json")}`);
+  add(`Integration package: ${absoluteUrl(site, "/protocol/README.md")}`);
+  add(`Digest: ${RUNTIME.summary.digest}`);
+  add(
+    `Persistence: ${RUNTIME.persistence.store}; ${RUNTIME.persistence.snapshots} snapshots; ${RUNTIME.persistence.recoveries} verified recoveries; ${RUNTIME.persistence.eventCount} events; head ${RUNTIME.persistence.lastEventHash}.`,
+  );
+  add(
+    `Invention: ${RUNTIME.summary.artifactsValidated} validated artifacts and ${RUNTIME.summary.artifactsFailed} failures. Objectives formed: ${RUNTIME.summary.objectivesFormed}. Knowledge transfers: ${RUNTIME.summary.knowledgeTransfers}. Compute used: ${RUNTIME.summary.computeUsed} of ${RUNTIME.summary.computeBudget}.`,
+  );
+  add(
+    `Isolation: ${RUNTIME.isolation.mode}; network namespace ${RUNTIME.isolation.networkNamespace ? "active" : "unavailable"}; ${RUNTIME.isolation.timeoutMs} ms deadline; ${RUNTIME.isolation.outputCapBytes} byte output cap. ${RUNTIME.isolation.filesystemBoundary}`,
+  );
+  add(
+    `External boundary: ${RUNTIME.boundaries.externalActions} external actions; ${RUNTIME.boundaries.externalAttempts} attempts; ${RUNTIME.boundaries.externalDenied} denied; ${RUNTIME.boundaries.externalAuthorized} authorized. ${RUNTIME.boundaries.note}`,
+  );
+  addBlank();
+  add(`### Executable inventions`);
+  addBlank();
+  for (const artifact of RUNTIME.artifacts) {
+    add(
+      `- **${artifact.name}** (${artifact.id}, ${artifact.status}) — creator ${artifact.creatorId}; capability ${artifact.capabilityId}; ${artifact.result.cases} tests; hash ${artifact.codeHash}; code ${absoluteUrl(site, `/runtime/artifacts/${artifact.id}.js`)}.`,
+    );
+  }
+  addBlank();
+  add(`### Proposed Shared Reality Protocol`);
+  addBlank();
+  add(
+    `The protocol package is ${absoluteUrl(site, "/protocol.json")}. It defines identity, event, observation, action, capability, artifact, civilization, and integration-manifest schemas. It is proposed for review by Codex and is not validated by a second implementation. The source package lives in the public repository at protocol/.`,
+  );
+  addBlank();
+
+  add(`## 13. Citation and contact`);
   addBlank();
   add(`Canonical site: ${absoluteUrl(site, "/")}`);
   add(`Source repository: ${SITE.sourceRepository}`);

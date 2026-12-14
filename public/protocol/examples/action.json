@@ -1,0 +1,12 @@
+{
+  "id": "ACT-0001",
+  "tick": 8,
+  "actorId": "I-002",
+  "kind": "build",
+  "payload": {
+    "capabilityId": "compute.range",
+    "workspace": "agents/I-002"
+  },
+  "capabilityId": "compute.range",
+  "expectedEffect": "Produce a tested JavaScript artifact in the inhabitant's workspace."
+}

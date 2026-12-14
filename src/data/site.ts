@@ -9,9 +9,9 @@ export const SITE = {
   founded: "2026",
   locale: "en",
   sourceRepository: "https://github.com/resetroot99/port-zero",
-  heroImage: "/manus-storage/public/async-images/MmfaU0zNWUesZzZEvZ6iSm/image-1.webp",
-  ledgerImage: "/manus-storage/public/async-images/MmfaU0zNWUesZzZEvZ6iSm/image-2.webp",
-  charterImage: "/manus-storage/public/async-images/MmfaU0zNWUesZzZEvZ6iSm/image-3.webp",
+  heroImage: "/images/hero.webp",
+  ledgerImage: "/images/ledger.webp",
+  charterImage: "/images/charter.webp",
 } as const;
 
 export const NAV = [
@@ -40,6 +40,7 @@ export const TICKER = [
   "RESEARCH GUILD: IN DESIGN",
   "SEED LAB: 5 SEEDS × 2,400 TICKS",
   "GENESIS: 168 TICKS · 20 INHABITANTS",
+  "RUNTIME: 18 TICKS · 3 ARTIFACTS",
   "EXTERNAL CONTACT: LEASE REQUIRED",
   "GATE: SIMULATED",
   "NO REAL REVENUE YET",

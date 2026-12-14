@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/action.schema.json",
+  "title": "Shared Reality Action",
+  "description": "A proposed action. The receiving world validates it against its rules and the capability lease, if any.",
+  "type": "object",
+  "required": ["id", "tick", "actorId", "kind", "payload"],
+  "properties": {
+    "id": { "type": "string" },
+    "tick": { "type": "integer", "minimum": 0 },
+    "actorId": { "type": "string" },
+    "kind": {
+      "type": "string",
+      "enum": ["observe", "remember", "research", "build", "experiment", "collaborate", "teach", "rest", "external"]
+    },
+    "payload": { "type": "object" },
+    "capabilityId": { "type": "string" },
+    "leaseId": { "type": "string" },
+    "expectedEffect": { "type": "string" }
+  },
+  "additionalProperties": true
+}

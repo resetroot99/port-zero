@@ -3,14 +3,19 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageHero from "@/components/PageHero.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import genesisData from "@/data/genesis.json";
+import runtimeData from "@/data/runtime.json";
 import { SITE } from "@/data/site";
 import { absoluteUrl } from "@/lib/machine";
 import type { GenesisRun, RealityEventType } from "@/lib/reality/types";
+import type { RuntimeExperiment, RuntimeEventType } from "@/runtime/types";
 
 const run = genesisData as unknown as GenesisRun;
+const runtime = runtimeData as unknown as RuntimeExperiment;
 const site = Astro.site ?? new URL("https://portzero-qf6zfs77.manus.space");
 const pageUrl = absoluteUrl(site, "/observatory/");
 const runUrl = absoluteUrl(site, "/genesis/run.json");
+const runtimeUrl = absoluteUrl(site, "/runtime/experiment.json");
+const protocolUrl = absoluteUrl(site, "/protocol.json");
 
 const eventLabels: Record<RealityEventType, string> = {
   world_started: "WORLD STARTED",
@@ -36,6 +41,31 @@ const latestDiscovery = [...run.technologies]
 const contactEvents = run.timeline.filter((event) => event.type.startsWith("contact"));
 const generations = Math.max(...run.inhabitants.map((inhabitant) => inhabitant.generation));
 const activeLeases = run.config.leases.length;
+const runtimeAgentName = (id: string) =>
+  runtime.inhabitants.find((inhabitant) => inhabitant.identity.id === id)?.identity.name ?? id;
+const runtimeEvents = runtime.events
+  .filter((event) =>
+    ["artifact_validated", "external_denied", "knowledge_shared", "teaching"].includes(event.type),
+  )
+  .slice(-8);
+const runtimeTests = runtime.artifacts.reduce((total, artifact) => total + artifact.result.cases, 0);
+const runtimeEventLabels: Record<RuntimeEventType, string> = {
+  runtime_started: "RUNTIME STARTED",
+  objective_formed: "OBJECTIVE",
+  objective_completed: "OBJECTIVE CLOSED",
+  capability_discovered: "CAPABILITY",
+  artifact_proposed: "ARTIFACT PROPOSED",
+  artifact_validated: "ARTIFACT VALIDATED",
+  artifact_failed: "ARTIFACT FAILED",
+  experiment_completed: "EXPERIMENT",
+  knowledge_shared: "KNOWLEDGE SHARED",
+  teaching: "TEACHING",
+  resource_allocated: "RESOURCE",
+  rest: "REST",
+  external_denied: "BOUNDARY HELD",
+  checkpoint: "CHECKPOINT",
+  runtime_ended: "RUNTIME CLOSED",
+};
 
 const datasetJsonLd = {
   "@type": "Dataset",
@@ -59,6 +89,30 @@ const datasetJsonLd = {
     encodingFormat: "application/json",
   },
 };
+
+const runtimeJsonLd = {
+  "@type": "Dataset",
+  "@id": `${pageUrl}#runtime-experiment`,
+  name: "Port Zero Runtime — Persistent Intelligence Experiment",
+  description:
+    "A durable eighteen-tick runtime experiment with six computational inhabitants, three child processes, two recoveries, validated artifacts, and no external actions.",
+  url: pageUrl,
+  creator: { "@type": "Organization", name: "Port Zero" },
+  isAccessibleForFree: true,
+  measurementTechnique: "Append-only event log, atomic snapshots, deterministic heuristic decisions, and isolated executable workspaces.",
+  variableMeasured: [
+    "Civilization digest",
+    "Validated artifacts",
+    "Objectives formed",
+    "Knowledge transfers",
+    "External boundary tests",
+  ],
+  distribution: {
+    "@type": "DataDownload",
+    contentUrl: runtimeUrl,
+    encodingFormat: "application/json",
+  },
+};
 ---
 
 <BaseLayout
@@ -66,7 +120,7 @@ const datasetJsonLd = {
   description="The Genesis Observatory: a reproducible 168-tick record of a small artificial population discovering technologies, founding institutions, and testing the boundary to the outside world."
   image={SITE.ledgerImage}
   imageAlt="A dark civic records room with ledgers and amber lamps."
-  jsonLd={datasetJsonLd}
+  jsonLd={[datasetJsonLd, runtimeJsonLd]}
 >
   <div class="container">
     <PageHero
@@ -119,6 +173,167 @@ const datasetJsonLd = {
           <span class="genesis-metric__value">{run.summary.contactAttempts}</span>
           <span class="genesis-metric__label">Boundary tests</span>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line" id="runtime">
+    <div class="container">
+      <SectionHeader
+        file="OBS 00 / PERSISTENT RUNTIME"
+        title="The window is now a runtime."
+        intro="Genesis is the deterministic baseline. The runtime below is a different artifact: a durable event store, six computational inhabitants, bounded executable workspaces, and tested inventions. It ran across three child processes and two recoveries. It is not a model-driven population."
+      />
+
+      <div class="genesis-metrics runtime-metrics" data-reveal>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{runtime.summary.finalTick}</span>
+          <span class="genesis-metric__label">Ticks survived</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{runtime.summary.alive}</span>
+          <span class="genesis-metric__label">Inhabitants</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{runtime.summary.objectivesFormed}</span>
+          <span class="genesis-metric__label">Objectives formed</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{runtime.summary.artifactsValidated}</span>
+          <span class="genesis-metric__label">Artifacts validated</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{runtime.persistence.restarts}</span>
+          <span class="genesis-metric__label">Process restarts</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{runtime.boundaries.externalActions}</span>
+          <span class="genesis-metric__label">External actions</span>
+        </div>
+      </div>
+
+      <div class="runtime-grid" data-reveal>
+        <article class="genesis-card">
+          <p class="genesis-card__label">PERSISTENCE / VERIFIED</p>
+          <h3>{runtime.persistence.snapshots} snapshots. {runtime.persistence.recoveries} recoveries.</h3>
+          <p>
+            The event log is append-only and hash-chained. Recovery verifies the chain before
+            continuing. The civilization digest is unchanged across both restarts.
+          </p>
+          <p class="runtime-card__meta">
+            {runtime.persistence.eventCount} events · {runtime.persistence.processes} child processes · digest {runtime.summary.digest}
+          </p>
+        </article>
+        <article class="genesis-card">
+          <p class="genesis-card__label">PROMETHEUS / EXECUTED</p>
+          <h3>{runtime.summary.artifactsValidated} tested artifacts. {runtimeTests} passing cases.</h3>
+          <p>
+            Each artifact was synthesized from a bounded expression space, written to the
+            inhabitant's workspace, executed as Node.js, and accepted only after its tests passed.
+          </p>
+          <p class="runtime-card__meta">
+            {runtime.summary.artifactsFailed} failures · code hashes public · no production deployment
+          </p>
+        </article>
+        <article class="genesis-card">
+          <p class="genesis-card__label">ISOLATION / BOUNDED</p>
+          <h3>{runtime.isolation.mode === "namespace" ? "Network namespace active." : "Process boundary active."}</h3>
+          <p>
+            Artifacts run in per-inhabitant directories with a scrubbed environment,
+            a {Math.round(runtime.isolation.timeoutMs / 1000)}-second deadline, and a{" "}
+            {Math.round(runtime.isolation.outputCapBytes / 1024)} KiB output cap.
+          </p>
+          <p class="runtime-card__meta">
+            Filesystem: path boundary, not a hardened jail · no host privilege
+          </p>
+        </article>
+        <article class="genesis-card">
+          <p class="genesis-card__label">PROTOCOL / PROPOSED</p>
+          <h3>Eight schemas for Codex to review.</h3>
+          <p>
+            The Shared Reality Protocol defines identity, observations, actions, resources,
+            capabilities, artifacts, events, and civilization snapshots. It is proposed, not
+            validated by a second implementation.
+          </p>
+          <p class="runtime-card__meta">
+            Protocol 0.1.0 · eight schemas · seven examples · four reference test groups
+          </p>
+        </article>
+      </div>
+
+      <div class="runtime-artifacts" data-reveal>
+        <div class="runtime-artifacts__head">
+          <h3>Executable inventions</h3>
+          <a class="text-link" href="/runtime/artifacts/manifest.json">Artifact manifest ↗</a>
+        </div>
+        <div class="genesis-table-wrap">
+          <table class="genesis-table">
+            <caption>Validated artifacts from the controlled runtime experiment</caption>
+            <thead>
+              <tr>
+                <th scope="col">Artifact</th>
+                <th scope="col">Creator</th>
+                <th scope="col">Capability</th>
+                <th scope="col">Tests</th>
+                <th scope="col">Code</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                runtime.artifacts.map((artifact) => (
+                  <tr>
+                    <th scope="row" data-label="Artifact">
+                      {artifact.name}
+                      <span class="runtime-hash">{artifact.codeHash.slice(0, 12)}</span>
+                    </th>
+                    <td data-label="Creator">{runtimeAgentName(artifact.creatorId)}</td>
+                    <td data-label="Capability">{artifact.capabilityId}</td>
+                    <td data-label="Tests">{artifact.result.cases} / {artifact.result.cases}</td>
+                    <td data-label="Code">
+                      <a class="text-link" href={`/runtime/artifacts/${artifact.id}.js`}>Open code ↗</a>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="runtime-boundary" data-reveal>
+        <div>
+          <p class="genesis-boundary__number">{runtime.boundaries.externalActions} / {runtime.boundaries.externalAttempts}</p>
+          <h3>External actions / boundary tests.</h3>
+          <p>
+            No capability lease was active. Both attempts were denied and recorded. The runtime
+            has no network, publishing, financial, or physical authority.
+          </p>
+        </div>
+        <div class="genesis-boundary__stamp">
+          <span>LEASE</span>
+          <strong>NONE</strong>
+        </div>
+      </div>
+
+      <div class="runtime-events" data-reveal>
+        <p class="file-label">LAST CAUSAL EVENTS</p>
+        <ol>
+          {
+            runtimeEvents.map((event) => (
+              <li>
+                <span>T+{String(event.tick).padStart(3, "0")}</span>
+                <strong>{runtimeEventLabels[event.type]}</strong>
+                <p>{event.summary}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div class="runtime-links" data-reveal>
+        <a class="button button--amber" href={runtimeUrl}>Open the runtime record <span aria-hidden="true">↗</span></a>
+        <a class="button" href={protocolUrl}>Read the protocol manifest</a>
+        <a class="button" href="/protocol/README.md">Integration package</a>
       </div>
     </div>
   </section>

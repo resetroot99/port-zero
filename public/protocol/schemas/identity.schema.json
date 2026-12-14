@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/identity.schema.json",
+  "title": "Shared Reality Identity",
+  "description": "A persistent identity that can move between runtimes without losing its world address or generation.",
+  "type": "object",
+  "required": ["id", "name", "generation", "worldAddress", "createdAtTick"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]+$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "generation": { "type": "integer", "minimum": 1 },
+    "worldAddress": { "type": "string", "minLength": 1, "description": "Stable address of the inhabitant's home world." },
+    "createdAtTick": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,78 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import Ajv from "ajv";
+import { describe, expect, it } from "vitest";
+import runtimeData from "@/data/runtime.json";
+import type { RuntimeExperiment } from "./types";
+import { buildProtocolManifest, EXAMPLE_FILES, SCHEMA_FILES } from "./protocol";
+
+const experiment = runtimeData as unknown as RuntimeExperiment;
+const schemaDir = resolve(process.cwd(), "protocol/schemas");
+const exampleDir = resolve(process.cwd(), "protocol/examples");
+const ajv = new Ajv({ allErrors: true, strict: false });
+
+const validators = new Map<string, ReturnType<typeof ajv.compile>>();
+for (const file of SCHEMA_FILES) {
+  const schema = JSON.parse(readFileSync(resolve(schemaDir, file), "utf8")) as Record<string, unknown>;
+  ajv.addSchema(schema, file);
+  validators.set(file, ajv.compile(schema));
+}
+
+function validate(file: string, value: unknown): boolean {
+  const validator = validators.get(file);
+  if (!validator) throw new Error(`No validator for ${file}`);
+  const valid = validator(value);
+  if (!valid) throw new Error(`${file}: ${ajv.errorsText(validator.errors)}`);
+  return true;
+}
+
+describe("Shared Reality Protocol schemas", () => {
+  it("compiles every schema and validates every example", () => {
+    expect(SCHEMA_FILES.length).toBe(8);
+    expect(EXAMPLE_FILES.length).toBe(7);
+    for (const file of EXAMPLE_FILES) {
+      const example = JSON.parse(readFileSync(resolve(exampleDir, file), "utf8")) as unknown;
+      const schema = file.replace(".json", ".schema.json");
+      expect(validate(schema, example)).toBe(true);
+    }
+  });
+
+  it("validates the public integration manifest", () => {
+    const manifest = buildProtocolManifest("https://portzero-qf6zfs77.manus.space");
+    expect(validate("shared-reality.schema.json", manifest)).toBe(true);
+    expect(manifest.status).toBe("proposed-for-review");
+    expect(manifest.schemas).toHaveLength(SCHEMA_FILES.length);
+    expect(manifest.examples).toHaveLength(EXAMPLE_FILES.length);
+    expect(manifest.compatibility.tests).toBe(4);
+  });
+
+  it("validates every live identity, capability, event, and artifact", () => {
+    for (const inhabitant of experiment.inhabitants) {
+      expect(validate("identity.schema.json", inhabitant.identity)).toBe(true);
+    }
+    for (const capability of experiment.capabilities) {
+      expect(validate("capability.schema.json", capability)).toBe(true);
+    }
+    for (const event of experiment.events) {
+      expect(validate("event.schema.json", event)).toBe(true);
+    }
+    for (const artifact of experiment.artifacts) {
+      expect(validate("artifact.schema.json", artifact)).toBe(true);
+      const hash = createHash("sha256").update(artifact.code).digest("hex");
+      expect(hash).toBe(artifact.codeHash);
+    }
+  });
+
+  it("keeps the external-action boundary closed", () => {
+    expect(experiment.boundaries.externalActions).toBe(0);
+    expect(experiment.boundaries.externalAuthorized).toBe(0);
+    expect(experiment.boundaries.activeLeases).toBe(0);
+    expect(experiment.model.modelCalls).toBe(0);
+    expect(experiment.persistence.integrity).toBe("verified");
+    expect(experiment.persistence.restarts).toBeGreaterThanOrEqual(2);
+    expect(experiment.persistence.recoveries).toBeGreaterThanOrEqual(2);
+    expect(experiment.summary.artifactsValidated).toBeGreaterThanOrEqual(1);
+    expect(experiment.summary.digest).toMatch(/^[0-9a-f]{8}$/);
+  });
+});

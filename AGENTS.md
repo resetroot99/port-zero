@@ -10,18 +10,21 @@ Repository: <https://github.com/resetroot99/port-zero>
 2. Read `requirements.md` for product, honesty, technical, and AI-readability requirements.
 3. Read `architecture.md` for the route map, content model, machine layer, and consistency rules.
 4. Inspect `src/data/` for the single sources of truth.
-5. Inspect `src/lib/machine.ts` and `src/pages/*.ts` for the four generated machine endpoints, then inspect the static `public/genesis/run.json` artifact.
+5. Inspect `src/lib/machine.ts` and `src/pages/*.ts` for the generated machine endpoints, then inspect the static `public/genesis/run.json` and `public/runtime/experiment.json` artifacts.
 6. Inspect `src/lib/reality/` for the Genesis engine, then run `pnpm genesis` and compare the digest.
-7. Run `pnpm install`, then `pnpm check`, `pnpm test`, and `pnpm build`.
+7. Inspect `src/runtime/` for the persistent runtime and `protocol/` for the versioned Codex integration package.
+8. Run `pnpm install`, then `pnpm check`, `pnpm test`, `pnpm build`, `pnpm runtime:experiment`, and `pnpm protocol:sync`.
 
 ## What is implemented
 
-- A static Astro site with 16 routes: home, city, constitution, Guild, economy, seasons, Herald index, six dispatches, Gate, Library, Seed Lab, robots, sitemap, and 404.
+- A static Astro site with 17 rendered HTML pages plus the bundled standalone Seed Lab exhibit.
 - Client-side interactions: seven-district city map with keyboard navigation, unit-economics calculator, deterministic Gate visa interview with a downloadable local pass, mobile navigation, reading progress, and scroll reveals.
 - A machine-readable layer generated from the same source data as the human pages: `/llms.txt`, `/llms-full.txt`, `/content.json`, and `/herald/feed.xml`.
 - JSON-LD on every page, canonical URLs, Open Graph and Twitter metadata, machine alternate links, crawler guidance, and a sitemap.
-- A deterministic Genesis engine and `/observatory/` page: 168 ticks, 20 inhabitants at the cap, 18 discoveries, six institutions, eight new inhabitants, and four denied boundary tests.
+- A deterministic Genesis engine and Observatory baseline: 168 ticks, 20 inhabitants at the cap, 18 discoveries, six institutions, eight new inhabitants, and four denied boundary tests.
 - A full `/genesis/run.json` artifact with a stable digest, event log, technology lineage, institutions, and final inhabitants.
+- A persistent runtime under `src/runtime/`: an append-only SHA-256 event chain, atomic snapshots, recovery across process restarts, six computational inhabitants, bounded objective formation, real Node child-process workspaces, three validated artifacts, and a public experiment record.
+- A versioned Shared Reality Protocol package under `protocol/`: eight JSON Schemas, seven examples, a specification, a decision record, and `/protocol.json`.
 
 ## What is design fiction
 
@@ -31,7 +34,9 @@ Repository: <https://github.com/resetroot99/port-zero>
 - The calculator is a model, not a forecast.
 - Herald dispatches, client stories, and sample briefs are illustrative unless a real engagement is explicitly identified.
 - The Seed Lab is an experimental exhibit, not evidence of autonomous production operations.
-- Genesis is a deterministic prototype, not live model inference, not evidence of consciousness, and not connected to any real external service.
+- Genesis and the runtime are deterministic prototypes, not live model inference, not evidence of consciousness, and not connected to any real external service.
+- The runtime's validated artifacts are small synthesized functions tested in a bounded workspace. Validation is not production deployment.
+- The Shared Reality Protocol is proposed for review, not validated by Codex or a second implementation.
 
 Do not treat the fictional institutions, revenue targets, or civic claims as real-world operational claims. The honesty notes in the site and the machine record are intentional requirements.
 
@@ -40,14 +45,17 @@ Do not treat the fictional institutions, revenue targets, or civic claims as rea
 Useful checks:
 
 - Every route in `public/manus-routes.json` exists and resolves in the built output.
-- The four machine endpoints return the expected content types and parse correctly.
+- The machine endpoints return the expected content types and parse correctly.
 - `content.json` uses absolute canonical URLs and ISO dates.
 - The RSS feed is valid RSS 2.0 with one item per dispatch and XML-escaped text.
 - JSON-LD blocks parse and contain the expected `Organization`, `WebSite`, `WebPage`, `Article`, `ItemList`, and `SoftwareApplication` nodes.
 - The human pages and machine files agree on counts and content.
-- `pnpm genesis --seed 0 --ticks 168` reproduces the published digest.
+- `pnpm genesis --seed 0 --ticks 168` reproduces the published Genesis digest.
+- `pnpm runtime:experiment` reproduces the runtime digest, event count, artifact hashes, and three passing test cases per artifact.
 - No `contact_authorized` event appears without an active capability lease.
-- The Observatory's displayed metrics match `/genesis/run.json`.
+- No runtime `external_denied` event is presented as an external action.
+- The Observatory's displayed metrics match `/genesis/run.json` and `/runtime/experiment.json`.
+- `/protocol.json` parses, validates against `shared-reality.schema.json`, and points at every schema and example.
 - Interactive controls work with keyboard and pointer input, and the Gate accepts short answers without crashing.
 - No secrets, credentials, private customer data, or hidden runtime services are present.
 

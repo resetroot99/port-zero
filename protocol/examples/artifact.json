@@ -1,0 +1,28 @@
+{
+  "id": "ART-0001",
+  "name": "Range of a sequence",
+  "version": "0.1.0",
+  "creatorId": "I-002",
+  "createdAtTick": 7,
+  "capabilityId": "compute.range",
+  "language": "javascript",
+  "code": "const tests = [[[1, 3], 2], [[2, 5], 3]];\nconst range = (input) => Math.max(...input) - Math.min(...input);\nconst results = tests.map(([input, expected]) => ({ input, expected, actual: range(input), passed: range(input) === expected }));\nconsole.log(JSON.stringify({ passed: results.every((result) => result.passed), results }));\n",
+  "codeHash": "85c6279cb7f26ac07e88eddad5fd864ceb531f5db65a6471d3f37fac3a77265d",
+  "tests": [
+    { "input": [1, 3], "expected": 2 },
+    { "input": [2, 5], "expected": 3 }
+  ],
+  "result": {
+    "passed": true,
+    "cases": 2,
+    "output": "{\"passed\":true,\"results\":[...]}",
+    "durationMs": 38,
+    "isolation": "linux-netns+pidns+per-agent-cwd"
+  },
+  "status": "validated",
+  "provenance": {
+    "runtime": "0.1.0",
+    "protocol": "0.1.0",
+    "synthesis": "subtract(max(input), min(input))"
+  }
+}
