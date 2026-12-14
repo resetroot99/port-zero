@@ -1,0 +1,17 @@
+{
+  "name": "infinity-combat-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "vite build --base=./",
+    "test": "node --test combat.test.mjs journey.test.mjs ../infinity-core/frontier.test.mjs"
+  },
+  "dependencies": {
+    "@babylonjs/core": "9.39.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "8.4.2"
+  }
+}

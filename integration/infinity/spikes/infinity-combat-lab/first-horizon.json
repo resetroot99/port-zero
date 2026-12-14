@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "generatorVersion": 1,
+  "address": "1:11:11:01:11:0",
+  "bounds": {"width":360,"depth":544},
+  "start": {"x":180,"y":0,"z":461},
+  "lookout": {"x":180,"y":0,"z":327},
+  "egress": {"at":{"x":277,"y":0,"z":279},"segment":"0"},
+  "capabilities": [{"id":"movement.planar","version":1},{"id":"portal.exit","version":1}]
+}

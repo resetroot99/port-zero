@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+services=(portzero-continuum.service infinity.service)
+case "${1:-}" in
+  start)
+    sudo systemctl start "${services[@]}"
+    "$0" status
+    ;;
+  stop) sudo systemctl stop infinity.service portzero-continuum.service ;;
+  status)
+    systemctl is-active "${services[@]}" || true
+    for url in http://127.0.0.1:8787/api/public/health http://127.0.0.1:3108/api/infinity/health; do
+      printf '\n%s\n' "$url"
+      curl --silent --show-error --fail --max-time 3 "$url" || true
+      printf '\n'
+    done
+    systemctl show "${services[@]}" -p Id -p ActiveState -p MemoryCurrent -p CPUUsageNSec
+    ;;
+  logs) sudo journalctl -u "${services[0]}" -u "${services[1]}" -f ;;
+  *) echo "Usage: $0 {start|stop|status|logs}" >&2; exit 2 ;;
+esac

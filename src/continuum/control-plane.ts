@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { ServiceRegistry } from "../frontier/services";
-import type { ContinuumStore } from "./store";
+import { MessageConflictError, type ContinuumStore } from "./store";
 import type { InhabitantRecord, InhabitantStatus, PublicWorld } from "./types";
 
 export interface ControlPlaneOptions {
@@ -18,6 +18,9 @@ export interface ControlPlaneOptions {
   rateLimitPerMinute?: number;
   bodyLimitBytes?: number;
   resumeProject?: (projectId: string) => Promise<unknown>;
+  infinityTravelerId?: string;
+  infinityInhabitantId?: string;
+  readOnly?: boolean;
 }
 
 class HttpError extends Error {
@@ -71,6 +74,9 @@ export class ContinuumControlPlane {
   private readonly supervisorStatus: () => unknown;
   private readonly artifacts?: () => Record<string, unknown>[];
   private readonly resumeProject?: (projectId: string) => Promise<unknown>;
+  private readonly infinityTravelerId?: string;
+  private readonly infinityInhabitantId: string;
+  private readonly readOnly: boolean;
   private server?: Server;
   private readonly buckets = new Map<string, Bucket>();
   private readonly startedAt = new Date().toISOString();
@@ -88,6 +94,10 @@ export class ContinuumControlPlane {
     this.supervisorStatus = options.supervisorStatus;
     this.artifacts = options.artifacts;
     this.resumeProject = options.resumeProject;
+    this.infinityTravelerId = options.infinityTravelerId || undefined;
+    this.infinityInhabitantId = options.infinityInhabitantId || "I-001";
+    this.readOnly = options.readOnly ?? false;
+    if (this.infinityTravelerId === this.infinityInhabitantId) throw new Error("The INFINITY relay must have a separate identity.");
   }
 
   get running(): boolean {
@@ -104,7 +114,7 @@ export class ContinuumControlPlane {
     if (this.server) return this.address;
     const server = createServer((request, response) => {
       this.handle(request, response).catch((error: unknown) => {
-        const status = error instanceof HttpError ? error.status : 500;
+        const status = error instanceof HttpError ? error.status : error instanceof MessageConflictError ? 409 : 500;
         const message = error instanceof Error ? error.message.slice(0, 500) : "control plane error";
         this.send(response, status, { error: message }, request.method === "HEAD");
       });
@@ -186,7 +196,55 @@ export class ContinuumControlPlane {
   private requireInhabitant(request: IncomingMessage): InhabitantRecord {
     const inhabitant = this.store.authenticate(this.bearer(request));
     if (!inhabitant) throw new HttpError(401, "A valid inhabitant bearer token is required.");
+    if (inhabitant.id === this.infinityTravelerId) throw new HttpError(403, "Relay credentials are scoped to the INFINITY endpoint.");
     return inhabitant;
+  }
+
+  private async infinity(request: IncomingMessage, response: ServerResponse, url: URL, method: string): Promise<void> {
+    const relay = this.store.authenticate(this.bearer(request));
+    if (!relay || relay.id !== this.infinityTravelerId || relay.status !== "paused") {
+      throw new HttpError(401, "A paused INFINITY relay credential is required.");
+    }
+    const inhabitant = this.store.getInhabitant(this.infinityInhabitantId);
+    const thread = "infinity-" + createHash("sha256").update(JSON.stringify([relay.id, inhabitant.id])).digest("hex").slice(0, 32);
+    if (method === "POST") {
+      const input = await this.body(request);
+      if (input.inhabitantId !== inhabitant.id) throw new HttpError(409, "The destination does not match this pairing.");
+      const requestId = this.string(input, "requestId", 36);
+      if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(requestId) || Object.keys(input).length !== 3) {
+        throw new HttpError(400, "A UUID request ID and message text are required.");
+      }
+      const message = this.store.createMessage({
+        from: relay.id, to: inhabitant.id, thread, subject: "INFINITY conversation",
+        body: this.string(input, "text", 500), requestId,
+      });
+      return this.send(response, 201, { message });
+    }
+    const text = url.searchParams.get("offset") ?? "0";
+    const offset = Number(text);
+    const hash = url.searchParams.get("hash") ?? "";
+    if (!/^\d+$/.test(text) || !Number.isSafeInteger(offset) || (offset ? !/^[a-f0-9]{64}$/.test(hash) : hash !== "")) {
+      throw new HttpError(400, "Invalid causal cursor.");
+    }
+    const window = this.store.eventWindow(offset, hash);
+    if (!window) throw new HttpError(409, "The source history no longer matches this cursor.");
+    const world = this.worldProvider();
+    const messages = this.store.listMessages(relay.id, { box: "all", thread, limit: 100 }).filter(message =>
+      (message.from === relay.id && message.to === inhabitant.id) || (message.from === inhabitant.id && message.to === relay.id),
+    );
+    return this.send(response, 200, {
+      format: "portzero.infinity-link/1",
+      relationship: { relayId: relay.id, inhabitantId: inhabitant.id, name: inhabitant.name, status: inhabitant.status, thread },
+      supervisor: world.availability.supervisor,
+      projects: world.projects.filter(project => project.inhabitantId === inhabitant.id),
+      messages,
+      cursor: { offset: window.offset, hash: window.hash },
+      more: window.more,
+      events: window.events.filter(event => event.actor === inhabitant.id &&
+        ["project.stepped", "project.completed"].includes(event.type)).map(({ id, at, type, hash, data }) => ({
+          id, at, type, hash, projectId: data.projectId, step: data.step ?? data.steps, status: data.status, digest: data.digest,
+        })),
+    }, method === "HEAD");
   }
 
   private async body(request: IncomingMessage): Promise<Record<string, unknown>> {
@@ -250,10 +308,12 @@ export class ContinuumControlPlane {
       return;
     }
     if (!["GET", "HEAD", "POST"].includes(method)) throw new HttpError(405, "Method not allowed.");
+    if (this.readOnly && method === "POST") throw new HttpError(405, "This Continuum is serving an observation-only snapshot.");
     if (!this.allow(request)) throw new HttpError(429, "Rate limit exceeded. Try again in a minute.");
     const url = new URL(request.url ?? "/", `http://${request.headers.host ?? `${this.host}:${this.port}`}`);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const head = method === "HEAD";
+    if (path === "/api/integration/infinity/v1") return this.infinity(request, response, url, method);
 
     if (method === "GET" || method === "HEAD") {
       if (path === "/" || path === "/dashboard") {
@@ -391,6 +451,7 @@ export class ContinuumControlPlane {
         subject: this.string(body, "subject", 200),
         body: this.string(body, "body", 8_000),
         thread: this.optionalString(body, "thread", 80),
+        requestId: this.optionalString(body, "requestId", 80),
       });
       return this.send(response, 201, { message });
     }
