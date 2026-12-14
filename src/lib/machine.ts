@@ -7,6 +7,7 @@ import { FOUNDING, SEASONS } from "@/data/seasons";
 import { CONTACT, DISCLAIMER, METRICS, NAV, SITE, TICKER } from "@/data/site";
 import cognitionData from "@/data/cognition.json";
 import continuityData from "@/data/continuity.json";
+import frontierData from "@/data/frontier.json";
 import genesisData from "@/data/genesis.json";
 import inventionData from "@/data/invention.json";
 import runtimeData from "@/data/runtime.json";
@@ -95,6 +96,14 @@ export const PAGE_INDEX: PageIndexEntry[] = [
       "The Port Zero Observatory: a reproducible 168-tick Genesis record, a durable 18-tick runtime experiment, a twelve-decision model-cognition probe, one model-authored validated artifact, and a checksummed continuity packet with a closed external-action boundary.",
     summary:
       "Five records: a deterministic Genesis baseline, a persistent NOUS runtime with bounded executable workspaces, a model-cognition probe, a model-authored invention probe, and a portable continuity packet. None is evidence of consciousness.",
+  },
+  {
+    path: "/frontier/",
+    title: "The Open Frontier — Port Zero",
+    description:
+      "Operational Genesis IV evidence: real Linux habitats, model-driven pilots, controlled public browsing, internal services, and a validated artifact registry with explicit limits.",
+    summary:
+      "The Genesis IV window: two real habitats, a public-browser capability probe, an internal service, durable projects, and one validated artifact adopted across habitats. Not the 168-hour experiment.",
   },
   {
     path: "/herald/",
@@ -320,6 +329,14 @@ export function buildContentPayload(site: SiteOrigin) {
       events: CONTINUITY.packet.events,
       checksum: CONTINUITY.packet.checksum,
     },
+    frontier: {
+      url: absoluteUrl(site, "/frontier/"),
+      summaryUrl: absoluteUrl(site, "/runtime/frontier.json"),
+      sourcePath: "src/frontier/",
+      note:
+        "Genesis IV is a bounded operational pilot, not the proposed 168-hour experiment or a certified multi-tenant security product. The Manus sandbox hibernates when inactive; the deployable systemd runtime is provided for an operator-controlled host. No external action or capability lease is authorized in these records.",
+      ...frontierData,
+    },
     protocol: buildProtocolManifest(site),
     herald: {
       note: "The Herald dispatches are design fiction for the founding edition. They are not reporting on a real city, client, or P&L.",
@@ -344,6 +361,8 @@ export function buildContentPayload(site: SiteOrigin) {
       heraldFeed: absoluteUrl(site, "/herald/feed.xml"),
       genesisRun: absoluteUrl(site, "/genesis/run.json"),
       runtimeExperiment: absoluteUrl(site, "/runtime/experiment.json"),
+      frontierSummary: absoluteUrl(site, "/runtime/frontier.json"),
+      frontierEvidence: absoluteUrl(site, "/runtime/frontier/summary.json"),
       cognitionProbe: absoluteUrl(site, "/runtime/cognition-probe.json"),
       inventionProbe: absoluteUrl(site, "/runtime/invention-probe.json"),
       continuityPacket: absoluteUrl(site, "/runtime/continuity/I-001.json"),
@@ -385,6 +404,7 @@ Source repository: ${SITE.sourceRepository}
 - The cognition probe is **model-driven at objective selection only**. It records model outputs as historical inputs; it is not autonomous external action or evidence of consciousness.
 - The invention probe records **one model-authored pure function** from a public specification, with three engine-owned held-out tests. It is not open-ended software engineering or a production deployment.
 - The continuity packet is a **checksummed export/verify contract**, not bidirectional synchronization or a transfer of authority.
+- The Open Frontier pilots are **bounded operational evidence** in real Linux habitats. They are not the 168-hour experiment, a 24/7 service, certified multi-tenant isolation, or evidence of consciousness.
 - The Shared Reality Protocol is **proposed for Codex review**, not validated by a second implementation.
 - External contact is impossible without an active **capability lease**. The baseline, cognition probe, and invention probe performed zero external actions.
 - The city has **no real revenue yet**. Season 0 is a proposal.
@@ -408,7 +428,9 @@ ${documentLines}
 - [Invention probe](${absoluteUrl(site, "/runtime/invention-probe.json")}): one model-authored median function, public and held-out tests, code and prompt hashes, execution result, and boundary evidence.
 - [Continuity packet](${absoluteUrl(site, "/runtime/continuity/I-001.json")}): Noa Lund's checksummed identity, memory, capabilities, validated artifact, and causal events.
 - [Runtime artifacts](${absoluteUrl(site, "/runtime/artifacts/manifest.json")}): validated artifact IDs, capabilities, code hashes, tests, and public code links.
-- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's eleven schemas, ten examples, and compatibility command.
+- [Open Frontier summary](${absoluteUrl(site, "/runtime/frontier.json")}): real habitats, model-driven pilots, a browser/service capability probe, and one adopted artifact, with explicit limitations.
+- [Open Frontier raw evidence](${absoluteUrl(site, "/runtime/frontier/summary.json")}): the public evidence index; raw pilot, probe, artifact, source, and screenshot files are under runtime/frontier/.
+- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's sixteen schemas, fifteen examples, and compatibility command.
 - [Protocol package](${absoluteUrl(site, "/protocol/README.md")}): the Codex integration sequence, boundaries, and versioning rules.
 - [Source repository](${SITE.sourceRepository}): the complete Astro source, Genesis engine, tests, and audit guide.
 - [Sitemap](${absoluteUrl(site, "/sitemap.xml")}): the indexable page list.

@@ -1,0 +1,45 @@
+{
+  "format": "portzero.frontier-artifact/1",
+  "version": "0.1.0",
+  "id": "art-2bf34d6bf0ec",
+  "name": "dirhash",
+  "description": "Deterministic SHA-256 manifests for regular files without following symlinks.",
+  "habitatId": "i-001",
+  "inhabitantId": "I-001",
+  "createdAt": "2026-12-14T06:07:15.742Z",
+  "updatedAt": "2026-12-14T06:07:29.530Z",
+  "sourcePath": "dirhash.py",
+  "entrypoint": "dirhash.py",
+  "language": "python",
+  "sourceHash": "2bf34d6bf0ec7eb63a13d7f4c51df3ed2db383cd716099b76bae90636db00cd3",
+  "bytes": 3886,
+  "dependencies": [],
+  "permissions": {
+    "network": "none",
+    "filesystem": "workspace",
+    "externalActions": false
+  },
+  "tests": [
+    {
+      "command": "python3 -m py_compile dirhash.py",
+      "exitCode": 0,
+      "passed": true,
+      "output": "",
+      "ranAt": "2026-12-14T06:07:15.742Z",
+      "durationMs": 114
+    }
+  ],
+  "status": "validated",
+  "lineage": [],
+  "adoptions": [
+    {
+      "habitatId": "i-002",
+      "inhabitantId": "I-002",
+      "adoptedAt": "2026-12-14T06:07:29.530Z",
+      "installedPath": "/home/ubuntu/portzero/.portzero-frontier/shared/artifacts/art-2bf34d6bf0ec/dirhash.py"
+    }
+  ],
+  "resourceRequirements": {
+    "runtime": "unknown"
+  }
+}

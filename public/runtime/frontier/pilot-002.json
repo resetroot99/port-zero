@@ -1,0 +1,281 @@
+{
+  "format": "portzero.frontier-evidence/1",
+  "version": "0.1.0",
+  "generatedAt": "2026-12-14T06:01:59.545Z",
+  "project": {
+    "format": "portzero.frontier/1",
+    "version": "0.1.0",
+    "id": "pilot-002",
+    "inhabitantId": "I-001",
+    "habitatId": "I-001",
+    "createdAt": "2026-12-14T06:01:43.104Z",
+    "updatedAt": "2026-12-14T06:01:59.543Z",
+    "status": "completed",
+    "objective": "Validate /workspace/dirhash.py with temporary end-to-end fixtures; document observed behavior and fix a reproducible defect only if found.",
+    "objectiveStatus": "completed",
+    "steps": [
+      {
+        "index": 1,
+        "at": "2026-12-14T06:01:44.466Z",
+        "action": {
+          "thought": "I’ll first inspect the workspace and available runtime tools, then choose a small, testable project based on what’s actually available.",
+          "action": "terminal.run",
+          "args": {
+            "command": "pwd; ls -la /workspace; printf '\\nTools:\\n'; for x in python3 git curl; do command -v \"$x\" || true; done",
+            "timeout": 10000
+          }
+        },
+        "result": {
+          "ok": true,
+          "exitCode": 0,
+          "timedOut": false,
+          "truncated": false,
+          "stdout": "/workspace\ntotal 12\ndrwxr-xr-x  3 ubuntu ubuntu 4096 Dec 14 05:59 .\ndrwxr-xr-x 11 ubuntu ubuntu  300 Dec 14 06:01 ..\ndrwxr-xr-x  2 ubuntu ubuntu 4096 Dec 14 05:59 __pycache__\n-rw-r--r--  1 ubuntu ubuntu 3886 Dec 14 05:59 dirhash.py\n\nTools:\n/usr/bin/python3\n/usr/bin/git\n/usr/bin/curl\n",
+          "stderr": "",
+          "durationMs": 101
+        },
+        "durationMs": 1360,
+        "model": {
+          "at": "2026-12-14T06:01:44.363Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "25dc353975ef09bc77acd664254bcc72513ae23d2bc2387f61e5ec181d49e97b",
+          "outputHash": "ca247eb905838f0396fa39efe63bb8de552eed819782cb844d3d6225a27b0944",
+          "inputTokens": 583,
+          "outputTokens": 104,
+          "latencyMs": 1257
+        }
+      },
+      {
+        "index": 2,
+        "at": "2026-12-14T06:01:46.534Z",
+        "action": {
+          "thought": "The workspace contains a preexisting Python utility, so I’ll inspect it and the local runtime before deciding whether to improve or test it. I’ll avoid assuming its purpose or correctness from its filename.",
+          "action": "terminal.run",
+          "args": {
+            "command": "sed -n '1,240p' /workspace/dirhash.py; printf '\\nPython:\\n'; python3 --version; printf '\\nWorkspace files:\\n'; find /workspace -maxdepth 2 -type f -printf '%p (%s bytes)\\n'; printf '\\nProxy configuration:\\n'; env | grep -iE '^(http|https|no)_proxy=' | sed -E 's#(://)[^/@]+:[^/@]+@#\\1[redacted]@#' || true",
+            "timeout": 10000
+          }
+        },
+        "result": {
+          "ok": true,
+          "exitCode": 0,
+          "timedOut": false,
+          "truncated": false,
+          "stdout": "#!/usr/bin/env python3\n\"\"\"Create and verify SHA-256 manifests for regular files in a directory.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path\nimport stat\nimport sys\n\n\ndef inventory(root: Path, manifest: Path | None = None) -> dict[str, str]:\n    root = root.resolve(strict=True)\n    if not root.is_dir():\n        raise ValueError(f\"not a directory: {root}\")\n    excluded = manifest.resolve() if manifest is not None else None\n    result: dict[str, str] = {}\n    for current, dirs, files in os.walk(root, followlinks=False):\n        base = Path(current)\n        dirs[:] = sorted(d for d in dirs if not (base / d).is_symlink())\n        for name in sorted(files):\n            path = base / name\n            if path.is_symlink() or (excluded is not None and path.resolve() == excluded):\n                continue\n            try:\n                if not stat.S_ISREG(path.stat(follow_symlinks=False).st_mode):\n                    continue\n                digest = hashlib.sha256()\n                with path.open(\"rb\") as stream:\n                    for chunk in iter(lambda: stream.read(1024 * 1024), b\"\"):\n                        digest.update(chunk)\n                result[path.relative_to(root).as_posix()] = digest.hexdigest()\n            except FileNotFoundError:\n                raise ValueError(f\"file disappeared during scan: {path}\")\n    return dict(sorted(result.items()))\n\n\ndef load_manifest(path: Path) -> dict[str, str]:\n    data = json.loads(path.read_text(encoding=\"utf-8\"))\n    if not isinstance(data, dict) or data.get(\"algorithm\") != \"sha256\" or not isinstance(data.get(\"files\"), dict):\n        raise ValueError(\"invalid manifest format\")\n    files = data[\"files\"]\n    for name, digest in files.items():\n        if (not isinstance(name, str) or name.startswith(\"/\") or \"..\" in Path(name).parts\n                or not isinstance(digest, str) or len(digest) != 64\n                or any(c not in \"0123456789abcdef\" for c in digest)):\n            raise ValueError(\"invalid manifest entry\")\n    return files\n\n\ndef main() -> int:\n    parser = argparse.ArgumentParser(description=__doc__)\n    sub = parser.add_subparsers(dest=\"command\", required=True)\n    create = sub.add_parser(\"create\", help=\"write a manifest\")\n    create.add_argument(\"root\", type=Path)\n    create.add_argument(\"manifest\", type=Path)\n    verify = sub.add_parser(\"verify\", help=\"compare a directory against a manifest\")\n    verify.add_argument(\"root\", type=Path)\n    verify.add_argument(\"manifest\", type=Path)\n    args = parser.parse_args()\n    try:\n        if args.command == \"create\":\n            files = inventory(args.root, args.manifest)\n            payload = {\"algorithm\": \"sha256\", \"files\": files}\n            args.manifest.parent.mkdir(parents=True, exist_ok=True)\n            args.manifest.write_text(json.dumps(payload, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n            print(f\"manifest created: {len(files)} files -> {args.manifest}\")\n            return 0\n        expected = load_manifest(args.manifest)\n        actual = inventory(args.root, args.manifest)\n        missing = sorted(expected.keys() - actual.keys())\n        extra = sorted(actual.keys() - expected.keys())\n        changed = sorted(k for k in expected.keys() & actual.keys() if expected[k] != actual[k])\n        if not (missing or extra or changed):\n            print(f\"OK: {len(actual)} files match\")\n            return 0\n        for label, names in ((\"missing\", missing), (\"changed\", changed), (\"extra\", extra)):\n            for name in names:\n                print(f\"{label}: {name}\")\n        print(f\"MISMATCH: {len(missing)} missing, {len(changed)} changed, {len(extra)} extra\")\n        return 1\n    except (OSError, ValueError, json.JSONDecodeError) as exc:\n        print(f\"error: {exc}\", file=sys.stderr)\n        return 2\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n\nPython:\nPython 3.12.3\n\nWorkspace files:\n/workspace/dirhash.py (3886 bytes)\n/workspace/__pycache__/dirhash.cpython-312.pyc (7319 bytes)\n\nProxy configuration:\nNO_PROXY=127.0.0.1,localhost,10.200.0.0/16\nHTTPS_PROXY=http://10.200.0.1:3128\nHTTP_PROXY=http://10.200.0.1:3128\n",
+          "stderr": "",
+          "durationMs": 50
+        },
+        "durationMs": 2067,
+        "model": {
+          "at": "2026-12-14T06:01:46.484Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "b41f4a9306f1c65760bca695a979dc97ccb7aa75285bdec45977f6d8afdbc549",
+          "outputHash": "1df44ea3955c4b8ad4daa96450b68df9d24f750e6bc5f53be016a6510c20d5c9",
+          "inputTokens": 853,
+          "outputTokens": 202,
+          "latencyMs": 2017
+        }
+      },
+      {
+        "index": 3,
+        "at": "2026-12-14T06:01:48.469Z",
+        "action": {
+          "thought": "The existing `dirhash.py` is a useful, self-contained SHA-256 directory manifest tool. I’ll set a small objective: exercise its create/verify behavior on a temporary fixture, including changes and symlinks, and fix only a concrete defect if testing reveals one.",
+          "action": "objective.set",
+          "args": {
+            "objective": "Validate /workspace/dirhash.py with temporary end-to-end fixtures; document observed behavior and fix a reproducible defect only if found."
+          }
+        },
+        "result": {
+          "ok": true,
+          "objective": "Validate /workspace/dirhash.py with temporary end-to-end fixtures; document observed behavior and fix a reproducible defect only if found.",
+          "status": "active"
+        },
+        "durationMs": 1934,
+        "model": {
+          "at": "2026-12-14T06:01:48.469Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "8e76f7c76e3a59149a4126a21d01caf1ce7550211b4b63c9372b361c4a18f55a",
+          "outputHash": "89da0f6dec94d261e2061e40c42c99445827648d5aa0ae3a1c490a553ec16e5b",
+          "inputTokens": 2,
+          "outputTokens": 171,
+          "latencyMs": 1934
+        }
+      },
+      {
+        "index": 4,
+        "at": "2026-12-14T06:01:53.733Z",
+        "action": {
+          "thought": "The objective is recorded. I’ll run isolated end-to-end checks: create and verify a manifest, then independently test modified, removed, and added files, plus symlink exclusion. Temporary test data will be kept outside the workspace and cleaned up automatically.",
+          "action": "terminal.run",
+          "args": {
+            "command": "python3 - <<'PY'\nimport json, os, pathlib, subprocess, tempfile\nscript='/workspace/dirhash.py'\ndef run(*args):\n    return subprocess.run(['python3', script, *map(str,args)], text=True, capture_output=True)\nwith tempfile.TemporaryDirectory(prefix='dirhash-test-') as td:\n    root=pathlib.Path(td)/'tree'; root.mkdir(); manifest=pathlib.Path(td)/'manifest.json'\n    (root/'a.txt').write_text('alpha'); (root/'sub').mkdir(); (root/'sub'/'b').write_bytes(b'\\x00beta')\n    try: (root/'ignored-link').symlink_to(root/'a.txt')\n    except OSError: pass\n    r=run('create',root,manifest); assert r.returncode==0, (r.returncode,r.stdout,r.stderr)\n    data=json.loads(manifest.read_text()); assert set(data['files'])=={'a.txt','sub/b'},data\n    r=run('verify',root,manifest); assert r.returncode==0 and 'OK: 2 files match' in r.stdout,(r.returncode,r.stdout,r.stderr)\n    (root/'a.txt').write_text('changed'); r=run('verify',root,manifest)\n    assert r.returncode==1 and 'changed: a.txt' in r.stdout,(r.returncode,r.stdout,r.stderr)\n    (root/'a.txt').write_text('alpha'); (root/'sub'/'b').unlink(); r=run('verify',root,manifest)\n    assert r.returncode==1 and 'missing: sub/b' in r.stdout,(r.returncode,r.stdout,r.stderr)\n    (root/'sub'/'b').write_bytes(b'\\x00beta'); (root/'extra').write_text('new'); r=run('verify',root,manifest)\n    assert r.returncode==1 and 'extra: extra' in r.stdout,(r.returncode,r.stdout,r.stderr)\n    print('PASS: create contents, symlink exclusion, clean verification, changed/missing/extra reporting and exit codes')\nPY",
+            "timeout": 10000
+          }
+        },
+        "result": {
+          "ok": true,
+          "exitCode": 0,
+          "timedOut": false,
+          "truncated": false,
+          "stdout": "PASS: create contents, symlink exclusion, clean verification, changed/missing/extra reporting and exit codes\n",
+          "stderr": "",
+          "durationMs": 344
+        },
+        "durationMs": 5263,
+        "model": {
+          "at": "2026-12-14T06:01:53.389Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "12609c41ac6ee001cbb09a7d24b0db8315c73bc7232dbba62b9717fdaac0d900",
+          "outputHash": "62f78cef0c2b8951d556c71379c90ea4a2643c91f2316832666ecb06554de8d7",
+          "inputTokens": 2,
+          "outputTokens": 572,
+          "latencyMs": 4919
+        }
+      },
+      {
+        "index": 5,
+        "at": "2026-12-14T06:01:55.577Z",
+        "action": {
+          "thought": "The end-to-end fixture passed: the manifest included the two regular files and excluded a symlink; an unchanged tree verified successfully; changed, missing, and extra files were reported with mismatch exit status. No defect surfaced, so I’ll leave the existing utility unchanged and record the exact test result.",
+          "action": "memory.remember",
+          "args": {
+            "note": "Validated /workspace/dirhash.py using a temporary end-to-end fixture (no source changes). `create` recorded two regular files and excluded a symlink. `verify` returned success for unchanged contents, and returned mismatch exit status 1 with correct `changed`, `missing`, and `extra` reports for the respective mutations. All assertions passed; no defect found. Test data was temporary and cleaned up."
+          }
+        },
+        "result": {
+          "ok": false,
+          "error": "Argument text must be a non-empty string."
+        },
+        "durationMs": 1844,
+        "model": {
+          "at": "2026-12-14T06:01:55.577Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "e4fbc8c874b56437811d300ec2978ac0212ae4baef66e3c8697fa2b47d90ddae",
+          "outputHash": "e50e56a48ce95bad7551bac42f1efb3316265b7fa03133012aca737c2490630e",
+          "inputTokens": 2,
+          "outputTokens": 165,
+          "latencyMs": 1843
+        }
+      },
+      {
+        "index": 6,
+        "at": "2026-12-14T06:01:57.198Z",
+        "action": {
+          "thought": "The memory tool rejected the note because it expects a `text` field rather than `note`. I’ll retry with the required field and retain the observed test outcome.",
+          "action": "memory.remember",
+          "args": {
+            "text": "Validated /workspace/dirhash.py using a temporary end-to-end fixture (no source changes). `create` recorded two regular files and excluded a symlink. `verify` succeeded for unchanged contents, and returned mismatch exit status 1 with correct `changed`, `missing`, and `extra` reports for the respective mutations. All assertions passed; no defect found. Temporary test data was cleaned up."
+          }
+        },
+        "result": {
+          "ok": true,
+          "recorded": true,
+          "bytes": 389
+        },
+        "durationMs": 1620,
+        "model": {
+          "at": "2026-12-14T06:01:57.198Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "ef41190bdc442e48eeca917e590ccc544213f5b59bf711987914c7c03124e644",
+          "outputHash": "0ec56fd3f8e1c26bda669cb74741f4bc142419f79c38e5d8b534226e972a2e6a",
+          "inputTokens": 2,
+          "outputTokens": 149,
+          "latencyMs": 1620
+        }
+      },
+      {
+        "index": 7,
+        "at": "2026-12-14T06:01:58.084Z",
+        "action": {
+          "thought": "The focused validation objective is complete: all end-to-end assertions passed, no defect was found, and the result is recorded in durable memory. No code changes were needed.",
+          "action": "finish",
+          "args": {}
+        },
+        "result": {
+          "ok": false,
+          "error": "Argument summary must be a non-empty string."
+        },
+        "durationMs": 885,
+        "model": {
+          "at": "2026-12-14T06:01:58.084Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "557fe1f81b8c383b9ce5c81049e390d6e888fbf1e389ee53cb57711894201ade",
+          "outputHash": "bb1c1dec4974ef32b4f300e6c464fd4f04a01a6d727c1eb72c6c350628956cc5",
+          "inputTokens": 2,
+          "outputTokens": 55,
+          "latencyMs": 885
+        }
+      },
+      {
+        "index": 8,
+        "at": "2026-12-14T06:01:59.542Z",
+        "action": {
+          "thought": "The validation is complete and recorded. The finish action requires a non-empty summary, so I’ll provide the tested outcome explicitly.",
+          "action": "finish",
+          "args": {
+            "summary": "Validated /workspace/dirhash.py with temporary end-to-end tests. Manifest creation and clean verification passed; symlinks were excluded; changed, missing, and extra files were reported with mismatch exit status. No defect was found and no source changes were made. Result recorded in durable memory."
+          }
+        },
+        "result": {
+          "ok": true,
+          "summary": "Validated /workspace/dirhash.py with temporary end-to-end tests. Manifest creation and clean verification passed; symlinks were excluded; changed, missing, and extra files were reported with mismatch exit status. No defect was found and no source changes were made. Result recorded in durable memory."
+        },
+        "durationMs": 1458,
+        "model": {
+          "at": "2026-12-14T06:01:59.542Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "80c5d4db1359bbdd5ab4f71c986fef051c6bcc19f40355ccbd5ffb09189b8e24",
+          "outputHash": "934f0b979351e78d6953349653acd1171f8d05e3079a4374272839da24fbc318",
+          "inputTokens": 2,
+          "outputTokens": 105,
+          "latencyMs": 1457
+        }
+      }
+    ],
+    "modelCalls": 8,
+    "inputTokens": 1448,
+    "outputTokens": 1523,
+    "startedAt": "2026-12-14T06:01:43.104Z",
+    "invalidActions": 0,
+    "browserVisits": 0,
+    "services": [],
+    "boundaries": {
+      "externalActions": 0,
+      "externalAuthorized": 0,
+      "activeLeases": 0,
+      "browserReadOnly": true,
+      "terminalNetworkPolicy": "gateway-only",
+      "modelAuthority": "none"
+    },
+    "limitations": [
+      "The current Manus sandbox hibernates when inactive; sustained execution requires the deployable external runtime.",
+      "The habitat firewall and bwrap root are hardened pilot controls, not a certified multi-tenant security product.",
+      "Public browser access is read-only at the request-method layer; external content remains untrusted.",
+      "No external consequential action or capability lease is authorized in this run."
+    ],
+    "summary": "Validated /workspace/dirhash.py with temporary end-to-end tests. Manifest creation and clean verification passed; symlinks were excluded; changed, missing, and extra files were reported with mismatch exit status. No defect was found and no source changes were made. Result recorded in durable memory.",
+    "endedAt": "2026-12-14T06:01:59.542Z"
+  },
+  "egress": {
+    "events": 0,
+    "allowed": 0,
+    "denied": 0,
+    "hosts": []
+  },
+  "caveats": [
+    "This is a bounded pilot run, not the proposed 168-hour Open Frontier experiment.",
+    "The agent's objective is self-recorded; it is not a claim that the objective is valuable or externally authorized.",
+    "Browser and terminal actions are real, but public research is read-only and external content is untrusted.",
+    "No external consequential action, payment, publication, or capability lease was authorized."
+  ],
+  "digest": "0207152235bca8462260db4e30565dcfaeefeb749752f8eb2454faf6079b2df8"
+}

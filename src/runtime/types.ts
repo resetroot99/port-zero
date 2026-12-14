@@ -450,7 +450,7 @@ export interface ArtifactExecutor {
 export interface SharedRealityManifest {
   protocol: typeof PROTOCOL_VERSION;
   runtime: typeof RUNTIME_VERSION;
-  profiles: { cognition: string; invention: string; continuity: string };
+  profiles: { cognition: string; invention: string; continuity: string; frontier: string };
   status: "proposed-for-review";
   schemas: { name: string; path: string; url: string }[];
   examples: { name: string; path: string }[];

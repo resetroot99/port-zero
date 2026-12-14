@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/habitat.schema.json",
+  "title": "Port Zero Habitat",
+  "description": "A persistent, isolated Linux workspace with its own network namespace, resource limits, and host-owned boundary.",
+  "type": "object",
+  "required": ["format", "version", "id", "inhabitantId", "createdAt", "updatedAt", "workspace", "shared", "netns", "hostAddress", "guestAddress", "gatewayAddress", "addressIndex", "browserPort", "status", "limits"],
+  "properties": {
+    "format": { "const": "portzero.habitat/1" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$" },
+    "inhabitantId": { "type": "string", "minLength": 1 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "workspace": { "type": "string", "minLength": 1 },
+    "shared": { "type": "string", "minLength": 1 },
+    "netns": { "type": "string", "pattern": "^pz-[a-z0-9-]+$" },
+    "hostAddress": { "type": "string", "pattern": "^10\\.200\\.[0-9]+\\.[0-9]+$" },
+    "guestAddress": { "type": "string", "pattern": "^10\\.200\\.[0-9]+\\.[0-9]+$" },
+    "gatewayAddress": { "type": "string", "pattern": "^10\\.200\\.[0-9]+\\.[0-9]+$" },
+    "addressIndex": { "type": "integer", "minimum": 2, "maximum": 254 },
+    "browserPort": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+    "status": { "type": "string", "enum": ["provisioning", "ready", "stopped", "failed"] },
+    "limits": {
+      "type": "object",
+      "required": ["memoryBytes", "processes", "fileDescriptors", "commandTimeoutMs", "browserTimeoutMs", "maxOutputBytes", "workspaceBytes"],
+      "properties": {
+        "memoryBytes": { "type": "integer", "minimum": 1 },
+        "processes": { "type": "integer", "minimum": 1 },
+        "fileDescriptors": { "type": "integer", "minimum": 1 },
+        "commandTimeoutMs": { "type": "integer", "minimum": 1 },
+        "browserTimeoutMs": { "type": "integer", "minimum": 1 },
+        "maxOutputBytes": { "type": "integer", "minimum": 1 },
+        "workspaceBytes": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "lastError": { "type": "string" }
+  },
+  "additionalProperties": true
+}

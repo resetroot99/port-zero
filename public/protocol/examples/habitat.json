@@ -1,0 +1,29 @@
+{
+  "format": "portzero.habitat/1",
+  "version": "0.1.0",
+  "id": "i-001",
+  "inhabitantId": "I-001",
+  "createdAt": "2026-12-14T05:55:00.000Z",
+  "updatedAt": "2026-12-14T06:02:36.000Z",
+  "workspace": "/var/lib/portzero/habitats/i-001/workspace",
+  "shared": "/var/lib/portzero/shared",
+  "netns": "pz-i-001",
+  "hostInterface": "pzh2f4c1a9b",
+  "guestInterface": "pzg2f4c1a9b",
+  "hostAddress": "10.200.3.1",
+  "guestAddress": "10.200.3.2",
+  "gatewayAddress": "10.200.0.1",
+  "addressIndex": 3,
+  "browserPort": 9222,
+  "cgroupPath": "/sys/fs/cgroup/portzero/i-001",
+  "status": "ready",
+  "limits": {
+    "memoryBytes": 6442450944,
+    "processes": 2048,
+    "fileDescriptors": 4096,
+    "commandTimeoutMs": 120000,
+    "browserTimeoutMs": 45000,
+    "maxOutputBytes": 524288,
+    "workspaceBytes": 2147483648
+  }
+}

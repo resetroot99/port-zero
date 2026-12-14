@@ -11,3 +11,6 @@ dist/
 .portzero-runtime/
 .portzero-runtime-cognition/
 .portzero-runtime-invention/
+
+# Genesis IV local runtime state and execution workspaces
+.portzero-frontier/

@@ -1,6 +1,6 @@
 # Shared Reality Protocol
 
-**Status:** `proposed-for-review` · **Protocol:** `0.1.0` · **Runtime:** `0.1.0` · **Cognition, invention, and continuity profiles:** `0.1.0`
+**Status:** `proposed-for-review` · **Protocol:** `0.1.0` · **Runtime:** `0.1.0` · **Cognition, invention, continuity, and frontier profiles:** `0.1.0`
 
 Repository: <https://github.com/resetroot99/port-zero> · Public manifest: <https://portzero-qf6zfs77.manus.space/protocol.json>
 
@@ -13,8 +13,8 @@ The design goal is portability: an inhabitant developed in Port Zero should be a
 | Path | Purpose |
 | --- | --- |
 | `shared-reality-protocol.md` | The protocol narrative, lifecycle, compatibility rules, and open questions. |
-| `schemas/*.schema.json` | Eleven JSON Schema contracts for identities, events, observations, actions, capabilities, artifacts, model-cognition records, model-authored inventions, continuity packets, civilization snapshots, and the package manifest. |
-| `examples/*.json` | Ten valid examples that a second implementation can test against, including the live continuity packet. |
+| `schemas/*.schema.json` | Sixteen JSON Schema contracts for identities, events, observations, actions, capabilities, artifacts, model-cognition records, model-authored inventions, continuity packets, civilization snapshots, habitats, internal services, frontier artifacts, frontier projects, capability leases, and the package manifest. |
+| `examples/*.json` | Fifteen valid examples that a second implementation can test against, including the live continuity packet and the frontier contracts. |
 | `decisions/0001-runtime-boundaries.md` | The architectural decision record for runtime independence and external-action boundaries. |
 | [`src/runtime/`](https://github.com/resetroot99/port-zero/tree/main/src/runtime) | The reference implementation: NOUS cognition, PROMETHEUS workspaces, APERTURE capabilities, persistence, and the controlled experiment. |
 | [`protocol.test.ts`](https://github.com/resetroot99/port-zero/blob/main/src/runtime/protocol.test.ts) | Compatibility tests for every schema and example. |
@@ -41,6 +41,11 @@ The design goal is portability: an inhabitant developed in Port Zero should be a
 | Model-authored invention | `schemas/invention.schema.json` | `OpenAICompatibleInvention`, `buildModelArtifact` |
 | Continuity packet | `schemas/continuity.schema.json` | `buildContinuityPacket`, `verifyContinuityPacket` |
 | Civilization snapshot | `schemas/civilization.schema.json` | `RuntimeState`, `/runtime/experiment.json` |
+| Habitat | `schemas/habitat.schema.json` | `HabitatManager`, `HabitatRecord` |
+| Internal service | `schemas/service.schema.json` | `ServiceRegistry`, `InternalGateway` |
+| Frontier artifact | `schemas/frontier-artifact.schema.json` | `ArtifactRegistry`, `/runtime/frontier/artifact.json` |
+| Frontier project | `schemas/frontier.schema.json` | `FrontierAgent`, `FrontierProject` |
+| Capability lease | `schemas/lease.schema.json` | `LeaseRegistry`, operator CLI |
 | Integration package | `schemas/shared-reality.schema.json` | `/protocol.json` |
 
 ## Validate the package
@@ -51,7 +56,7 @@ pnpm exec vitest run src/runtime/protocol.test.ts
 pnpm check
 ```
 
-The tests compile all eleven schemas, validate all ten examples, validate the live runtime artifacts, the recorded cognition decisions, the model-authored invention, and the continuity checksum, and assert that the external-action boundary remains closed.
+The tests compile all sixteen schemas, validate all fifteen examples, validate the live runtime artifacts, the recorded cognition decisions, the model-authored invention, the continuity checksum, and the frontier examples, and assert that the external-action boundary remains closed.
 
 ## Integration sequence for Codex
 
@@ -64,7 +69,10 @@ The tests compile all eleven schemas, validate all ten examples, validate the li
 7. If model cognition is used, record provider, model, prompt hash, output hash, token usage, confidence, and the bounded objective. Treat the output as a historical input, not an authority.
 8. If model-authored artifacts are used, record the specification, public tests, held-out test count, code hash, prompt hash, output hash, execution result, and acceptance decision. The receiving world owns execution and acceptance.
 9. Import a continuity packet only after verifying its format, version, and SHA-256 checksum. Preserve unknown optional fields and enforce receiving-world permissions; a packet carries evidence, not authority.
-10. Run the shared examples and publish compatibility results. The protocol remains `proposed-for-review` until both projects pass the same vectors.
+10. Treat a frontier habitat as a real isolated execution boundary, not a UI session. Verify namespace, resource, and network policy outside the inhabitant's control. Do not infer authority from a habitat record.
+11. Import a frontier artifact only after verifying its source hash, tests, permissions, lineage, and adoption record. Registry publication is not production deployment.
+12. Treat a capability lease as a scoped description of authority, not an executor. Check subject, capability, action, domain, expiry, and remaining uses immediately before a consequential action; consume the lease only after success.
+13. Run the shared examples and publish compatibility results. The protocol remains `proposed-for-review` until both projects pass the same vectors.
 
 ## Versioning
 
@@ -77,6 +85,6 @@ The tests compile all eleven schemas, validate all ten examples, validate the li
 
 ## What this package does not claim
 
-It does not claim that Codex has reviewed or accepted the protocol. It does not claim that an inhabitant has entered INFINITY. It does not claim that an artifact is safe for production. It does not claim that continuity packets are bidirectionally synchronized or that they grant authority. It does not claim real revenue, real external communication, or real-world authority.
+It does not claim that Codex has reviewed or accepted the protocol. It does not claim that an inhabitant has entered INFINITY. It does not claim that an artifact is safe for production. It does not claim that continuity packets are bidirectionally synchronized or that they grant authority. It does not claim real revenue, real external communication, or real-world authority. It does not claim that the Open Frontier pilots are the 168-hour experiment, a 24/7 service, or certified multi-tenant isolation. A lease is not an executor.
 
 The next milestone is a joint compatibility run: Codex imports one identity, one event stream, one capability declaration, and one tested artifact into a non-production INFINITY world, then publishes the result.

@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/service.schema.json",
+  "title": "Port Zero Internal Service",
+  "description": "A habitat-owned process with a host-owned identity, health check, and internal gateway route.",
+  "type": "object",
+  "required": ["format", "version", "id", "name", "habitatId", "guestAddress", "port", "command", "healthPath", "status", "createdAt", "updatedAt", "logPath", "url"],
+  "properties": {
+    "format": { "const": "portzero.service/1" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "id": { "type": "string", "pattern": "^svc-[a-f0-9]+$" },
+    "name": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$" },
+    "description": { "type": "string" },
+    "habitatId": { "type": "string", "minLength": 1 },
+    "guestAddress": { "type": "string", "pattern": "^10\\.200\\.[0-9]+\\.[0-9]+$" },
+    "port": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+    "command": { "type": "string", "minLength": 1, "maxLength": 16000 },
+    "healthPath": { "type": "string", "pattern": "^/" },
+    "status": { "type": "string", "enum": ["starting", "running", "failed", "stopped"] },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "pid": { "type": "integer", "minimum": 1 },
+    "logPath": { "type": "string", "minLength": 1 },
+    "url": { "type": "string", "pattern": "^http://10\\.200\\.0\\.1:8080/s/svc-[a-f0-9]+/$" },
+    "lastHealthAt": { "type": "string", "format": "date-time" },
+    "lastError": { "type": "string" }
+  },
+  "additionalProperties": true
+}

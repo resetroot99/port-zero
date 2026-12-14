@@ -1,0 +1,28 @@
+[Unit]
+Description=Port Zero Open Frontier runtime (%i)
+Documentation=file:/opt/portzero/deploy/README.md
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/portzero/package.json
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/portzero
+EnvironmentFile=/etc/portzero/frontier.env
+ExecStart=/usr/bin/env pnpm frontier project serve --root /var/lib/portzero/frontier --id %i --interval 60000 --max-model-calls 10000 --max-tokens 2000000 --max-wall-minutes 10080
+Restart=on-failure
+RestartSec=15
+KillMode=control-group
+TimeoutStopSec=45
+# The habitat manager must create namespaces, veth pairs, iptables rules, and cgroups.
+# This unit is a privileged host supervisor, not an unprivileged application service.
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=false
+ReadWritePaths=/var/lib/portzero/frontier
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

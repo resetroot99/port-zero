@@ -1,0 +1,23 @@
+{
+  "format": "portzero.capability-lease/1",
+  "version": "0.1.0",
+  "id": "lease-0123456789ab",
+  "subject": "I-001",
+  "scope": {
+    "capability": "research.public",
+    "actions": ["GET", "HEAD"],
+    "domains": ["example.com"]
+  },
+  "status": "active",
+  "issuedAt": "2026-12-14T06:00:00.000Z",
+  "expiresAt": "2026-12-21T06:00:00.000Z",
+  "maxUses": 10,
+  "uses": 0,
+  "approvedBy": "human-operator",
+  "approvalReference": "operator-ticket-001",
+  "constraints": {
+    "readOnly": true,
+    "maxBytesPerCall": 1048576,
+    "notes": "Public documentation research only. This lease does not create an executor."
+  }
+}

@@ -1,0 +1,104 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { ArtifactRegistry } from "./artifacts";
+import type { HabitatManager, HabitatRecord } from "./habitat";
+
+const roots: string[] = [];
+
+function temporaryRoot(): string {
+  const root = mkdtempSync(resolve(tmpdir(), "portzero-artifacts-test-"));
+  roots.push(root);
+  return root;
+}
+
+afterEach(() => {
+  while (roots.length > 0) rmSync(roots.pop() as string, { recursive: true, force: true });
+});
+
+function fakeManager(root: string): HabitatManager {
+  const shared = resolve(root, "shared");
+  const records = new Map<string, HabitatRecord>();
+  for (const id of ["I-001", "I-002"]) {
+    const workspace = resolve(root, "habitats", id, "workspace");
+    mkdirSync(workspace, { recursive: true });
+    mkdirSync(shared, { recursive: true });
+    records.set(id, {
+      id,
+      status: "ready",
+      workspace,
+      shared,
+    } as HabitatRecord);
+  }
+  return {
+    root,
+    get: (id: string) => {
+      const record = records.get(id);
+      if (!record) throw new Error(`missing habitat ${id}`);
+      return record;
+    },
+    exec: async (_id: string, command: string) => ({
+      command,
+      exitCode: 0,
+      stdout: "tests passed\n",
+      stderr: "",
+      durationMs: 4,
+      timedOut: false,
+      truncated: false,
+    }),
+  } as unknown as HabitatManager;
+}
+
+describe("frontier artifact registry", () => {
+  it("publishes tested source with lineage and verifies its hash", async () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    const workspace = manager.get("I-001").workspace;
+    writeFileSync(resolve(workspace, "tool.js"), "console.log('portzero');\n", "utf8");
+    const registry = new ArtifactRegistry({ manager });
+    const artifact = await registry.publish({
+      habitatId: "I-001",
+      inhabitantId: "I-001",
+      name: "hello-tool",
+      sourcePath: "tool.js",
+      language: "javascript",
+      testCommand: "node tool.js",
+      lineage: ["art-parent"],
+    });
+    expect(artifact.status).toBe("validated");
+    expect(artifact.tests[0].passed).toBe(true);
+    expect(artifact.lineage).toContain("art-parent");
+    expect(artifact.permissions.externalActions).toBe(false);
+    expect(registry.verify(artifact.id).ok).toBe(true);
+    expect(registry.list({ status: "validated" })).toHaveLength(1);
+    expect(readFileSync(resolve(registry.directory, artifact.id, "source"), "utf8")).toContain("portzero");
+  });
+
+  it("installs a verified artifact into the shared exchange area and records adoption", async () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    writeFileSync(resolve(manager.get("I-001").workspace, "tool.js"), "console.log('shared');\n", "utf8");
+    const registry = new ArtifactRegistry({ manager });
+    const artifact = await registry.publish({
+      habitatId: "I-001",
+      inhabitantId: "I-001",
+      name: "shared-tool",
+      sourcePath: "tool.js",
+    });
+    expect(artifact.status).toBe("unvalidated");
+    const adopted = registry.adopt(artifact.id, "I-002", "I-002");
+    expect(adopted.adoptions).toHaveLength(1);
+    expect(adopted.adoptions[0].installedPath).toBe(resolve(manager.get("I-002").shared, "artifacts", artifact.id, "tool.js"));
+    expect(readFileSync(adopted.adoptions[0].installedPath, "utf8")).toContain("shared");
+  });
+
+  it("rejects an absolute or escaping source path", async () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    const registry = new ArtifactRegistry({ manager });
+    await expect(
+      registry.publish({ habitatId: "I-001", inhabitantId: "I-001", name: "bad-tool", sourcePath: "../secret" }),
+    ).rejects.toThrow(/relative/);
+  });
+});

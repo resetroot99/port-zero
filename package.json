@@ -15,10 +15,12 @@
     "runtime:cognition": "tsx src/runtime/cli.ts cognition",
     "runtime:invention": "tsx src/runtime/cli.ts invention",
     "runtime:continuity": "tsx src/runtime/cli.ts continuity",
-    "protocol:sync": "tsx protocol/sync.ts"
+    "protocol:sync": "tsx protocol/sync.ts",
+    "frontier": "tsx src/frontier/cli.ts"
   },
   "dependencies": {
-    "astro": "7.5.1"
+    "astro": "7.5.1",
+    "playwright-core": "1.66.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

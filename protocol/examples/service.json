@@ -1,0 +1,19 @@
+{
+  "format": "portzero.service/1",
+  "version": "0.1.0",
+  "id": "svc-db7b65ed07",
+  "name": "capability-probe",
+  "description": "Deterministic host acceptance probe, not an inhabitant objective.",
+  "habitatId": "i-001",
+  "guestAddress": "10.200.3.2",
+  "port": 18080,
+  "command": "node server.js",
+  "healthPath": "/health",
+  "status": "running",
+  "createdAt": "2026-12-14T06:02:36.000Z",
+  "updatedAt": "2026-12-14T06:02:36.000Z",
+  "pid": 4242,
+  "logPath": "/var/lib/portzero/habitats/i-001/logs/service-svc-db7b65ed07.log",
+  "url": "http://10.200.0.1:8080/s/svc-db7b65ed07/",
+  "lastHealthAt": "2026-12-14T06:02:36.000Z"
+}

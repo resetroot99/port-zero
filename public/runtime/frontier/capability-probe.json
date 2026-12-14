@@ -1,0 +1,114 @@
+{
+  "format": "portzero.capability-probe/1",
+  "generatedAt": "2026-12-14T06:02:36.700Z",
+  "habitat": {
+    "id": "I-001",
+    "guestAddress": "10.200.3.2",
+    "status": "ready"
+  },
+  "browser": {
+    "url": "https://example.com/",
+    "title": "Example Domain",
+    "status": 200,
+    "textExcerpt": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة.\n\n该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。\n\nL’usage de ce domaine est réservé à des exemples de documentation, sans autorisation préalable. Il ne s’agit pas d’un service ; son utilisation à des fins de test ou d",
+    "screenshot": {
+      "path": "/home/ubuntu/portzero/.portzero-frontier/habitats/i-001/evidence/browser/1797228156063-capability-probe.png",
+      "bytes": 87032,
+      "url": "https://example.com/",
+      "title": "Example Domain"
+    }
+  },
+  "service": {
+    "id": "svc-db7b65ed07",
+    "status": "running",
+    "url": "http://10.200.0.1:8080/s/svc-db7b65ed07/",
+    "healthPath": "/health",
+    "logPath": "/home/ubuntu/portzero/.portzero-frontier/habitats/I-001/logs/service-svc-db7b65ed07.log"
+  },
+  "gateway": {
+    "discoveryStatus": 200,
+    "discovery": {
+      "protocol": "portzero.service/1",
+      "gateway": "http://10.200.0.1:8080",
+      "services": [
+        {
+          "id": "svc-db7b65ed07",
+          "name": "capability-probe",
+          "description": "Deterministic host acceptance probe, not an inhabitant objective.",
+          "habitatId": "I-001",
+          "status": "running",
+          "url": "http://10.200.0.1:8080/s/svc-db7b65ed07/",
+          "healthPath": "/health",
+          "updatedAt": "2026-12-14T06:02:36.664Z",
+          "lastHealthAt": "2026-12-14T06:02:36.664Z"
+        }
+      ],
+      "routes": {
+        "discovery": "/services",
+        "service": "/s/<id>/"
+      }
+    },
+    "routeStatus": 200,
+    "routeBody": "{\"ok\":true,\"service\":\"capability-probe\"}",
+    "postStatus": 405
+  },
+  "egress": {
+    "events": 6,
+    "allowed": 6
+  },
+  "limitations": [
+    "This probe verifies operational capability, not inhabitant emergence or autonomous objective quality.",
+    "Browser access is read-only at the request-method layer; external content remains untrusted.",
+    "The service is an internal gateway route, not a public internet deployment."
+  ],
+  "prerequisites": {
+    "ok": true,
+    "checks": [
+      {
+        "name": "bubblewrap",
+        "ok": true,
+        "detail": "/usr/bin/bwrap"
+      },
+      {
+        "name": "node-runtime",
+        "ok": true,
+        "detail": "/opt/portzero-runtime/node"
+      },
+      {
+        "name": "chromium",
+        "ok": true,
+        "detail": "/usr/lib/chromium/chromium"
+      },
+      {
+        "name": "ip",
+        "ok": true,
+        "detail": "/usr/sbin/ip"
+      },
+      {
+        "name": "iptables",
+        "ok": true,
+        "detail": "/usr/sbin/iptables"
+      },
+      {
+        "name": "setpriv",
+        "ok": true,
+        "detail": "/usr/bin/setpriv"
+      },
+      {
+        "name": "prlimit",
+        "ok": true,
+        "detail": "/usr/bin/prlimit"
+      },
+      {
+        "name": "sudo",
+        "ok": true,
+        "detail": "/usr/bin/sudo"
+      },
+      {
+        "name": "passwordless-sudo",
+        "ok": true,
+        "detail": "available"
+      }
+    ]
+  }
+}

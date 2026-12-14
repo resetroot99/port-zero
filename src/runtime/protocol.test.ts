@@ -17,7 +17,7 @@ const invention = inventionData as unknown as RuntimeExperiment;
 const continuity = continuityData.packet as unknown as ContinuityPacket;
 const schemaDir = resolve(process.cwd(), "protocol/schemas");
 const exampleDir = resolve(process.cwd(), "protocol/examples");
-const ajv = new Ajv({ allErrors: true, strict: false });
+const ajv = new Ajv({ allErrors: true, strict: false, logger: false });
 
 const validators = new Map<string, ReturnType<typeof ajv.compile>>();
 for (const file of SCHEMA_FILES) {
@@ -36,8 +36,8 @@ function validate(file: string, value: unknown): boolean {
 
 describe("Shared Reality Protocol schemas", () => {
   it("compiles every schema and validates every example", () => {
-    expect(SCHEMA_FILES.length).toBe(11);
-    expect(EXAMPLE_FILES.length).toBe(10);
+    expect(SCHEMA_FILES.length).toBe(16);
+    expect(EXAMPLE_FILES.length).toBe(15);
     for (const file of EXAMPLE_FILES) {
       const example = JSON.parse(readFileSync(resolve(exampleDir, file), "utf8")) as unknown;
       const schema = file.replace(".json", ".schema.json");
@@ -52,9 +52,41 @@ describe("Shared Reality Protocol schemas", () => {
     expect(manifest.profiles.cognition).toBe("0.1.0");
     expect(manifest.profiles.invention).toBe("0.1.0");
     expect(manifest.profiles.continuity).toBe("0.1.0");
+    expect(manifest.profiles.frontier).toBe("0.1.0");
     expect(manifest.schemas).toHaveLength(SCHEMA_FILES.length);
     expect(manifest.examples).toHaveLength(EXAMPLE_FILES.length);
-    expect(manifest.compatibility.tests).toBe(4);
+    expect(manifest.compatibility.tests).toBe(5);
+  });
+
+  it("validates the frontier habitat, service, artifact, and lease contracts", () => {
+    const readExample = (file: string) =>
+      JSON.parse(readFileSync(resolve(exampleDir, file), "utf8")) as Record<string, unknown>;
+    const habitat = readExample("habitat.json");
+    const service = readExample("service.json");
+    const artifact = readExample("frontier-artifact.json");
+    const frontier = readExample("frontier.json");
+    const lease = readExample("lease.json");
+
+    expect(validate("habitat.schema.json", habitat)).toBe(true);
+    expect(validate("service.schema.json", service)).toBe(true);
+    expect(validate("frontier-artifact.schema.json", artifact)).toBe(true);
+    expect(validate("frontier.schema.json", frontier)).toBe(true);
+    expect(validate("lease.schema.json", lease)).toBe(true);
+
+    expect(habitat.status).toBe("ready");
+    expect(service.status).toBe("running");
+    expect(artifact.sourceHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(artifact.permissions).toMatchObject({ externalActions: false });
+    expect(frontier.boundaries).toMatchObject({
+      externalActions: 0,
+      externalAuthorized: 0,
+      activeLeases: 0,
+      browserReadOnly: true,
+      terminalNetworkPolicy: "gateway-only",
+      modelAuthority: "none",
+    });
+    expect(lease.status).toBe("active");
+    expect(lease.constraints).toMatchObject({ readOnly: true });
   });
 
   it("validates every live identity, capability, event, and artifact", () => {

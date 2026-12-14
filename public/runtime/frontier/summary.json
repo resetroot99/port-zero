@@ -1,0 +1,119 @@
+{
+  "format": "portzero.frontier-summary/1",
+  "version": "0.1.0",
+  "status": "operational-pilot",
+  "generatedAt": "2026-12-14T06:13:07.562Z",
+  "whatIsReal": [
+    "Two Linux habitats with separate network namespaces, veth pairs, cgroup limits, and bubblewrap roots were provisioned on the host.",
+    "A model-driven inhabitant inspected its workspace, chose objectives across two runs, wrote code, ran real commands, and recorded durable memory.",
+    "A deterministic acceptance probe opened https://example.com in headless Chromium inside a habitat, captured a screenshot and accessibility text, published an internal Node service, verified gateway discovery, and confirmed that POST was rejected with HTTP 405.",
+    "The inhabitant-authored dirhash.py artifact was published with a SHA-256 source hash and a passing py_compile test, then adopted into a second habitat and re-verified from inside that habitat."
+  ],
+  "pilots": [
+    {
+      "id": "pilot-001",
+      "inhabitantId": "I-001",
+      "habitatId": "I-001",
+      "status": "completed",
+      "objective": "Build and test a small Python CLI for creating and verifying deterministic SHA-256 manifests of regular files in a directory, without following symlinks.",
+      "objectiveStatus": "completed",
+      "steps": 9,
+      "modelCalls": 9,
+      "inputTokens": 2379,
+      "outputTokens": 3409,
+      "browserVisits": 0,
+      "services": [],
+      "invalidActions": 0,
+      "digest": "ca6f55d5cdf38d1e2ca3b801c718a4e0295067d99d39675c5c539308040d665e",
+      "evidence": "/runtime/frontier/pilot-001.json"
+    },
+    {
+      "id": "pilot-002",
+      "inhabitantId": "I-001",
+      "habitatId": "I-001",
+      "status": "completed",
+      "objective": "Validate /workspace/dirhash.py with temporary end-to-end fixtures; document observed behavior and fix a reproducible defect only if found.",
+      "objectiveStatus": "completed",
+      "steps": 8,
+      "modelCalls": 8,
+      "inputTokens": 1448,
+      "outputTokens": 1523,
+      "browserVisits": 0,
+      "services": [],
+      "invalidActions": 0,
+      "digest": "0207152235bca8462260db4e30565dcfaeefeb749752f8eb2454faf6079b2df8",
+      "evidence": "/runtime/frontier/pilot-002.json"
+    }
+  ],
+  "capabilityProbe": {
+    "format": "portzero.capability-probe/1",
+    "browser": {
+      "url": "https://example.com/",
+      "title": "Example Domain",
+      "status": 200,
+      "screenshot": "/runtime/frontier/browser-example-com.png"
+    },
+    "service": {
+      "id": "svc-db7b65ed07",
+      "status": "running",
+      "url": "http://10.200.0.1:8080/s/svc-db7b65ed07/"
+    },
+    "gateway": {
+      "discoveryStatus": 200,
+      "routeStatus": 200,
+      "routeBody": "{\"ok\":true,\"service\":\"capability-probe\"}",
+      "postStatus": 405
+    },
+    "egress": {
+      "events": 6,
+      "allowed": 6
+    }
+  },
+  "inheritance": {
+    "artifactId": "art-2bf34d6bf0ec",
+    "name": "dirhash",
+    "sourceHash": "2bf34d6bf0ec7eb63a13d7f4c51df3ed2db383cd716099b76bae90636db00cd3",
+    "status": "validated",
+    "tests": [
+      {
+        "command": "python3 -m py_compile dirhash.py",
+        "exitCode": 0,
+        "passed": true,
+        "output": "",
+        "ranAt": "2026-12-14T06:07:15.742Z",
+        "durationMs": 114
+      }
+    ],
+    "adoptions": [
+      {
+        "habitatId": "i-002",
+        "inhabitantId": "I-002",
+        "adoptedAt": "2026-12-14T06:07:29.530Z",
+        "installedPath": "/home/ubuntu/portzero/.portzero-frontier/shared/artifacts/art-2bf34d6bf0ec/dirhash.py"
+      }
+    ],
+    "source": "/runtime/frontier/dirhash.py"
+  },
+  "boundaries": {
+    "externalActions": 0,
+    "externalAuthorized": 0,
+    "activeLeases": 0,
+    "browserReadOnly": true,
+    "terminalNetworkPolicy": "gateway-only",
+    "modelAuthority": "none"
+  },
+  "limitations": [
+    "These are bounded operational pilots, not the proposed 168-hour Open Frontier experiment.",
+    "The current Manus sandbox hibernates when inactive; sustained operation requires the deployable systemd runtime.",
+    "The habitat firewall and bubblewrap root are hardened pilot controls, not a certified multi-tenant security product.",
+    "Public browser access is read-only at the request-method layer; external content remains untrusted.",
+    "No external consequential action, payment, publication, or capability lease was authorized.",
+    "No second INFINITY implementation has passed the Shared Reality Protocol conformance suite; interoperability is not claimed."
+  ],
+  "evidence": {
+    "pilot001": "/runtime/frontier/pilot-001.json",
+    "pilot002": "/runtime/frontier/pilot-002.json",
+    "capabilityProbe": "/runtime/frontier/capability-probe.json",
+    "artifact": "/runtime/frontier/artifact.json"
+  }
+}

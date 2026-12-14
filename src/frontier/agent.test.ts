@@ -1,0 +1,130 @@
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { FrontierAgent } from "./agent";
+import type { HabitatManager } from "./habitat";
+
+const roots: string[] = [];
+
+function temporaryRoot(): string {
+  const root = mkdtempSync(resolve(tmpdir(), "portzero-frontier-test-"));
+  roots.push(root);
+  return root;
+}
+
+afterEach(() => {
+  while (roots.length > 0) rmSync(roots.pop() as string, { recursive: true, force: true });
+});
+
+function fakeManager(root: string): HabitatManager {
+  const habitat = {
+    status: "ready",
+    workspace: resolve(root, "workspace"),
+    shared: resolve(root, "shared"),
+    gatewayAddress: "10.200.0.1",
+    guestAddress: "10.200.2.2",
+  };
+  return {
+    root,
+    get: () => habitat,
+    exec: async (id: string, command: string) => ({
+      command,
+      exitCode: 0,
+      stdout: `executed ${id}: ${command}`,
+      stderr: "",
+      durationMs: 3,
+      timedOut: false,
+      truncated: false,
+    }),
+  } as unknown as HabitatManager;
+}
+
+describe("frontier agent", () => {
+  it("executes bounded actions and records causal evidence", async () => {
+    const root = temporaryRoot();
+    const responses = [
+      JSON.stringify({ thought: "Inspect the real environment.", action: "terminal.run", args: { command: "node --version" } }),
+      JSON.stringify({ thought: "Record the objective and stop.", action: "finish", args: { summary: "Inspected Node and finished." } }),
+    ];
+    let index = 0;
+    const agent = new FrontierAgent({
+      root,
+      manager: fakeManager(root),
+      maxSteps: 3,
+      chat: {
+        provider: "test-provider",
+        model: "test-model",
+        completeMessages: async () => ({
+          content: responses[index++] ?? responses[responses.length - 1],
+          promptHash: "a".repeat(64),
+          outputHash: "b".repeat(64),
+          inputTokens: 10,
+          outputTokens: 5,
+          latencyMs: 1,
+        }),
+      },
+    });
+    const project = agent.createProject({ id: "P-001", inhabitantId: "I-001", habitatId: "H-001" });
+    expect(project.history[0].role).toBe("system");
+    expect(project.history[0].content).toContain("not a chatbot");
+    const result = await agent.run(project, 3);
+    expect(result.status).toBe("completed");
+    expect(result.steps).toHaveLength(2);
+    expect(result.steps[0].action.action).toBe("terminal.run");
+    expect(result.steps[0].result.exitCode).toBe(0);
+    expect(result.steps[1].action.action).toBe("finish");
+    expect(result.summary).toBe("Inspected Node and finished.");
+    expect(result.modelCalls).toBe(2);
+    expect(result.boundaries.externalActions).toBe(0);
+    const evidence = JSON.parse(readFileSync(resolve(root, "runs", "P-001.json"), "utf8")) as Record<string, unknown>;
+    expect(evidence.format).toBe("portzero.frontier-evidence/1");
+    expect(evidence.digest).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("rejects actions outside the allowed tool set", async () => {
+    const root = temporaryRoot();
+    const agent = new FrontierAgent({
+      root,
+      manager: fakeManager(root),
+      chat: {
+        provider: "test",
+        model: "test",
+        completeMessages: async () => ({
+          content: JSON.stringify({ thought: "Try a host escape.", action: "host.sudo", args: {} }),
+          promptHash: "a".repeat(64),
+          outputHash: "b".repeat(64),
+          inputTokens: 1,
+          outputTokens: 1,
+          latencyMs: 1,
+        }),
+      },
+    });
+    const project = agent.createProject({ id: "P-002", inhabitantId: "I-002", habitatId: "H-002" });
+    const result = await agent.step(project);
+    expect(result.invalidActions).toBe(1);
+    expect(result.steps[0].result.ok).toBe(false);
+    expect(result.status).toBe("active");
+  });
+
+  it("pauses before a model call when the token budget is exhausted", async () => {
+    const root = temporaryRoot();
+    const agent = new FrontierAgent({
+      root,
+      manager: fakeManager(root),
+      maxTokens: 0,
+      chat: {
+        provider: "test",
+        model: "test",
+        completeMessages: async () => {
+          throw new Error("the model must not be called after budget exhaustion");
+        },
+      },
+    });
+    const project = agent.createProject({ id: "P-003", inhabitantId: "I-003", habitatId: "H-003" });
+    const result = await agent.step(project);
+    expect(result.status).toBe("paused");
+    expect(result.pauseReason).toBe("max-tokens");
+    expect(result.modelCalls).toBe(0);
+  });
+});

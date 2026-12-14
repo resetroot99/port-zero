@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/frontier-artifact.schema.json",
+  "title": "Port Zero Frontier Artifact",
+  "description": "A persistent executable capability with provenance, tests, permissions, lineage, and adoption records.",
+  "type": "object",
+  "required": ["format", "version", "id", "name", "habitatId", "inhabitantId", "createdAt", "updatedAt", "sourcePath", "entrypoint", "language", "sourceHash", "bytes", "dependencies", "permissions", "tests", "status", "lineage", "adoptions", "resourceRequirements"],
+  "properties": {
+    "format": { "const": "portzero.frontier-artifact/1" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "id": { "type": "string", "pattern": "^art-[a-f0-9]{12}$" },
+    "name": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$" },
+    "description": { "type": "string" },
+    "habitatId": { "type": "string", "minLength": 1 },
+    "inhabitantId": { "type": "string", "minLength": 1 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "sourcePath": { "type": "string", "minLength": 1 },
+    "entrypoint": { "type": "string", "minLength": 1 },
+    "language": { "type": "string", "minLength": 1 },
+    "sourceHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "bytes": { "type": "integer", "minimum": 1 },
+    "dependencies": { "type": "array", "items": { "type": "string" } },
+    "permissions": {
+      "type": "object",
+      "required": ["network", "filesystem", "externalActions"],
+      "properties": {
+        "network": { "type": "string", "enum": ["none", "gateway", "public-read"] },
+        "filesystem": { "type": "string", "enum": ["workspace", "shared"] },
+        "externalActions": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["command", "exitCode", "passed", "output", "ranAt", "durationMs"],
+        "properties": {
+          "command": { "type": "string", "minLength": 1 },
+          "exitCode": { "type": "integer" },
+          "passed": { "type": "boolean" },
+          "output": { "type": "string" },
+          "ranAt": { "type": "string", "format": "date-time" },
+          "durationMs": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "status": { "type": "string", "enum": ["validated", "unvalidated", "failed"] },
+    "lineage": { "type": "array", "items": { "type": "string" } },
+    "adoptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["habitatId", "inhabitantId", "adoptedAt", "installedPath"],
+        "properties": {
+          "habitatId": { "type": "string", "minLength": 1 },
+          "inhabitantId": { "type": "string", "minLength": 1 },
+          "adoptedAt": { "type": "string", "format": "date-time" },
+          "installedPath": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "resourceRequirements": {
+      "type": "object",
+      "required": ["runtime"],
+      "properties": {
+        "runtime": { "type": "string", "minLength": 1 },
+        "memoryBytes": { "type": "integer", "minimum": 1 },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

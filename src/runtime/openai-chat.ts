@@ -13,11 +13,25 @@ export interface OpenAICompatibleChatOptions {
   fetchImpl?: typeof fetch;
 }
 
+export type ChatRole = "system" | "user" | "assistant";
+
+export interface ChatMessage {
+  role: ChatRole;
+  content: string;
+}
+
 export interface StructuredChatRequest {
   schemaName: string;
   schema: Record<string, unknown>;
   system: string;
   user: string;
+  maxOutputTokens?: number;
+}
+
+export interface StructuredChatMessagesRequest {
+  schemaName: string;
+  schema: Record<string, unknown>;
+  messages: ChatMessage[];
   maxOutputTokens?: number;
 }
 
@@ -79,12 +93,31 @@ export class OpenAICompatibleChat {
   }
 
   async complete(request: StructuredChatRequest): Promise<StructuredChatResult> {
-    const body = {
-      model: this.model,
+    return this.completeMessages({
+      schemaName: request.schemaName,
+      schema: request.schema,
       messages: [
         { role: "system", content: request.system },
         { role: "user", content: request.user },
       ],
+      maxOutputTokens: request.maxOutputTokens,
+    });
+  }
+
+  /**
+   * Multi-turn structured completion. The caller owns conversation history and
+   * tool execution; this transport only forwards bounded messages to a
+   * compatible provider and validates the response envelope.
+   */
+  async completeMessages(request: StructuredChatMessagesRequest): Promise<StructuredChatResult> {
+    if (request.messages.length === 0) throw new Error("At least one chat message is required.");
+    for (const message of request.messages) {
+      if (!["system", "user", "assistant"].includes(message.role)) throw new Error("Unsupported chat role.");
+      if (typeof message.content !== "string" || message.content.length === 0) throw new Error("Chat message content is required.");
+    }
+    const body = {
+      model: this.model,
+      messages: request.messages.map((message) => ({ role: message.role, content: message.content })),
       response_format: {
         type: "json_schema",
         json_schema: {
@@ -96,7 +129,7 @@ export class OpenAICompatibleChat {
       max_completion_tokens: request.maxOutputTokens ?? this.maxOutputTokens,
       reasoning: { effort: this.reasoningEffort },
     };
-    const promptHash = sha256(`${request.system}\n${request.user}`);
+    const promptHash = sha256(JSON.stringify(request.messages));
     const started = Date.now();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
@@ -106,7 +139,7 @@ export class OpenAICompatibleChat {
         headers: {
           "content-type": "application/json",
           ...(this.apiKey ? { authorization: `Bearer ${this.apiKey}` } : {}),
-          "user-agent": "PortZero-Cognition/0.1",
+          "user-agent": "PortZero-Cognition/0.2",
         },
         body: JSON.stringify(body),
         signal: controller.signal,

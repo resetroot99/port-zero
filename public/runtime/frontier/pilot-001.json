@@ -1,0 +1,328 @@
+{
+  "format": "portzero.frontier-evidence/1",
+  "version": "0.1.0",
+  "generatedAt": "2026-12-14T06:12:53.800Z",
+  "project": {
+    "format": "portzero.frontier/1",
+    "version": "0.1.0",
+    "id": "pilot-001",
+    "inhabitantId": "I-001",
+    "habitatId": "I-001",
+    "createdAt": "2026-12-14T05:58:47.321Z",
+    "updatedAt": "2026-12-14T06:12:53.799Z",
+    "status": "completed",
+    "objective": "Build and test a small Python CLI for creating and verifying deterministic SHA-256 manifests of regular files in a directory, without following symlinks.",
+    "objectiveStatus": "completed",
+    "steps": [
+      {
+        "index": 1,
+        "at": "2026-12-14T05:58:48.650Z",
+        "action": {
+          "thought": "I’ll first inspect the workspace and available tools, then choose a small, verifiable objective based on what’s available.",
+          "action": "terminal.run",
+          "args": {
+            "command": "pwd; ls -la; printf '\\nInstalled tools:\\n'; for x in python3 git curl node; do command -v \"$x\" || true; done",
+            "timeout": 10000
+          }
+        },
+        "result": {
+          "ok": true,
+          "exitCode": 0,
+          "timedOut": false,
+          "truncated": false,
+          "stdout": "/workspace\ntotal 4\ndrwxr-xr-x  2 ubuntu ubuntu 4096 Dec 14 05:58 .\ndrwxr-xr-x 11 ubuntu ubuntu  300 Dec 14 05:58 ..\n\nInstalled tools:\n/usr/bin/python3\n/usr/bin/git\n/usr/bin/curl\n/opt/node/bin/node\n",
+          "stderr": "",
+          "durationMs": 81
+        },
+        "durationMs": 1327,
+        "model": {
+          "at": "2026-12-14T05:58:48.568Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "25dc353975ef09bc77acd664254bcc72513ae23d2bc2387f61e5ec181d49e97b",
+          "outputHash": "2da347bd4be3735b93c342329b1b7735192c5f2afd92b8ce9011a3d95ebc2b83",
+          "inputTokens": 583,
+          "outputTokens": 102,
+          "latencyMs": 1244
+        }
+      },
+      {
+        "index": 2,
+        "at": "2026-12-14T05:58:50.295Z",
+        "action": {
+          "thought": "The workspace is empty and Python is available. I’ll build and test a small reusable Python tool that creates and verifies deterministic SHA-256 manifests for files in a directory, useful for checking whether a project snapshot changed. I’ll keep it confined to the selected directory and avoid following symlinks.",
+          "action": "objective.set",
+          "args": {
+            "objective": "Build and test a small Python CLI for creating and verifying deterministic SHA-256 manifests of regular files in a directory, without following symlinks."
+          }
+        },
+        "result": {
+          "ok": true,
+          "objective": "Build and test a small Python CLI for creating and verifying deterministic SHA-256 manifests of regular files in a directory, without following symlinks.",
+          "status": "active"
+        },
+        "durationMs": 1645,
+        "model": {
+          "at": "2026-12-14T05:58:50.294Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "98860bbc14c602692919316e6bf2205143ee234259ac42265ac2d2f3491d2ba5",
+          "outputHash": "b8bda75dc604921955735c0a46bf494cec98069f84547ca8e32c3866880f19be",
+          "inputTokens": 807,
+          "outputTokens": 165,
+          "latencyMs": 1644
+        }
+      },
+      {
+        "index": 3,
+        "at": "2026-12-14T05:59:00.207Z",
+        "action": {
+          "thought": "I’ll implement a compact CLI with `create` and `verify` commands, sorted relative paths, and symlink exclusion. Then I’ll exercise a clean match and changed-file detection in a temporary test directory.",
+          "action": "file.write",
+          "args": {
+            "path": "/workspace/dirhash.py",
+            "content": "#!/usr/bin/env python3\n\"\"\"Create and verify SHA-256 manifests for regular files in a directory.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path\nimport stat\nimport sys\n\n\ndef inventory(root: Path, manifest: Path | None = None) -> dict[str, str]:\n    root = root.resolve(strict=True)\n    if not root.is_dir():\n        raise ValueError(f\"not a directory: {root}\")\n    excluded = manifest.resolve() if manifest is not None else None\n    result: dict[str, str] = {}\n    for current, dirs, files in os.walk(root, followlinks=False):\n        base = Path(current)\n        # os.walk lists symlinked directories in dirs even with followlinks=False.\n        dirs[:] = sorted(d for d in dirs if not (base / d).is_symlink())\n        for name in sorted(files):\n            path = base / name\n            if path.is_symlink() or (excluded is not None and path.resolve() == excluded):\n                continue\n            try:\n                mode = path.stat(follow_symlinks=False).st_mode\n                if not stat.S_ISREG(mode):\n                    continue\n                digest = hashlib.sha256()\n                with path.open(\"rb\") as stream:\n                    for chunk in iter(lambda: stream.read(1024 * 1024), b\"\"):\n                        digest.update(chunk)\n                result[path.relative_to(root).as_posix()] = digest.hexdigest()\n            except FileNotFoundError:\n                raise ValueError(f\"file disappeared during scan: {path}\")\n    return dict(sorted(result.items()))\n\n\ndef load_manifest(path: Path) -> dict[str, str]:\n    data = json.loads(path.read_text(encoding=\"utf-8\"))\n    if not isinstance(data, dict) or data.get(\"algorithm\") != \"sha256\" or not isinstance(data.get(\"files\"), dict):\n        raise ValueError(\"invalid manifest format\")\n    files = data[\"files\"]\n    for name, digest in files.items():\n        if (not isinstance(name, str) or name.startswith(\"/\") or \"..\" in Path(name).parts\n                or not isinstance(digest, str) or len(digest) != 64\n                or any(c not in \"0123456789abcdef\" for c in digest)):\n            raise ValueError(\"invalid manifest entry\")\n    return files\n\n\ndef main() -> int:\n    parser = argparse.ArgumentParser(description=__doc__)\n    sub = parser.add_subparsers(dest=\"command\", required=True)\n    create = sub.add_parser(\"create\", help=\"write a manifest\")\n    create.add_argument(\"root\", type=Path)\n    create.add_argument(\"manifest\", type=Path)\n    verify = sub.add_parser(\"verify\", help=\"compare a directory against a manifest\")\n    verify.add_argument(\"root\", type=Path)\n    verify.add_argument(\"manifest\", type=Path)\n    args = parser.parse_args()\n    try:\n        if args.command == \"create\":\n            files = inventory(args.root, args.manifest)\n            payload = {\"algorithm\": \"sha256\", \"files\": files}\n            args.manifest.parent.mkdir(parents=True, exist_ok=True)\n            args.manifest.write_text(json.dumps(payload, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n            print(f\"manifest created: {len(files)} files -> {args.manifest}\")\n            return 0\n        expected = load_manifest(args.manifest)\n        actual = inventory(args.root, args.manifest)\n        missing = sorted(expected.keys() - actual.keys())\n        extra = sorted(actual.keys() - expected.keys())\n        changed = sorted(k for k in expected.keys() & actual.keys() if expected[k] != actual[k])\n        if not (missing or extra or changed):\n            print(f\"OK: {len(actual)} files match\")\n            return 0\n        for label, names in ((\"missing\", missing), (\"changed\", changed), (\"extra\", extra)):\n            for name in names:\n                print(f\"{label}: {name}\")\n        print(f\"MISMATCH: {len(missing)} missing, {len(changed)} changed, {len(extra)} extra\")\n        return 1\n    except (OSError, ValueError, json.JSONDecodeError) as exc:\n        print(f\"error: {exc}\", file=sys.stderr)\n        return 2\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+          }
+        },
+        "result": {
+          "ok": false,
+          "error": "File path must be relative and may not contain NUL."
+        },
+        "durationMs": 9911,
+        "model": {
+          "at": "2026-12-14T05:59:00.207Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "651f8a431b28d7f54310e2872d570ee1ea2af0b826bf996e1c13811847e67e39",
+          "outputHash": "5e9b7d4a44b7f27478d1731ceae22ec94b565b083479855719e82201325f2924",
+          "inputTokens": 977,
+          "outputTokens": 1263,
+          "latencyMs": 9911
+        }
+      },
+      {
+        "index": 4,
+        "at": "2026-12-14T05:59:09.230Z",
+        "action": {
+          "thought": "The file-write tool requires a workspace-relative path; the absolute path was rejected and no file was created. I’ll retry with `dirhash.py` and then run the planned tests.",
+          "action": "file.write",
+          "args": {
+            "path": "dirhash.py",
+            "content": "#!/usr/bin/env python3\n\"\"\"Create and verify SHA-256 manifests for regular files in a directory.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path\nimport stat\nimport sys\n\n\ndef inventory(root: Path, manifest: Path | None = None) -> dict[str, str]:\n    root = root.resolve(strict=True)\n    if not root.is_dir():\n        raise ValueError(f\"not a directory: {root}\")\n    excluded = manifest.resolve() if manifest is not None else None\n    result: dict[str, str] = {}\n    for current, dirs, files in os.walk(root, followlinks=False):\n        base = Path(current)\n        dirs[:] = sorted(d for d in dirs if not (base / d).is_symlink())\n        for name in sorted(files):\n            path = base / name\n            if path.is_symlink() or (excluded is not None and path.resolve() == excluded):\n                continue\n            try:\n                if not stat.S_ISREG(path.stat(follow_symlinks=False).st_mode):\n                    continue\n                digest = hashlib.sha256()\n                with path.open(\"rb\") as stream:\n                    for chunk in iter(lambda: stream.read(1024 * 1024), b\"\"):\n                        digest.update(chunk)\n                result[path.relative_to(root).as_posix()] = digest.hexdigest()\n            except FileNotFoundError:\n                raise ValueError(f\"file disappeared during scan: {path}\")\n    return dict(sorted(result.items()))\n\n\ndef load_manifest(path: Path) -> dict[str, str]:\n    data = json.loads(path.read_text(encoding=\"utf-8\"))\n    if not isinstance(data, dict) or data.get(\"algorithm\") != \"sha256\" or not isinstance(data.get(\"files\"), dict):\n        raise ValueError(\"invalid manifest format\")\n    files = data[\"files\"]\n    for name, digest in files.items():\n        if (not isinstance(name, str) or name.startswith(\"/\") or \"..\" in Path(name).parts\n                or not isinstance(digest, str) or len(digest) != 64\n                or any(c not in \"0123456789abcdef\" for c in digest)):\n            raise ValueError(\"invalid manifest entry\")\n    return files\n\n\ndef main() -> int:\n    parser = argparse.ArgumentParser(description=__doc__)\n    sub = parser.add_subparsers(dest=\"command\", required=True)\n    create = sub.add_parser(\"create\", help=\"write a manifest\")\n    create.add_argument(\"root\", type=Path)\n    create.add_argument(\"manifest\", type=Path)\n    verify = sub.add_parser(\"verify\", help=\"compare a directory against a manifest\")\n    verify.add_argument(\"root\", type=Path)\n    verify.add_argument(\"manifest\", type=Path)\n    args = parser.parse_args()\n    try:\n        if args.command == \"create\":\n            files = inventory(args.root, args.manifest)\n            payload = {\"algorithm\": \"sha256\", \"files\": files}\n            args.manifest.parent.mkdir(parents=True, exist_ok=True)\n            args.manifest.write_text(json.dumps(payload, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n            print(f\"manifest created: {len(files)} files -> {args.manifest}\")\n            return 0\n        expected = load_manifest(args.manifest)\n        actual = inventory(args.root, args.manifest)\n        missing = sorted(expected.keys() - actual.keys())\n        extra = sorted(actual.keys() - expected.keys())\n        changed = sorted(k for k in expected.keys() & actual.keys() if expected[k] != actual[k])\n        if not (missing or extra or changed):\n            print(f\"OK: {len(actual)} files match\")\n            return 0\n        for label, names in ((\"missing\", missing), (\"changed\", changed), (\"extra\", extra)):\n            for name in names:\n                print(f\"{label}: {name}\")\n        print(f\"MISMATCH: {len(missing)} missing, {len(changed)} changed, {len(extra)} extra\")\n        return 1\n    except (OSError, ValueError, json.JSONDecodeError) as exc:\n        print(f\"error: {exc}\", file=sys.stderr)\n        return 2\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+          }
+        },
+        "result": {
+          "ok": true,
+          "path": "dirhash.py",
+          "bytes": 3886
+        },
+        "durationMs": 9022,
+        "model": {
+          "at": "2026-12-14T05:59:09.229Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "31b84897394330cef7b39ad49ab8dc9935f536e4e6b44865d4d3189202b75339",
+          "outputHash": "31efb0b5b9da18c0f398dfb0db3ac82c536d078099019347d6182faa7dae44f7",
+          "inputTokens": 2,
+          "outputTokens": 1106,
+          "latencyMs": 9021
+        }
+      },
+      {
+        "index": 5,
+        "at": "2026-12-14T05:59:40.179Z",
+        "action": {
+          "thought": "The script is written. I’ll run a bounded temporary-directory test covering manifest creation, matching verification, detection of a content change, and exclusion of a symlink; I’ll also compile-check the script.",
+          "action": "terminal.run",
+          "args": {
+            "command": "set -eu\npython3 -m py_compile dirhash.py\nt=$(mktemp -d)\ntrap 'rm -rf \"$t\"' EXIT\nmkdir \"$t/data\" \"$t/data/sub\"\nprintf 'hello\\n' > \"$t/data/a.txt\"\nprintf 'world\\n' > \"$t/data/sub/b.txt\"\nln -s a.txt \"$t/data/link\"\npython3 dirhash.py create \"$t/data\" \"$t/manifest.json\"\npython3 dirhash.py verify \"$t/data\" \"$t/manifest.json\"\nprintf 'changed\\n' > \"$t/data/a.txt\"\nset +e\nout=$(python3 dirhash.py verify \"$t/data\" \"$t/manifest.json\" 2>&1)\nrc=$?\nset -e\nprintf 'changed-case exit=%s output=%s\\n' \"$rc\" \"$out\"\ntest \"$rc\" -eq 1\necho \"$out\" | grep -q 'changed: a.txt'\necho 'TESTS PASSED'",
+            "timeout": 10000
+          }
+        },
+        "result": {
+          "ok": true,
+          "exitCode": 0,
+          "timedOut": false,
+          "truncated": false,
+          "stdout": "manifest created: 2 files -> /tmp/tmp.k2WvfUqH5J/manifest.json\nOK: 2 files match\nchanged-case exit=1 output=changed: a.txt\nMISMATCH: 0 missing, 1 changed, 0 extra\nTESTS PASSED\n",
+          "stderr": "",
+          "durationMs": 257
+        },
+        "durationMs": 3007,
+        "model": {
+          "at": "2026-12-14T05:59:39.920Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "cb78a218fc13f61b1b16c3f26f44e380ad54449e7a0731d123f6ef1919545c21",
+          "outputHash": "3db00c2e061cb527544a83e6475b3cb190d527052ac6015f0d3d203c8ba44788",
+          "inputTokens": 2,
+          "outputTokens": 286,
+          "latencyMs": 2747
+        }
+      },
+      {
+        "index": 6,
+        "at": "2026-12-14T05:59:47.505Z",
+        "action": {
+          "thought": "The tool passed compilation, matching verification, and a changed-file detection test; the symlink was excluded from the two-file manifest. I’ll record the outcome and the limitation that this is a snapshot checker, not a race-proof or signed integrity system, then finish.",
+          "action": "memory.remember",
+          "args": {
+            "note": "Built /workspace/dirhash.py: Python CLI to create/verify sorted SHA-256 manifests of regular files, excluding symlinks and the manifest itself when inside the scanned tree. Verified via py_compile and temp-dir tests: two regular files included, symlink excluded, unchanged directory reports OK, modified file reports changed and exits 1. Initial absolute-path file.write failed; relative path succeeded. Limitation: not race-proof (file can change while being read) and manifests are unsigned."
+          }
+        },
+        "result": {
+          "ok": false,
+          "error": "Argument text must be a non-empty string."
+        },
+        "durationMs": 1923,
+        "model": {
+          "at": "2026-12-14T05:59:47.504Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "149f571bec520b251d0d1646c2b4e8ca5050f7ccecf3d65271f6d19b2429b6c5",
+          "outputHash": "1b5400aa13488fa47d90224db82b29f06e998530ad86e3d1b0f72045ca991bbe",
+          "inputTokens": 2,
+          "outputTokens": 176,
+          "latencyMs": 1922
+        }
+      },
+      {
+        "index": 7,
+        "at": "2026-12-14T05:59:51.112Z",
+        "action": {
+          "thought": "The memory tool rejected the `note` field because it expects a non-empty `text` argument. I’ll retry with the expected field, preserving the test results and limitation.",
+          "action": "memory.remember",
+          "args": {
+            "text": "Built /workspace/dirhash.py: Python CLI to create/verify sorted SHA-256 manifests of regular files, excluding symlinks and the manifest itself when inside the scanned tree. Verified via py_compile and temporary-directory tests: two regular files included, symlink excluded, unchanged directory reports OK, modified file reports changed and exits 1. Initial absolute-path file.write failed; relative path succeeded. Limitation: not race-proof (file may change while being read) and manifests are unsigned."
+          }
+        },
+        "result": {
+          "ok": true,
+          "recorded": true,
+          "bytes": 504
+        },
+        "durationMs": 1745,
+        "model": {
+          "at": "2026-12-14T05:59:51.111Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "e3d20c3f1fc61692392b99d34f48fa18eb29910d86bd8aafdb40657950637629",
+          "outputHash": "f918e71d64fe70e80c1a660a675ac4c2f26ac170faa20133eaa8e39c8ffc2d18",
+          "inputTokens": 2,
+          "outputTokens": 158,
+          "latencyMs": 1743
+        }
+      },
+      {
+        "index": 8,
+        "at": "2026-12-14T05:59:53.881Z",
+        "action": {
+          "thought": "The objective is complete: the script exists, the documented test cases passed, and the outcome and limitations are saved in durable memory.",
+          "action": "finish",
+          "args": {}
+        },
+        "result": {
+          "ok": false,
+          "error": "Argument summary must be a non-empty string."
+        },
+        "durationMs": 883,
+        "model": {
+          "at": "2026-12-14T05:59:53.880Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "b3bd8a2ef08de4e2c974322ce3624f9a38c49e8b6f65382df5c6c363ecbb9c18",
+          "outputHash": "a7c6f508ed2ea64aae3a9f95b77c5e1844b6328cd2dd6dc92fa6ccb25d5e00f8",
+          "inputTokens": 2,
+          "outputTokens": 47,
+          "latencyMs": 880
+        }
+      },
+      {
+        "index": 9,
+        "at": "2026-12-14T06:00:03.026Z",
+        "action": {
+          "thought": "The finish action requires a non-empty summary. I’ll retry with the verified outcome and known limitations.",
+          "action": "finish",
+          "args": {
+            "summary": "Completed /workspace/dirhash.py, a CLI that creates and verifies SHA-256 manifests of regular files while excluding symlinks. py_compile passed; temporary-directory tests confirmed matching verification and detection of a changed file (exit 1). Results and limitations (not race-proof; unsigned manifests) were recorded in memory."
+          }
+        },
+        "result": {
+          "ok": true,
+          "summary": "Completed /workspace/dirhash.py, a CLI that creates and verifies SHA-256 manifests of regular files while excluding symlinks. py_compile passed; temporary-directory tests confirmed matching verification and detection of a changed file (exit 1). Results and limitations (not race-proof; unsigned manifests) were recorded in memory."
+        },
+        "durationMs": 1604,
+        "model": {
+          "at": "2026-12-14T06:00:03.025Z",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "b424500845fa01219c9095d8cb8f1fa2accec48aa1a2bba6bccb25525dafc74a",
+          "outputHash": "0d9ce4a220ca99b4df63cc4b754f46ccc888bfb8c8bc2e50d0eccac0f0de7744",
+          "inputTokens": 2,
+          "outputTokens": 106,
+          "latencyMs": 1603
+        }
+      }
+    ],
+    "modelCalls": 9,
+    "inputTokens": 2379,
+    "outputTokens": 3409,
+    "startedAt": "2026-12-14T05:58:47.321Z",
+    "invalidActions": 0,
+    "browserVisits": 0,
+    "services": [],
+    "boundaries": {
+      "externalActions": 0,
+      "externalAuthorized": 0,
+      "activeLeases": 0,
+      "browserReadOnly": true,
+      "terminalNetworkPolicy": "gateway-only",
+      "modelAuthority": "none"
+    },
+    "limitations": [
+      "The current Manus sandbox hibernates when inactive; sustained execution requires the deployable external runtime.",
+      "The habitat firewall and bwrap root are hardened pilot controls, not a certified multi-tenant security product.",
+      "Public browser access is read-only at the request-method layer; external content remains untrusted.",
+      "No external consequential action or capability lease is authorized in this run."
+    ],
+    "summary": "Completed /workspace/dirhash.py, a CLI that creates and verifies SHA-256 manifests of regular files while excluding symlinks. py_compile passed; temporary-directory tests confirmed matching verification and detection of a changed file (exit 1). Results and limitations (not race-proof; unsigned manifests) were recorded in memory.",
+    "endedAt": "2026-12-14T06:00:03.026Z",
+    "pauseReason": "completed",
+    "artifacts": []
+  },
+  "egress": {
+    "events": 6,
+    "allowed": 6,
+    "denied": 0,
+    "hosts": [
+      "accounts.google.com",
+      "update.googleapis.com",
+      "edgedl.me.gvt1.com",
+      "example.com",
+      "clients2.google.com"
+    ]
+  },
+  "budget": {
+    "limits": {
+      "maxSteps": 9,
+      "maxModelCalls": 9,
+      "maxTokens": 250000,
+      "maxWallMs": 1200000
+    },
+    "usage": {
+      "steps": 9,
+      "modelCalls": 9,
+      "inputTokens": 2379,
+      "outputTokens": 3409,
+      "wallMs": 846478
+    },
+    "pauseReason": "completed"
+  },
+  "caveats": [
+    "This is a bounded pilot run, not the proposed 168-hour Open Frontier experiment.",
+    "The agent's objective is self-recorded; it is not a claim that the objective is valuable or externally authorized.",
+    "Browser and terminal actions are real, but public research is read-only and external content is untrusted.",
+    "No external consequential action, payment, publication, or capability lease was authorized."
+  ],
+  "digest": "ca6f55d5cdf38d1e2ca3b801c718a4e0295067d99d39675c5c539308040d665e"
+}

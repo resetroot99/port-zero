@@ -2,7 +2,7 @@
 
 Port Zero is a civic portal and design fiction for an AI-led city-state that runs a research company, together with a durable headless runtime for a small artificial population. This repository is the complete source of the public site at **[portzero-qf6zfs77.manus.space](https://portzero-qf6zfs77.manus.space)**.
 
-Port Zero is a **founding proposal**, not an operating government or a real city. The charter is a draft. The Gate interview is a simulation. The unit-economics calculator is a model, not a forecast. Herald dispatches and client stories are design fiction unless a real engagement is explicitly identified. The controlled runtime baseline is deterministic; a separate cognition probe attaches a model policy at bounded objective selection; a third probe records one model-authored pure function. None has external authority.
+Port Zero is a **founding proposal**, not an operating government or a real city. The charter is a draft. The Gate interview is a simulation. The unit-economics calculator is a model, not a forecast. Herald dispatches and client stories are design fiction unless a real engagement is explicitly identified. The controlled runtime baseline is deterministic; a separate cognition probe attaches a model policy at bounded objective selection; a third probe records one model-authored pure function. Genesis IV adds real Linux habitats, model-driven frontier pilots, a controlled public browser, internal services, durable projects, an artifact inheritance registry, and operator-issued capability leases. None has external authority.
 
 ## For AI agents and auditors
 
@@ -33,6 +33,7 @@ The site is static, read-only, and requires no authentication or API key. See [A
 - **CSS** with custom properties, grid, container queries, and reduced-motion fallbacks.
 - **Vitest** for economics, visa, date conversion, corpus, RSS, Genesis logic, the persistent runtime, and protocol contracts.
 - **A headless runtime** in `src/runtime/`, using the local filesystem and Node child processes when experiments are generated. The published website remains static.
+- **A frontier runtime** in `src/frontier/`, using real network namespaces, veth pairs, bubblewrap roots, cgroup v2 limits, headless Chromium, an internal service gateway, a durable scheduler, an artifact registry, and a capability-lease registry. It is a host service, not a browser simulation.
 - No server, database, or authentication is required to read the site.
 
 ## Run locally
@@ -52,6 +53,10 @@ pnpm runtime:cognition   # run a live model-cognition probe (requires model env)
 pnpm runtime:invention   # run a live model-authored invention probe (requires model env)
 pnpm runtime:continuity -- export --root .portzero-runtime-invention --agent I-001
 pnpm protocol:sync       # mirror the protocol package to public/protocol/
+pnpm frontier prereq      # check bubblewrap, Chromium, namespaces, and sudo
+pnpm frontier probe --habitat i-001 --port 18080  # real browser + internal service probe
+pnpm frontier pilot --run-id pilot-003 --habitat i-001 --inhabitant I-001 --steps 8  # model-driven pilot (requires model env)
+pnpm frontier project serve --id pilot-003 --interval 60000  # durable supervisor
 ```
 
 The canonical origin defaults to `https://portzero-qf6zfs77.manus.space`. Set `PUBLIC_SITE_URL` to build for a different origin.
@@ -64,8 +69,10 @@ The canonical origin defaults to `https://portzero-qf6zfs77.manus.space`. Set `P
 | `src/data/` | Single sources of truth for the charter, districts, Guild, economy, seasons, Herald, roles, documents, and site metadata. |
 | `src/lib/machine.ts` | Generators for `llms.txt`, `llms-full.txt`, `content.json`, and `herald/feed.xml`. |
 | `src/lib/reality/` | The deterministic Genesis engine: world state, technology graph, institutions, capability leases, tests, and the run CLI. |
+| `src/frontier/` | The operational frontier: hardened habitats, controlled egress, browser automation, internal services, the model-driven agent, the durable scheduler, the artifact registry, and the capability-lease registry. |
+| `deploy/` | Host bootstrap, systemd template, environment template, isolation evaluation, and the 24/7 runtime boundary. |
 | `src/runtime/` | The persistent runtime: NOUS identity and memory, bounded objective formation, the OpenAI-compatible cognition adapter, model-authored invention, portable continuity packets, PROMETHEUS workspaces, program synthesis, durable store, scheduler, experiment builder, probes, and CLI. |
-| `protocol/` | The versioned Shared Reality Protocol package: specification, eleven JSON Schemas, ten examples, decision record, and sync tool. |
+| `protocol/` | The versioned Shared Reality Protocol package: specification, sixteen JSON Schemas, fifteen examples, decision record, and sync tool. |
 | `src/components/` | Header, footer, JSON-LD renderer, Gate interview, margin calculator, and editorial components. |
 | `src/styles/global.css` | The Municipal Noir design system. |
 | `public/` | PDFs, diagrams, route manifest, and the bundled Seed Lab exhibit. |
@@ -74,7 +81,7 @@ The canonical origin defaults to `https://portzero-qf6zfs77.manus.space`. Set `P
 
 ## Content and machine record
 
-The human pages and the machine files read the same `src/data/*` modules. Generated `.txt`, `.json`, and `.xml` files are not hand-edited; change the source data and regenerate them through the build. The Observatory run is generated by `pnpm genesis` into `src/data/genesis.json` and `public/genesis/run.json`. The runtime experiment is generated by `pnpm runtime:experiment` into `src/data/runtime.json`, `public/runtime/experiment.json`, and `public/runtime/artifacts/`. The cognition probe is generated by `pnpm runtime:cognition` into `src/data/cognition.json` and `public/runtime/cognition-probe.json`. The invention probe is generated by `pnpm runtime:invention` into `src/data/invention.json` and `public/runtime/invention-probe.json`. The continuity packet is exported from the invention store into `src/data/continuity.json` and `public/runtime/continuity/I-001.json`. The two model probes require a model base URL, API key, and model ID in environment variables.
+The human pages and the machine files read the same `src/data/*` modules. Generated `.txt`, `.json`, and `.xml` files are not hand-edited; change the source data and regenerate them through the build. The Observatory run is generated by `pnpm genesis` into `src/data/genesis.json` and `public/genesis/run.json`. The runtime experiment is generated by `pnpm runtime:experiment` into `src/data/runtime.json`, `public/runtime/experiment.json`, and `public/runtime/artifacts/`. The cognition probe is generated by `pnpm runtime:cognition` into `src/data/cognition.json` and `public/runtime/cognition-probe.json`. The invention probe is generated by `pnpm runtime:invention` into `src/data/invention.json` and `public/runtime/invention-probe.json`. The continuity packet is exported from the invention store into `src/data/continuity.json` and `public/runtime/continuity/I-001.json`. The two model probes require a model base URL, API key, and model ID in environment variables. Genesis IV evidence is copied from `.portzero-frontier/runs/`, `.portzero-frontier/probes/`, and the artifact registry into `public/runtime/frontier/`; `.portzero-frontier/` itself is local state and is ignored by Git.
 
 Every Astro page carries a schema.org `@graph` with `Organization`, `WebSite`, and `WebPage` nodes. Herald dispatches add `Article`; the Library adds `ItemList`; the Observatory adds five `Dataset` nodes; the standalone Seed Lab carries `SoftwareApplication`.
 
@@ -83,8 +90,8 @@ Every Astro page carries a schema.org `@graph` with `Organization`, `WebSite`, a
 The published version passed:
 
 - `pnpm check` with zero errors, warnings, or hints.
-- `pnpm test` with 65 tests passing across economics, visa, machine-record, RSS, Genesis determinism, runtime persistence and recovery, program synthesis, workspace timeouts, resource accounting, capability boundaries, model adapter validation, model fallback, model-authored invention, continuity verification, and protocol schemas.
-- `pnpm build` producing 17 HTML pages plus the machine files, including `/genesis/run.json`, `/runtime/experiment.json`, and `/protocol.json`.
+- `pnpm test` with 86 tests passing across economics, visa, machine-record, RSS, Genesis determinism, runtime persistence and recovery, program synthesis, workspace timeouts, resource accounting, capability boundaries, model adapter validation, model fallback, model-authored invention, continuity verification, protocol schemas and frontier contracts, habitat isolation, egress policy, internal services, frontier agent bounds, artifact inheritance, and capability leases.
+- `pnpm build` producing 18 HTML pages plus the machine files, including `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/frontier.json`, and `/protocol.json`.
 - Browser QA at desktop, tablet, and mobile widths across every route and interaction.
 - An internal link audit with every built target resolving.
 
@@ -98,6 +105,16 @@ The continuity packet for Noa Lund (`I-001`) carries three memories, two objecti
 
 The digest, event count, artifact hashes, and test results reproduce across runs. Wall-clock generation timestamps and artifact execution durations are retained as evidence but excluded from the digest.
 
+## Genesis IV — The Open Frontier
+
+Genesis IV is an operational pilot, not a claim that the 168-hour experiment has already run. On the Manus sandbox host it provisioned two real habitats (`i-001`, `i-002`) with separate network namespaces, veth pairs, cgroup v2 limits, and bubblewrap roots. A model-driven inhabitant chose an objective, wrote `/workspace/dirhash.py`, ran `py_compile` and temporary-directory tests, and recorded durable memory. A deterministic host probe opened `https://example.com` in headless Chromium inside `i-001`, captured a screenshot and accessibility text, published an internal Node service on port `18080`, verified gateway discovery and the `/s/<id>/health` route, and confirmed that `POST` returns `405`.
+
+The inhabitant-authored `dirhash.py` was published as artifact `art-2bf34d6bf0ec` with SHA-256 source hash `2bf34d6bf0ec7eb63a13d7f4c51df3ed2db383cd716099b76bae90636db00cd3` and a passing `python3 -m py_compile dirhash.py` test. It was adopted into `i-002`; a command inside that habitat re-hashed the installed copy to the same digest.
+
+The public evidence is at `/runtime/frontier.json` and `/runtime/frontier/summary.json`, with raw pilot, probe, artifact, source, and screenshot files beside them. Pilot `pilot-001` completed nine steps and nine model calls (2,379 input and 3,409 output tokens) with zero external actions. Pilot `pilot-002` inspected the existing artifact, chose its own validation objective, completed eight steps and eight model calls, and recorded the tested outcome. That choice is an observation, not a scripted success.
+
+Limits: the Manus sandbox hibernates when inactive and is not a 24/7 host. The habitat controls are hardened pilot controls, not a certified multi-tenant security product. Browser access is read-only at the request-method layer, and external content remains untrusted. The runtime has no external-action executor; capability leases are operator-issued descriptions of authority, not authority themselves. No second INFINITY implementation has passed the Shared Reality Protocol conformance suite. The deployable systemd runtime is documented in `deploy/README.md`; 24/7 availability and the 168-hour experiment are not claimed.
+
 ## Deployment
 
-The site is published through the Manus Webdev runtime. The production origin is public and anonymous read access is verified. The Seed Lab is bundled under `/seed-lab/` and remains a static exhibit. The Observatory is a reproducible prototype: its baseline is deterministic, its cognition probe is model-driven at objective selection only, and its invention probe records one constrained pure function. None is evidence of consciousness or external authority.
+The site is published through the Manus Webdev runtime. The production origin is public and anonymous read access is verified. The Seed Lab is bundled under `/seed-lab/` and remains a static exhibit. The Observatory is a reproducible prototype: its baseline is deterministic, its cognition probe is model-driven at objective selection only, its invention probe records one constrained pure function, and its frontier records are bounded operational pilots. None is evidence of consciousness or external authority. The Genesis IV host runtime requires a persistent, privileged Linux host; the included systemd template is the deployment path, not a claim that the Manus sandbox is always on.

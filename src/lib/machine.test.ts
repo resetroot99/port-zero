@@ -65,6 +65,12 @@ describe("buildContentPayload", () => {
     expect(payload.continuity.capabilities).toHaveLength(4);
     expect(payload.continuity.artifacts).toHaveLength(1);
     expect(payload.continuity.checksum).toMatch(/^[a-f0-9]{64}$/);
+    expect(payload.pages.some((page) => page.path === "/frontier/")).toBe(true);
+    expect(payload.frontier.pilots).toHaveLength(2);
+    expect(payload.frontier.pilots[0]?.status).toBe("completed");
+    expect(payload.frontier.pilots[0]?.steps).toBe(9);
+    expect(payload.frontier.capabilityProbe.browser.status).toBe(200);
+    expect(payload.frontier.boundaries.externalActions).toBe(0);
     expect(payload.protocol.status).toBe("proposed-for-review");
   });
 
@@ -79,6 +85,8 @@ describe("buildContentPayload", () => {
     expect(payload.machine.inventionProbe).toBe(`${site}/runtime/invention-probe.json`);
     expect(payload.machine.continuityPacket).toBe(`${site}/runtime/continuity/I-001.json`);
     expect(payload.machine.runtimeArtifacts).toBe(`${site}/runtime/artifacts/manifest.json`);
+    expect(payload.machine.frontierSummary).toBe(`${site}/runtime/frontier.json`);
+    expect(payload.machine.frontierEvidence).toBe(`${site}/runtime/frontier/summary.json`);
     expect(payload.machine.protocolManifest).toBe(`${site}/protocol.json`);
     expect(payload.machine.protocolPackage).toBe(`${site}/protocol/README.md`);
     expect(payload.machine.sourceRepository).toBe("https://github.com/resetroot99/port-zero");

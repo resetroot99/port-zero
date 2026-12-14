@@ -1,0 +1,47 @@
+{
+  "format": "portzero.frontier-artifact/1",
+  "version": "0.1.0",
+  "id": "art-0123456789ab",
+  "name": "dirhash",
+  "description": "Deterministic SHA-256 manifests for regular files without following symlinks.",
+  "habitatId": "i-001",
+  "inhabitantId": "I-001",
+  "createdAt": "2026-12-14T05:59:40.000Z",
+  "updatedAt": "2026-12-14T06:00:00.000Z",
+  "sourcePath": "dirhash.py",
+  "entrypoint": "dirhash.py",
+  "language": "python",
+  "sourceHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "bytes": 3886,
+  "dependencies": [],
+  "permissions": {
+    "network": "none",
+    "filesystem": "workspace",
+    "externalActions": false
+  },
+  "tests": [
+    {
+      "command": "python3 -m py_compile dirhash.py",
+      "exitCode": 0,
+      "passed": true,
+      "output": "",
+      "ranAt": "2026-12-14T05:59:40.000Z",
+      "durationMs": 120
+    }
+  ],
+  "status": "validated",
+  "lineage": [],
+  "adoptions": [
+    {
+      "habitatId": "i-002",
+      "inhabitantId": "I-002",
+      "adoptedAt": "2026-12-14T06:00:00.000Z",
+      "installedPath": "/var/lib/portzero/shared/artifacts/art-0123456789ab/dirhash.py"
+    }
+  ],
+  "resourceRequirements": {
+    "runtime": "python3",
+    "memoryBytes": 33554432,
+    "notes": "Streams files in 1 MiB chunks; no network access required."
+  }
+}

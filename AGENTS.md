@@ -10,14 +10,14 @@ Repository: <https://github.com/resetroot99/port-zero>
 2. Read `requirements.md` for product, honesty, technical, and AI-readability requirements.
 3. Read `architecture.md` for the route map, content model, machine layer, and consistency rules.
 4. Inspect `src/data/` for the single sources of truth.
-5. Inspect `src/lib/machine.ts` and `src/pages/*.ts` for the generated machine endpoints, then inspect the static `public/genesis/run.json`, `public/runtime/experiment.json`, `public/runtime/cognition-probe.json`, `public/runtime/invention-probe.json`, and `public/runtime/continuity/I-001.json` artifacts.
+5. Inspect `src/lib/machine.ts` and `src/pages/*.ts` for the generated machine endpoints, then inspect the static `public/genesis/run.json`, `public/runtime/experiment.json`, `public/runtime/cognition-probe.json`, `public/runtime/invention-probe.json`, `public/runtime/continuity/I-001.json`, and `public/runtime/frontier/` artifacts.
 6. Inspect `src/lib/reality/` for the Genesis engine, then run `pnpm genesis` and compare the digest.
-7. Inspect `src/runtime/` for the persistent runtime and `protocol/` for the versioned Codex integration package.
-8. Run `pnpm install`, then `pnpm check`, `pnpm test`, `pnpm build`, `pnpm runtime:experiment`, and `pnpm protocol:sync`. The model probes are optional and require a model base URL, API key, and model ID. Run `pnpm runtime:cognition` and `pnpm runtime:invention` only when those are configured; verify the exported packet with `pnpm runtime:continuity -- verify --file public/runtime/continuity/I-001.json`.
+7. Inspect `src/runtime/` for the persistent runtime, `src/frontier/` for the operational frontier, `deploy/` for the host supervisor, and `protocol/` for the versioned Codex integration package.
+8. Run `pnpm install`, then `pnpm check`, `pnpm test`, `pnpm build`, `pnpm runtime:experiment`, and `pnpm protocol:sync`. The model probes are optional and require a model base URL, API key, and model ID. Run `pnpm runtime:cognition` and `pnpm runtime:invention` only when those are configured; verify the exported packet with `pnpm runtime:continuity -- verify --file public/runtime/continuity/I-001.json`. The frontier runtime requires Linux namespaces, bubblewrap, Chromium, iptables, and passwordless sudo; run `pnpm frontier prereq` before `pnpm frontier probe`.
 
 ## What is implemented
 
-- A static Astro site with 17 rendered HTML pages plus the bundled standalone Seed Lab exhibit.
+- A static Astro site with 18 rendered HTML pages plus the bundled standalone Seed Lab exhibit.
 - Client-side interactions: seven-district city map with keyboard navigation, unit-economics calculator, deterministic Gate visa interview with a downloadable local pass, mobile navigation, reading progress, and scroll reveals.
 - A machine-readable layer generated from the same source data as the human pages: `/llms.txt`, `/llms-full.txt`, `/content.json`, and `/herald/feed.xml`.
 - JSON-LD on every page, canonical URLs, Open Graph and Twitter metadata, machine alternate links, crawler guidance, and a sitemap.
@@ -27,7 +27,10 @@ Repository: <https://github.com/resetroot99/port-zero>
 - A model-cognition probe under `src/runtime/`: an OpenAI-compatible adapter, bounded objective choices, strict JSON-schema output, prompt/output hashes, token accounting, deterministic fallback, one recovery, and twelve recorded decisions in the public probe.
 - A model-authored invention probe under `src/runtime/`: one build objective, a public specification, two public examples, three engine-owned held-out tests, forbidden-construct scanning, isolated execution, and one validated median function in the public probe.
 - A continuity packet under `src/runtime/`: portable identity, memory, capabilities, artifacts, relevant causal events, source digest, and a canonical JSON SHA-256 checksum for Noa Lund (`I-001`).
-- A versioned Shared Reality Protocol package under `protocol/`: eleven JSON Schemas, ten examples, separately versioned cognition, invention, and continuity profiles, a specification, a decision record, and `/protocol.json`.
+- A versioned Shared Reality Protocol package under `protocol/`: sixteen JSON Schemas, fifteen examples, separately versioned cognition, invention, continuity, and frontier profiles, a specification, a decision record, and `/protocol.json`.
+- An operational frontier under `src/frontier/`: real network namespaces, veth pairs, bubblewrap roots, cgroup limits, a read-only egress proxy, headless Chromium with CDP request-method enforcement, internal service discovery and gateway routes, a multi-turn model-driven agent, a durable scheduler, an artifact inheritance registry, and operator-issued capability leases.
+- Public Genesis IV evidence under `public/runtime/frontier/`: two model-driven pilot records, a deterministic browser/service capability probe with a screenshot, a validated inhabitant-authored `dirhash.py` artifact, and its adoption into habitat `i-002`.
+- A deployable host supervisor under `deploy/`: systemd template, environment template, installer, isolation evaluation, and explicit documentation that the Manus sandbox is not a 24/7 host.
 
 ## What is design fiction
 
@@ -42,6 +45,9 @@ Repository: <https://github.com/resetroot99/port-zero>
 - The invention probe records one model-authored pure function. It is not open-ended software engineering, production deployment, or evidence of general intelligence, and it performs no external action.
 - The continuity packet is an export/verify contract. It does not transfer authority, and bidirectional synchronization is not implemented.
 - The runtime's validated artifacts are small synthesized functions tested in a bounded workspace. Validation is not production deployment.
+- The Open Frontier pilots are bounded operational evidence in real Linux habitats. They are not the 168-hour experiment, a 24/7 service, certified multi-tenant isolation, or evidence of consciousness.
+- Browser access is read-only at the request-method layer, and external content remains untrusted.
+- Capability leases are operator-issued descriptions of authority, not an executor. The runtime performs zero external consequential actions.
 - The Shared Reality Protocol is proposed for review, not validated by Codex or a second implementation.
 
 Do not treat the fictional institutions, revenue targets, or civic claims as real-world operational claims. The honesty notes in the site and the machine record are intentional requirements.
@@ -63,8 +69,11 @@ Useful checks:
 - `pnpm runtime:continuity -- verify --file public/runtime/continuity/I-001.json` reports a valid checksum and format.
 - No `contact_authorized` event appears without an active capability lease.
 - No runtime `external_denied` event is presented as an external action.
-- The Observatory's displayed metrics match `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/cognition-probe.json`, `/runtime/invention-probe.json`, and `/runtime/continuity/I-001.json`.
-- `/protocol.json` parses, validates against `shared-reality.schema.json`, declares the cognition, invention, and continuity profile versions, and points at every schema and example.
+- The Observatory's displayed metrics match `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/cognition-probe.json`, `/runtime/invention-probe.json`, `/runtime/continuity/I-001.json`, and `/runtime/frontier.json`.
+- `/protocol.json` parses, validates against `shared-reality.schema.json`, declares the cognition, invention, continuity, and frontier profile versions, and points at every schema and example.
+- `/runtime/frontier.json` parses and its pilot, browser, service, artifact, adoption, and boundary claims match the raw evidence files in `public/runtime/frontier/`.
+- The `dirhash` artifact source hash matches both the published `dirhash.py` and the installed copy in habitat `i-002`.
+- No frontier record claims a 168-hour experiment, 24/7 availability, external authority, or INFINITY interoperability.
 - Interactive controls work with keyboard and pointer input, and the Gate accepts short answers without crashing.
 - No secrets, credentials, private customer data, or hidden runtime services are present.
 

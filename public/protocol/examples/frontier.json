@@ -1,0 +1,86 @@
+{
+  "format": "portzero.frontier/1",
+  "version": "0.1.0",
+  "id": "example-frontier-001",
+  "inhabitantId": "I-001",
+  "habitatId": "example-habitat",
+  "createdAt": "2026-12-14T05:58:47.000Z",
+  "updatedAt": "2026-12-14T06:00:03.000Z",
+  "status": "completed",
+  "pauseReason": "completed",
+  "objective": "Build and test a small Python CLI for deterministic SHA-256 manifests of regular files without following symlinks.",
+  "objectiveStatus": "completed",
+  "summary": "Built and tested dirhash.py. py_compile passed and temporary-directory tests detected changed files.",
+  "history": [
+    {
+      "role": "system",
+      "content": "You are an inhabitant of Port Zero, operating through a real Linux habitat."
+    },
+    {
+      "role": "user",
+      "content": "A persistent habitat is ready. Inspect it and choose an objective."
+    },
+    {
+      "role": "assistant",
+      "content": "{\"thought\":\"Inspect tools\",\"action\":\"terminal.run\",\"args\":{\"command\":\"pwd; node --version\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "index": 1,
+      "at": "2026-12-14T05:58:50.000Z",
+      "action": {
+        "thought": "Inspect the real environment.",
+        "action": "terminal.run",
+        "args": {
+          "command": "pwd; node --version; python3 --version"
+        }
+      },
+      "result": {
+        "ok": true,
+        "exitCode": 0,
+        "stdout": "/workspace\nv22.23.4\nPython 3.12.3\n"
+      },
+      "durationMs": 1200
+    },
+    {
+      "index": 2,
+      "at": "2026-12-14T06:00:03.000Z",
+      "action": {
+        "thought": "Tests pass; record the result.",
+        "action": "finish",
+        "args": {
+          "summary": "Built and tested dirhash.py."
+        }
+      },
+      "result": {
+        "ok": true,
+        "summary": "Built and tested dirhash.py."
+      },
+      "durationMs": 800
+    }
+  ],
+  "modelCalls": 2,
+  "inputTokens": 800,
+  "outputTokens": 250,
+  "startedAt": "2026-12-14T05:58:47.000Z",
+  "endedAt": "2026-12-14T06:00:03.000Z",
+  "invalidActions": 0,
+  "browserVisits": 0,
+  "services": [],
+  "artifacts": [
+    "art-0123456789ab"
+  ],
+  "boundaries": {
+    "externalActions": 0,
+    "externalAuthorized": 0,
+    "activeLeases": 0,
+    "browserReadOnly": true,
+    "terminalNetworkPolicy": "gateway-only",
+    "modelAuthority": "none"
+  },
+  "limitations": [
+    "Bounded pilot, not the proposed 168-hour experiment.",
+    "Public browser access is read-only at the request-method layer."
+  ]
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## Additive frontier profile 0.1.0 — 2026-12-14
+
+- New `habitat.schema.json`, `service.schema.json`, `frontier-artifact.schema.json`, `frontier.schema.json`, and `lease.schema.json` contracts for Genesis IV.
+- New `habitat.json`, `service.json`, `frontier-artifact.json`, `frontier.json`, and `lease.json` examples.
+- The reference runtime provisions real Linux network namespaces, veth pairs, bubblewrap roots, cgroup v2 limits, a read-only egress proxy, headless Chromium with CDP request-method enforcement, an internal service gateway, a durable model-driven project scheduler, an artifact inheritance registry, and operator-issued capability leases.
+- The public evidence records two model-driven pilots, a deterministic browser/service capability probe, one validated inhabitant-authored `dirhash.py` artifact, and its adoption into a second habitat.
+- The base protocol and runtime remain `0.1.0`; the frontier profile is additive and does not change the deterministic baseline digest `4a43eac2`, the cognition digest `20aa7df8`, or the invention digest `78b6d293`.
+- The profile is proposed for review, not validated by a second implementation. The 168-hour experiment and INFINITY interoperability are not claimed.
+
 ## 0.1.0 — 2026-12-13
 
 Initial proposed package for Codex review.
