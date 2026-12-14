@@ -3643,6 +3643,13 @@ p {
   white-space: nowrap;
 }
 
+.genesis-banner__digest {
+  padding-left: 0.65rem;
+  border-left: 1px solid var(--line-strong);
+  color: var(--paper-dim);
+  font-size: 0.58rem;
+}
+
 .genesis-metrics {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -4120,6 +4127,11 @@ p {
   .genesis-banner {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .genesis-banner__status {
+    flex-wrap: wrap;
+    white-space: normal;
   }
 
   .genesis-metrics {
