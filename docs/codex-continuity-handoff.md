@@ -122,3 +122,9 @@ A non-loopback provider must declare a positive input or output price per millio
 - `node --test integration/infinity/spikes/infinity-authority/port-zero.test.mjs`: 4/4 passing against the published historical packet.
 - `pnpm continuum migration verify`: archive checksum, manifest, event chain, identities, and no-reset checks passed.
 - `pnpm continuum capsule verify`: projection and archive matched; 33 events, knowledge ledger verified, workspace source hashes present.
+
+## Restore drill and checker result
+
+The archive was restored to a disposable root and reopened with the real `ContinuumStore`. The restored state contained both inhabitants, 33 events, one message, and the same event head. A token rotation was then performed on that disposable copy: `I-001` still authenticated, retained the name `Noa Lund`, `createdAt` `2026-12-14T07:43:08.559Z`, habitat `i-001`, and budget `budget-I-001`; the store reopened with 34 events and a valid chain. No new inhabitant was created.
+
+`deploy/local/check-first-contact.ts` was also exercised against a synthetic before/after snapshot that used the INFINITY relay reply path, a post-departure project step, and a validated artifact with a matching source hash. The checker returned `recordChecksPassed: true`. This proves the checker's mechanics, not a real first contact; no human has yet entered, left, returned, or observed independently completed work.
