@@ -13,6 +13,7 @@ import { modelOptionsFromEnv } from "../runtime/model";
 import { ContinuumControlPlane } from "./control-plane";
 import { runConformance } from "./conformance";
 import { InternalDns } from "./dns";
+import { answerInfinityMail } from "./infinity-mail";
 import { ModelGateway, type ModelProvider } from "./model-gateway";
 import {
   defaultMigrationOutput,
@@ -292,6 +293,16 @@ async function serve(): Promise<void> {
   const srpToken = stringArg("srp-token", process.env.PORTZERO_SRP_TOKEN ?? "");
   const providers = buildProviders(process.env);
   const modelGateway = new ModelGateway(store, providers);
+  const mailTraveler = process.env.PORTZERO_INFINITY_TRAVELER_ID;
+  const mailInhabitant = process.env.PORTZERO_INFINITY_INHABITANT_ID || "I-001";
+  const modelMail = process.env.PORTZERO_INFINITY_MODEL_MAIL === "true";
+  if (modelMail && (!mailTraveler || mailTraveler === mailInhabitant || !providers.some((provider) => provider.capabilities.includes("mail")))) {
+    throw new Error("Model mail requires a paired relay and a provider explicitly enabled for the mail capability.");
+  }
+  if (modelMail && mailTraveler) {
+    if (store.getInhabitant(mailTraveler).status !== "paused") throw new Error("Model mail requires a paused relay.");
+    store.getInhabitant(mailInhabitant);
+  }
   const egress = new EgressGateway({
     host: manager.gatewayAddress,
     port: manager.egressPort,
@@ -360,9 +371,20 @@ async function serve(): Promise<void> {
     artifacts: () => artifacts.list().length,
     activeLeases: () => leases.active().length,
     projectsFallback: () => publicProjectsFromDisk(manager.root),
+    afterCycle: modelMail && mailTraveler ? async () => {
+      try {
+        await answerInfinityMail({
+          store, gateway: modelGateway, traveler: mailTraveler, inhabitant: mailInhabitant, projects: supervisor.world().projects,
+        });
+      } catch (error) {
+        console.error("INFINITY mail remains pending:", error instanceof Error ? error.name : "unknown error");
+      }
+    } : undefined,
   });
   const controlPlane = new ContinuumControlPlane({
     store,
+    infinityTravelerId: process.env.PORTZERO_INFINITY_TRAVELER_ID,
+    infinityInhabitantId: process.env.PORTZERO_INFINITY_INHABITANT_ID,
     world: () => supervisor.world(),
     supervisorStatus: () => supervisor.status(),
     services: registry,
@@ -432,8 +454,26 @@ async function serve(): Promise<void> {
   });
 }
 
+async function observe(): Promise<void> {
+  const store = storeFromOptions();
+  const processStartedAt = new Date().toISOString();
+  const control = new ContinuumControlPlane({
+    store,
+    world: () => store.publicWorld({
+      host: hostname(), processStartedAt, supervisor: "stopped", projects: publicProjectsFromDisk(frontierRoot()),
+      services: 0, artifacts: 0, externalActions: 0, externalAuthorized: 0, activeLeases: 0,
+    }),
+    supervisorStatus: () => ({ running: false, mode: "observation-only" }),
+    host: "127.0.0.1", port: numberArg("control-port", 8787), readOnly: true,
+  });
+  const address = await control.start();
+  console.log(`Port Zero observation-only service at http://127.0.0.1:${address.port}`);
+  for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => void control.stop());
+}
+
 async function main(): Promise<void> {
   const command = args[0] ?? "status";
+  if (command === "observe") return observe();
   if (command === "init") {
     const store = storeFromOptions();
     print({ ok: true, root: store.root, state: store.stateView, inhabitants: store.listInhabitants().length, note: "No habitat is provisioned by init. Run serve to provision the configured identities." });
@@ -447,6 +487,7 @@ async function main(): Promise<void> {
         id: stringArg("id", "") || undefined,
         name: stringArg("name", "Unnamed inhabitant"),
         habitatId: stringArg("habitat", "i-001"),
+        paused: flag("paused"),
         model: {
           provider: stringArg("model-provider", process.env.PORTZERO_MODEL_PROVIDER ?? "openai-compatible"),
           model: stringArg("model", process.env.PORTZERO_MODEL_ID ?? "unspecified"),

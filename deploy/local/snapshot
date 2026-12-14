@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+usage() { echo "$0 save PACK PORTZERO_STATE INFINITY_STATE | restore PACK NEW_EMPTY_PATH" >&2; exit 2; }
+mode="${1:-}"
+pack="$(realpath -m -- "${2:?Specify a snapshot directory}")"
+case "$mode" in
+  save)
+    [[ $# -eq 4 ]] || usage
+    pz="$(realpath -- "$3")"
+    infinity="$(realpath -- "$4")"
+    [[ "$pz" != "$infinity" && -d "$pz" && -d "$infinity" && ! -e "$pack" ]] || usage
+    [[ "$pack/" != "$pz/"* && "$pack/" != "$infinity/"* ]] || usage
+    if [[ $(cat /proc/1/comm 2>/dev/null) == systemd ]]; then
+      for service in portzero-continuum.service infinity.service; do
+        if systemctl is-active --quiet "$service"; then
+          echo "Stop $service and any other state writers before taking this snapshot." >&2
+          exit 1
+        fi
+      done
+    elif [[ ${INFINITY_WRITERS_STOPPED:-} != 1 ]]; then
+      echo "On a non-systemd Linux host, stop all state writers and set INFINITY_WRITERS_STOPPED=1." >&2
+      exit 1
+    fi
+    temp="$(mktemp -d "$(dirname -- "$pack")/.infinity-pack.XXXXXX")"
+    trap 'rm -rf -- "$temp"' EXIT
+    tar --exclude='*.sock' -czf "$temp/portzero.tar.gz" -C "$pz" .
+    tar --exclude='*.sock' -czf "$temp/infinity.tar.gz" -C "$infinity" .
+    git -C "$(dirname "$0")" rev-parse HEAD > "$temp/revision.txt"
+    (cd "$temp" && sha256sum portzero.tar.gz infinity.tar.gz revision.txt > SHA256SUMS)
+    mv -T --no-clobber -- "$temp" "$pack"
+    [[ ! -e "$temp" ]]
+    ;;
+  restore)
+    [[ $# -eq 3 && -d "$pack" ]] || usage
+    destination="$(realpath -m -- "$3")"
+    [[ ! -e "$destination" ]] || usage
+    (cd "$pack" && sha256sum --strict -c SHA256SUMS)
+    temp="$(mktemp -d "$(dirname -- "$destination")/.infinity-restore.XXXXXX")"
+    trap 'rm -rf -- "$temp"' EXIT
+    mkdir "$temp/portzero" "$temp/infinity"
+    tar -xzf "$pack/portzero.tar.gz" -C "$temp/portzero" --no-same-owner
+    tar -xzf "$pack/infinity.tar.gz" -C "$temp/infinity" --no-same-owner
+    cp "$pack/revision.txt" "$temp/revision.txt"
+    mv -T --no-clobber -- "$temp" "$destination"
+    [[ ! -e "$temp" ]]
+    ;;
+  *) usage ;;
+esac

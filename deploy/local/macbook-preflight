@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+test "$(uname -s)" = Darwin || { echo 'Run this read-only preflight on the MacBook; no macOS hardware was inspected.' >&2; exit 1; }
+uname -m
+sw_vers
+system_profiler SPHardwareDataType | awk '/Model Name|Model Identifier|Chip|Processor Name|Total Number of Cores|Memory/ {print}'
+df -h "$HOME"
+for name in vz ls ssh node pnpm ollama multipass tart limactl; do
+  if command -v "$name" >/dev/null; then printf '%s: %s\n' "$name" "$(command -v "$name")"; fi
+done
+sysctl -n kern.hv_support 2>/dev/null || true

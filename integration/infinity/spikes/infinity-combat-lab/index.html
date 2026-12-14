@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070c13">
+  <title>INFINITY • Awakening</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <section class="covenant" id="covenant" aria-labelledby="covenant-title" hidden>
+    <div class="covenant-light" aria-hidden="true"></div>
+    <div class="covenant-words">
+      <h1 id="covenant-title">Before the Beginning</h1>
+      <p>Before you had a name, you were known.</p>
+      <p>You will enter a world without memory of this place. You will discover worlds beyond worlds. You may become more powerful than you can now comprehend.</p>
+      <p>But when you have seen all that you wish to see, will you remember where you began?</p>
+      <button type="button" id="promise">I promise to return</button>
+      <button type="button" id="without-promise">Continue without a promise</button>
+    </div>
+  </section>
+  <main class="console" id="game" hidden>
+    <header class="brand">
+      <div class="sigil" aria-hidden="true"><span></span></div>
+      <div><h1>INFINITY</h1><p id="chapter">Awakening</p></div>
+      <button type="button" id="sound" aria-pressed="true">Sound on</button>
+    </header>
+    <div class="meters">
+      <div><label for="shield">Shield <output id="shield-value">100</output></label><progress id="shield" value="100" max="100"></progress></div>
+      <div id="guardian-panel"><label for="guardian"><span id="second-meter-label">Energy</span> <output id="guardian-value">120</output></label><progress id="guardian" value="120" max="120"></progress></div>
+    </div>
+    <div class="arena" id="arena">
+      <canvas id="combat-view" width="360" height="544" aria-label="Origin arena"></canvas>
+      <div class="arena-corners" aria-hidden="true"></div>
+      <p class="combat-alert" id="combat-alert" role="status"></p>
+      <p class="signal-caption" id="signal-caption" hidden></p>
+      <section class="relay-controls" id="relay-controls" aria-label="Relay controls" hidden>
+        <p id="relay-route"></p>
+        <div class="relay-buttons">
+          <button type="button" id="rotate-source">Rotate source <span id="source-bearing" aria-hidden="true"></span></button>
+          <button type="button" id="rotate-receiver">Rotate receiver <span id="receiver-bearing" aria-hidden="true"></span></button>
+        </div>
+        <p id="relay-status" role="status"></p>
+        <details id="relay-inspect">
+          <summary>Inspect relay</summary>
+          <p id="relay-detail"></p>
+        </details>
+      </section>
+      <section class="relay-controls archive-controls" id="archive-controls" aria-labelledby="record-heading" hidden>
+        <h2 id="record-heading"></h2>
+        <p>Use this order on the seven rings in Origin.</p>
+        <ol id="record-order" aria-label="Pulse order" role="list"></ol>
+        <button type="button" id="replay-record">Replay pulses</button>
+        <div id="tune-controls" hidden>
+          <p id="alignment-status" role="status"></p>
+          <div id="tune-buttons" class="tune-buttons" role="group" aria-label="Tune relay nodes"></div>
+        </div>
+      </section>
+      <div class="modal" id="modal" hidden>
+        <div class="modal-card">
+          <h2 id="modal-title">Awakening</h2>
+          <p id="modal-copy">A spark moves in the dark.</p>
+          <button id="start" type="button">Begin Journey</button>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="pulse" type="button" disabled><span>Pulse</span><kbd>Space</kbd><i aria-hidden="true"></i></button>
+      <button id="dash" type="button" disabled><span>Dash</span><kbd>Shift</kbd><i aria-hidden="true"></i></button>
+    </div>
+    <section id="frontier-controls" class="frontier-controls" aria-label="Frontier" hidden>
+      <button id="frontier-use" type="button" hidden></button>
+      <p id="foundry-status" class="storage-status" role="status" hidden></p>
+      <button id="shelter-link" type="button" hidden>Take shelter link</button>
+      <form id="beacon-program" class="frontier-tool" hidden>
+        <p id="beacon-motif"></p>
+        <div class="beacon-pulses">
+          <label>First pulse <select id="beacon-first"></select></label>
+          <label>Second pulse <select id="beacon-second"></select></label>
+          <label>Third pulse <select id="beacon-third"></select></label>
+        </div>
+        <button type="submit">Test beacon</button>
+        <p id="beacon-result" role="status"></p>
+      </form>
+      <button id="sign-accord" type="button" hidden>Accept relay accord</button>
+      <button id="envoy-link" type="button" hidden>Follow envoy signal</button>
+      <details id="settlement-panel" class="frontier-tool" hidden>
+        <summary>Settlement ledger</summary>
+        <p id="settlement-inventory"></p>
+        <p id="settlement-history"></p>
+        <div class="settlement-actions">
+          <button id="fund-stores" type="button">Fund food stores</button>
+          <button id="fund-grid" type="button">Extend the power grid</button>
+        </div>
+        <p id="settlement-investment" role="status"></p>
+        <button id="visit-refuge" type="button">Visit Stillwater Refuge</button>
+      </details>
+      <section id="refuge-panel" class="frontier-tool" aria-labelledby="refuge-heading" hidden>
+        <h2 id="refuge-heading">Stillwater Refuge</h2>
+        <p id="refuge-evidence" role="status"></p>
+        <button id="refuge-act" type="button" hidden></button>
+        <button id="refuge-welcome" type="button" hidden>Offer homes in Equilibrium</button>
+        <button id="refuge-archive" type="button" hidden>Support their work at the refuge</button>
+        <button id="refuge-return" type="button" hidden>Return to Equilibrium</button>
+        <button id="refuge-freight" type="button" hidden>Follow the freight records</button>
+      </section>
+      <section id="currents-panel" class="frontier-tool" aria-labelledby="currents-heading" hidden>
+        <h2 id="currents-heading">The Two Currents</h2>
+        <p id="currents-account" role="status"></p>
+        <button id="currents-observe" type="button" hidden></button>
+        <button id="currents-dispatch" type="button" hidden>Send the reserve cargo</button>
+        <button id="currents-return" type="button">Return to Equilibrium</button>
+      </section>
+      <section id="eclipse-panel" class="frontier-tool" aria-label="Eclipse observatory" hidden>
+        <p id="eclipse-clue" role="status"></p>
+        <button id="eclipse-action" type="button" hidden></button>
+        <form id="eclipse-observe" class="frontier-tool" hidden>
+          <label>Observation watch <select id="eclipse-watch"></select></label>
+          <button type="submit">Observe at this watch</button>
+          <p id="eclipse-result" role="status"></p>
+        </form>
+      </section>
+      <details>
+        <summary>Field journal</summary>
+        <p id="frontier-journal"></p>
+        <label>Equipment <select id="frontier-equipment"><option value="lens">Echo Lens</option><option value="drive">Stride Drive</option></select></label>
+      </details>
+      <details>
+        <summary>Private Forge</summary>
+        <form id="forge-form" class="frontier-tool">
+          <label>Preview palette <select id="forge-palette"><option value="dusk">Dusk</option><option value="ice">Ice</option><option value="ember">Ember</option><option value="verdant">Verdant</option></select></label>
+          <button type="submit" id="forge-submit">Preview region</button>
+          <p id="forge-result" role="status"></p>
+        </form>
+      </details>
+    </section>
+    <button type="button" id="leave-forge" hidden>Leave private Forge</button>
+    <section id="survey-controls" class="connected-field" aria-label="Field survey" hidden>
+      <p id="survey-status" aria-live="polite"></p>
+      <button id="survey-travel" type="button" hidden>Follow the Stillwater signal</button>
+      <button id="connected-portal" type="button" hidden></button>
+      <div id="survey-answers" class="connected-actions" hidden>
+        <button type="button" value="outside">Outside ledger</button>
+        <button type="button" value="chamber">Chamber clock</button>
+      </div>
+      <p id="survey-result" role="status"></p>
+    </section>
+    <p class="objective" id="objective" aria-live="polite"></p>
+    <p class="storage-status" id="storage-status" role="status" hidden></p>
+    <p class="movement-help">Drag to move or use WASD / arrow keys.</p>
+  </main>
+  <details id="continuity" class="continuity" hidden>
+    <summary>Covenant account</summary>
+    <form id="continuity-signin" class="connected-form">
+      <label for="continuity-key">Recovery key</label>
+      <input id="continuity-key" type="password" required autocomplete="off" spellcheck="false">
+      <button type="submit">Sign in</button>
+    </form>
+    <button id="continuity-import" type="button" hidden>Approve upload of this browser journey</button>
+    <section id="continuity-generated" hidden>
+      <label for="continuity-recovery">Save this recovery key to use your Covenant on another device.</label>
+      <input id="continuity-recovery" type="password" readonly autocomplete="off" aria-label="New Covenant recovery key">
+      <div class="connected-actions">
+        <button id="continuity-copy" type="button">Copy recovery key</button>
+        <button id="continuity-reveal" type="button" aria-pressed="false">Show key</button>
+      </div>
+    </section>
+    <p id="continuity-status" role="status"></p>
+    <section id="continuity-tools" aria-label="Connected journey" hidden>
+      <div class="connected-actions">
+        <button id="continuity-refresh" type="button">Refresh universe</button>
+        <button id="continuity-signout" type="button">Sign out</button>
+      </div>
+      <form id="interpreter-form" class="connected-form">
+        <label for="interpreter-question">Ask the Interpreter</label>
+        <input id="interpreter-question" required maxlength="160" placeholder="What happened to Equilibrium?">
+        <button type="submit">Ask</button>
+      </form>
+      <p id="interpreter-report" role="status"></p>
+      <button id="interpreter-approve" type="button" hidden>Approve survey</button>
+      <details id="port-zero-archive" hidden>
+        <summary>Port Zero archive</summary>
+        <button type="button" id="port-zero-read">Read inhabitant record</button>
+        <p id="port-zero-status" role="status"></p>
+        <dl id="port-zero-record"></dl>
+      </details>
+      <details id="port-zero-contact" hidden>
+        <summary>Contact Noa</summary>
+        <form id="port-zero-message" class="connected-form">
+          <label for="port-zero-text">Message</label>
+          <input id="port-zero-text" maxlength="500" required placeholder="How is your project going?">
+          <button type="submit">Send to Port Zero</button>
+        </form>
+        <button type="button" id="port-zero-refresh">Check for updates</button>
+        <p id="port-zero-contact-status" role="status"></p>
+        <ul id="port-zero-projects" aria-label="Port Zero project updates"></ul>
+        <ol id="port-zero-thread" aria-label="Port Zero messages"></ol>
+      </details>
+      <details>
+        <summary>Forge trials</summary>
+        <div class="connected-form">
+          <button type="button" id="architect-preview">Enter a generated trial</button>
+          <button type="button" id="architect-leave" hidden>Leave generated trial</button>
+          <p id="architect-status" role="status"></p>
+        </div>
+      </details>
+      <details class="imprint-settings">
+        <summary>Expedition interests</summary>
+        <form id="imprint-form" class="connected-form">
+          <label for="imprint-interest">Optional interest</label>
+          <select id="imprint-interest">
+            <option value="astronomy">Astronomy</option>
+            <option value="engineering">Engineering</option>
+            <option value="archaeology">Archaeology</option>
+            <option value="ecology">Ecology</option>
+          </select>
+          <label><input id="imprint-consent" type="checkbox"> Use this interest for optional expeditions</label>
+          <div class="connected-actions">
+            <button type="submit">Save interest</button>
+            <button id="imprint-inspect" type="button">Inspect profile</button>
+            <button id="imprint-delete" type="button">Delete profile</button>
+          </div>
+        </form>
+        <p id="imprint-status" role="status"></p>
+      </details>
+    </section>
+  </details>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

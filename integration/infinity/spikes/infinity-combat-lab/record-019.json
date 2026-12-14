@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "generatorVersion": 1,
+  "address": "1:11:21:01:01:0",
+  "bounds": {"width":360,"depth":544},
+  "start": {"x":180,"y":0,"z":465},
+  "record": {"id":"019","at":{"x":180,"y":0,"z":279},"pulseOrder":[0,1,3,2,5,4,6]},
+  "egress": {"at":{"x":180,"y":0,"z":107},"address":"1:11:11:01:0"},
+  "capabilities": [
+    {"id":"movement.planar","version":1},
+    {"id":"signals.resonance","version":1},
+    {"id":"archive.resonance-record","version":1},
+    {"id":"portal.exit","version":1}
+  ]
+}

@@ -46,6 +46,7 @@ export interface ContinuumSupervisorOptions {
   onStep?: (inhabitant: InhabitantRecord, project: FrontierProject, summary: FrontierRunSummary) => void;
   onError?: (error: Error, inhabitantId?: string) => void;
   now?: () => number;
+  afterCycle?: () => Promise<void>;
 }
 
 export interface ContinuumSupervisorStatus {
@@ -148,6 +149,7 @@ export class ContinuumSupervisor {
   private readonly onStep?: ContinuumSupervisorOptions["onStep"];
   private readonly onError?: ContinuumSupervisorOptions["onError"];
   private readonly now: () => number;
+  private readonly afterCycle?: ContinuumSupervisorOptions["afterCycle"];
   private readonly agents = new Map<string, Promise<SupervisorAgent>>();
   private readonly projects = new Map<string, FrontierProject>();
   private readonly retries = new Map<string, RetryState>();
@@ -195,6 +197,7 @@ export class ContinuumSupervisor {
     this.onStep = options.onStep;
     this.onError = options.onError;
     this.now = options.now ?? Date.now;
+    this.afterCycle = options.afterCycle;
   }
 
   get running(): boolean {
@@ -457,6 +460,7 @@ export class ContinuumSupervisor {
     candidates.sort((left, right) => left.project.updatedAt.localeCompare(right.project.updatedAt));
     const selected = candidates.slice(0, this.maxConcurrent);
     await Promise.all(selected.map((entry) => this.advance(entry.inhabitant, entry.project, entry.agent)));
+    await this.afterCycle?.();
     this.cycles += 1;
     this.lastCycleAt = new Date().toISOString();
   }

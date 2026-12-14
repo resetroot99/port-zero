@@ -1,0 +1,8 @@
+{$INFINITY_DOMAIN} {
+	encode zstd gzip
+	redir / /awakening/ 302
+	handle /mcp {
+		respond 404
+	}
+	reverse_proxy 127.0.0.1:3108
+}

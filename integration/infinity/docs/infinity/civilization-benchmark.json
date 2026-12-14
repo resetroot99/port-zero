@@ -1,0 +1,18 @@
+{
+  "node": "v24.22.3",
+  "platform": "linux",
+  "architecture": "x64",
+  "settlements": 32,
+  "replays": 3200,
+  "maxEpochsPerReplay": 96,
+  "replayMs": {
+    "p50": 0.00902,
+    "p95": 0.05527,
+    "p99": 0.2088
+  },
+  "retainedHeapBytes": {
+    "start": 8582816,
+    "maxSampled": 8927048,
+    "finish": 8901192
+  }
+}

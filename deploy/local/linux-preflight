@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $(uname -s) == Linux ]] || { echo 'Run inside the Linux VM.' >&2; exit 1; }
+failures=0
+check() {
+  local label=$1
+  shift
+  if "$@" >/dev/null 2>&1; then printf 'PASS %s\n' "$label"
+  else printf 'FAIL %s\n' "$label"; failures=$((failures + 1)); fi
+}
+uname -smr
+free -h
+df -h .
+check 'Ubuntu 24.04' grep -qx 'VERSION_ID="24.04"' /etc/os-release
+check 'systemd is PID 1' grep -qx systemd /proc/1/comm
+check 'unified cgroup v2' test -r /sys/fs/cgroup/cgroup.controllers
+check 'Node 24 or later' node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 24 ? 1 : 0)'
+check 'Port Zero habitat Node runtime' test -x "${PORTZERO_NODE_RUNTIME:-/opt/portzero-runtime/node}/bin/node"
+for cmd in sudo ip iptables bwrap chromium setpriv prlimit; do check "$cmd installed" command -v "$cmd"; done
+check 'bubblewrap can start a user/PID sandbox' bwrap --unshare-user --unshare-pid --ro-bind / / --dev /dev --proc /proc /bin/true
+check 'network namespace creation' unshare --user --map-root-user --net /bin/true
+printf 'Host privileges and write access to the persistent state roots must also be checked under the guest service identities.\n'
+test "$failures" -eq 0
