@@ -433,6 +433,10 @@ budget ledger, and health report.
   controlled smoke test. All three became active; `healthcheck-local.sh --json`
   returned `ok:true`, `privateRoutesBlocked:true`, and `loopbackOnly:true`.
   They were stopped afterward and no listener remained on 8787, 8788, or 8790.
+- The installed bridge passed all 4 read-only black-box SRP conformance checks:
+  unsigned health, signed capabilities, signed inhabitant discovery, and signed
+  digest. The write-mode suite still needs a fixture inhabitant and a mock
+  upstream; it has not run against the installed store.
 - The activation preflight on that host passed 34 checks, skipped 2, and
   correctly failed closed on one host limit: 34 GiB free against the 60 GiB
   minimum. Activation was not bypassed. The sandbox is not a substitute for the
