@@ -1,6 +1,8 @@
 # INFINITY and Port Zero on Ubuntu 24.04
 
-This handoff targets the existing 6 vCPU, 12 GB OVH host. Port Zero owns the Continuum and runs its own supervisor. INFINITY runs as an ordinary unprivileged service. The two use separate Unix identities, bind separate loopback ports and own separate data directories. A privileged Port Zero supervisor has host-level access, so this is process and filesystem separation within a shared host. Begin with the existing small population and one pairing. The INFINITY limits in the example unit are initial caps pending measurement.
+**Current deployment priority:** [MacBook Linux VM and existing 20i reseller hosting](LOCAL-GENESIS.md). This service contract also applies when moving to a different host.
+
+Use this handoff for a compatible Ubuntu guest or host. Port Zero owns the Continuum and runs its own supervisor. INFINITY runs as an ordinary unprivileged service. The two use separate Unix identities, bind separate loopback ports and own separate data directories. A privileged Port Zero supervisor has host-level access, so this is process and filesystem separation within a shared host. Begin with the existing small population and one pairing. The INFINITY limits in the example unit are initial caps pending measurement.
 
 | Component | Bind and storage |
 | --- | --- |
@@ -27,7 +29,7 @@ This handoff targets the existing 6 vCPU, 12 GB OVH host. Port Zero owns the Con
    ```
 
 4. Set `PORTZERO_INFINITY_TRAVELER_ID=infinity-relay` and `PORTZERO_INFINITY_INHABITANT_ID=I-001` in Port Zero's environment and restart its service through the existing maintenance procedure. Give Noa's actual participant client its existing inhabitant credential through Port Zero's secret handling. INFINITY receives only the dedicated relay credential through systemd's `LoadCredential`. The configured relay can use the bridge endpoint with no admin access, cannot use normal inhabitant routes, and is excluded from supervisor scheduling.
-5. Install `infinity.service` under `/etc/systemd/system`. Import the INFINITY Caddy site and set `INFINITY_DOMAIN`. Validate the combined configuration before reload. Start INFINITY and verify both loopback health responses and the public `/awakening/` route. Verify the public Port Zero host returns 404 for both `/api/integration/infinity/v1` and `/continuum-api/api/integration/infinity/v1`. Keep the control-plane firewall rules in place. Coordinate any public exposure with the operator.
+5. Install `infinity.service` under `/etc/systemd/system` and `infinity-port-zero.conf` under `/etc/systemd/system/infinity.service.d/`. For an approved public INFINITY host, import the INFINITY Caddy site and set `INFINITY_DOMAIN`. Validate the combined configuration before reload. Start INFINITY and verify both loopback health responses and the public `/awakening/` route. Verify the public Port Zero host returns 404 for both `/api/integration/infinity/v1` and `/continuum-api/api/integration/infinity/v1`. Keep the control-plane firewall rules in place. Coordinate any public exposure with the operator.
 6. For credential rotation, provision a fresh paused relay with a new ID and update the service credential and both pairing configurations in one maintenance window. The old relay must be set to retired. A new relay creates a new thread. Preserve the old mailbox and cache for audit. Reusing the existing relay across restarts preserves the relationship.
 
 For the first staging check, use a dedicated Covenant and a private INFINITY origin. Record RSS, CPU, disk growth and source sync latency during actual play before changing limits. The web app makes no idle model calls. The bridge reads only on user actions and limits each refresh to three chained pages.

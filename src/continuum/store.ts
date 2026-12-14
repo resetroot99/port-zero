@@ -452,6 +452,11 @@ export class ContinuumStore {
       .slice(-Math.min(Math.max(options.limit ?? 20, 1), 100));
   }
 
+  messageForRequest(from: string, requestId: string): ContinuumMessage | undefined {
+    const id = requestMessageId(from, requestId);
+    return this.messages.find((message) => message.id === id);
+  }
+
   markMessageRead(inhabitantId: string, messageId: string): ContinuumMessage {
     const id = this.getInhabitant(inhabitantId).id;
     const message = this.messages.find((entry) => entry.id === messageId);

@@ -11,7 +11,6 @@ Environment=INFINITY_DB=/var/lib/infinity/authority.sqlite
 Environment=INFINITY_HOST=127.0.0.1
 Environment=INFINITY_PORT=3108
 EnvironmentFile=/etc/infinity/authority.env
-LoadCredential=port-zero-token:/etc/infinity/port-zero-token
 ExecStart=/usr/bin/env node /opt/portzero/integration/infinity/spikes/infinity-authority/server.mjs
 Restart=on-failure
 RestartSec=5

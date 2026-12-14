@@ -46,4 +46,4 @@ The optional bridge opens a durable mailbox to the bound inhabitant and synchron
 
 Port Zero owns messages and projects. INFINITY keeps its own Covenant SQLite state plus a separate SQLite checkpoint and cache for the live relationship. The UI shows **live** when the source catches up and its supervisor reports running, **stale** when a last verified view is available during an outage or sync is still catching up, and **offline** when the remote supervisor reports stopped or the link has never synchronized. A status only describes the last check.
 
-See the [OVH handoff](../../deploy/INFINITY-HANDOFF.md) for service setup, the versioned wire contract, and the unsimulated acceptance test.
+See [Local Genesis](../../deploy/LOCAL-GENESIS.md) for the MacBook VM and 20i setup, and the [service handoff](../../deploy/INFINITY-HANDOFF.md) for the versioned wire contract and unsimulated acceptance test.

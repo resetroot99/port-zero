@@ -20,6 +20,7 @@ export interface ControlPlaneOptions {
   resumeProject?: (projectId: string) => Promise<unknown>;
   infinityTravelerId?: string;
   infinityInhabitantId?: string;
+  readOnly?: boolean;
 }
 
 class HttpError extends Error {
@@ -75,6 +76,7 @@ export class ContinuumControlPlane {
   private readonly resumeProject?: (projectId: string) => Promise<unknown>;
   private readonly infinityTravelerId?: string;
   private readonly infinityInhabitantId: string;
+  private readonly readOnly: boolean;
   private server?: Server;
   private readonly buckets = new Map<string, Bucket>();
   private readonly startedAt = new Date().toISOString();
@@ -94,6 +96,7 @@ export class ContinuumControlPlane {
     this.resumeProject = options.resumeProject;
     this.infinityTravelerId = options.infinityTravelerId || undefined;
     this.infinityInhabitantId = options.infinityInhabitantId || "I-001";
+    this.readOnly = options.readOnly ?? false;
     if (this.infinityTravelerId === this.infinityInhabitantId) throw new Error("The INFINITY relay must have a separate identity.");
   }
 
@@ -305,6 +308,7 @@ export class ContinuumControlPlane {
       return;
     }
     if (!["GET", "HEAD", "POST"].includes(method)) throw new HttpError(405, "Method not allowed.");
+    if (this.readOnly && method === "POST") throw new HttpError(405, "This Continuum is serving an observation-only snapshot.");
     if (!this.allow(request)) throw new HttpError(429, "Rate limit exceeded. Try again in a minute.");
     const url = new URL(request.url ?? "/", `http://${request.headers.host ?? `${this.host}:${this.port}`}`);
     const path = url.pathname.replace(/\/+$/, "") || "/";
