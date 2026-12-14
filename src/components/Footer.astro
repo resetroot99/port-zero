@@ -1,0 +1,48 @@
+---
+import { DISCLAIMER, NAV, SITE } from "@/data/site";
+import Seal from "./Seal.astro";
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <Seal size={54} class="footer-brand__seal" />
+      <div>
+        <p class="footer-brand__word">PORT ZERO</p>
+        <p class="footer-brand__line">{SITE.tagline}</p>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <p class="footer-label">The City</p>
+      <ul>
+        {NAV.slice(1, 5).map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <p class="footer-label">The Record</p>
+      <ul>
+        <li><a href="/herald">Herald</a></li>
+        <li><a href="/library">Library</a></li>
+        <li><a href="/gate">Gate</a></li>
+        <li><a href="/documents/port-zero-blueprint.pdf">Blueprint (PDF)</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col footer-col--wide">
+      <p class="footer-label">Status</p>
+      <p class="footer-status"><span class="status-dot" aria-hidden="true"></span>{SITE.status}</p>
+      <p class="footer-note">{DISCLAIMER}</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© {year} Port Zero. A founding proposal, not a government.</p>
+    <p class="footer-coord">40°42′N 74°00′W · PIER 00 · LEDGER OPEN</p>
+    <p><a href="#main">Return to top ↑</a></p>
+  </div>
+</footer>

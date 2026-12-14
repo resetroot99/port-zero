@@ -1,0 +1,30 @@
+---
+interface Props {
+  file: string;
+  title: string;
+  intro?: string;
+  id?: string;
+  actionHref?: string;
+  actionLabel?: string;
+}
+
+const { file, title, intro, id, actionHref, actionLabel } = Astro.props;
+---
+
+<header class="section-header" id={id}>
+  <div class="section-header__meta">
+    <span class="file-label">{file}</span>
+    <span class="section-header__rule" aria-hidden="true"></span>
+  </div>
+  <div class="section-header__body">
+    <h2>{title}</h2>
+    {intro && <p class="section-header__intro">{intro}</p>}
+    {
+      actionHref && actionLabel && (
+        <a class="text-link" href={actionHref}>
+          {actionLabel} <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+  </div>
+</header>

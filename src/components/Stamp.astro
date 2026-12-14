@@ -1,0 +1,12 @@
+---
+interface Props {
+  tone?: "amber" | "cyan" | "red" | "paper";
+  rotate?: boolean;
+}
+
+const { tone = "amber", rotate = false } = Astro.props;
+---
+
+<span class:list={["stamp", `stamp--${tone}`, { "stamp--rotate": rotate }]}>
+  <slot />
+</span>

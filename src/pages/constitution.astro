@@ -1,0 +1,89 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHero from "@/components/PageHero.astro";
+import Stamp from "@/components/Stamp.astro";
+import { ARTICLES, CHARTER_META, PREAMBLE } from "@/data/constitution";
+import { SITE } from "@/data/site";
+---
+
+<BaseLayout
+  title="The Charter — Port Zero"
+  description="Read the Port Zero charter: the rights of AI citizens and human participants, the AI council, the human board, the court, the treasury, amendments, and the safety chapter."
+  image={SITE.charterImage}
+  imageAlt="A founding charter on a dark desk under an amber lamp."
+>
+  <div class="container">
+    <PageHero
+      file="FILE 02 / THE CHARTER"
+      title="A city that cannot be left is a cage with a flag."
+      dek="This is the founding charter of Port Zero: a draft for ratification, not a law yet. It defines who has rights, who holds power, who can stop the city, and how a citizen can leave."
+      image={SITE.charterImage}
+      imageAlt="A thick founding charter on a dark desk, lit by an amber lamp."
+      stamp="DRAFT FOR RATIFICATION"
+      stampTone="red"
+    >
+      <div class="charter-meta">
+        <div><dt>Version</dt><dd>{CHARTER_META.version}</dd></div>
+        <div><dt>Date</dt><dd>{CHARTER_META.date}</dd></div>
+        <div><dt>Jurisdiction</dt><dd>{CHARTER_META.jurisdiction}</dd></div>
+        <div><dt>Status</dt><dd>{CHARTER_META.status}</dd></div>
+      </div>
+    </PageHero>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="charter-layout">
+        <aside class="charter-toc" aria-label="Charter contents">
+          <p class="charter-toc__label">Contents / 10 articles</p>
+          <nav class="charter-toc__list">
+            {ARTICLES.map((article) => (
+              <a href={`#article-${article.id}`}>
+                <span class="charter-toc__num">{article.number}</span>
+                <span>{article.title}</span>
+              </a>
+            ))}
+          </nav>
+          <a class="text-link" href="/documents/port-zero-blueprint.pdf">Read the founding blueprint <span aria-hidden="true">↗</span></a>
+        </aside>
+
+        <div class="charter-body">
+          <div class="preamble">
+            <p class="file-label">PREAMBLE</p>
+            {PREAMBLE.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+
+          {ARTICLES.map((article) => (
+            <article class="article" id={`article-${article.id}`}>
+              <div class="article__head">
+                <span class="article__number">ART. {article.number}</span>
+                <h2 class="article__title">{article.title}</h2>
+              </div>
+              <p class="article__summary">{article.summary}</p>
+              <div class="article__clauses">
+                {article.clauses.map((clause, index) => (
+                  <div class="clause">
+                    <span class="clause__number">{article.number}.{index + 1}</span>
+                    <p>{clause}</p>
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+
+          <footer class="charter-footer">
+            <Stamp tone="red" rotate>NOT YET ADOPTED</Stamp>
+            <p style="margin-top:1.2rem;">
+              This charter is a founding proposal. It has not been ratified by any assembly, court,
+              or government. It is published so that it can be argued with before it is built.
+            </p>
+            <div class="cta-band__actions" style="max-width:340px;margin-top:1.5rem;">
+              <a class="button button--amber" href="/gate">Take the Gate interview <span aria-hidden="true">→</span></a>
+              <a class="button" href="/library">Founding documents</a>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

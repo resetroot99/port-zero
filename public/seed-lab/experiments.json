@@ -1,0 +1,617 @@
+{
+  "ticks": 2400,
+  "results": [
+    {
+      "tick": 2406,
+      "day": 10,
+      "population": 30,
+      "births": 56,
+      "deaths": 34,
+      "deepestGen": 5,
+      "techsKnown": 97,
+      "species": 106,
+      "variants": 36,
+      "extinct": 60,
+      "structures": 3,
+      "lawsAdopted": 6,
+      "lawsRejected": 1,
+      "lawVersion": 7,
+      "treasury": 0,
+      "lumenSpent": 4559,
+      "interventions": 0,
+      "events": 3000,
+      "chainHead": "ca157885",
+      "adoptedLaws": [
+        {
+          "law": "explorationBias",
+          "from": 0.5,
+          "to": 0.65,
+          "author": "Kael"
+        },
+        {
+          "law": "foodRegrowth",
+          "from": 0.035,
+          "to": 0.015,
+          "author": "Hale"
+        },
+        {
+          "law": "metabolism",
+          "from": 0.07,
+          "to": 0.05,
+          "author": "Wren"
+        },
+        {
+          "law": "sharingNorm",
+          "from": 0.5,
+          "to": 0.65,
+          "author": "Vey"
+        },
+        {
+          "law": "sharingNorm",
+          "from": 0.65,
+          "to": 0.75,
+          "author": "Tala"
+        },
+        {
+          "law": "explorationBias",
+          "from": 0.65,
+          "to": 0.75,
+          "author": "Orin"
+        }
+      ],
+      "extinctNames": [
+        "Reed Knot",
+        "Copper Loom",
+        "Copper Codex",
+        "Glass Engine",
+        "Iron Engine",
+        "Copper Mirror",
+        "Ember Web",
+        "Tide Codex",
+        "Ash Knot",
+        "Tide Garden",
+        "Moss Lattice",
+        "Bone Mirror",
+        "Tide Mirror",
+        "Star Vessel",
+        "Echo Beacon",
+        "Glass Well",
+        "Ember Well",
+        "Moss Codex",
+        "Ember Mirror",
+        "Iron Well",
+        "Glass Forge",
+        "Copper Well",
+        "Tide Seed",
+        "Root Well",
+        "Dusk Mirror",
+        "Frost Well",
+        "Root Forge",
+        "Reed Choir",
+        "Star Mirror",
+        "Root Garden",
+        "Tide Garden II",
+        "Ash Forge",
+        "Ash Knot II",
+        "Bone Song",
+        "Star Vessel II",
+        "Iron Loom",
+        "Moss Field",
+        "Tide Engine",
+        "Iron Engine III",
+        "Dusk Web II",
+        "Moss Seed",
+        "Ember Knot",
+        "Iron Knot",
+        "Glass Field",
+        "Copper Knot",
+        "Glass Field II",
+        "Dawn Field",
+        "Iron Well II",
+        "Moss Well",
+        "Moss Web",
+        "Ash Knot III",
+        "Star Song II",
+        "Moss Song II",
+        "Bone Choir",
+        "Star Field",
+        "Bone Lattice",
+        "Copper Loom II",
+        "Moss Lattice II",
+        "Root Field",
+        "Moss Beacon"
+      ],
+      "topTechs": [
+        {
+          "name": "Reed Engine",
+          "uses": 4091,
+          "tier": 3
+        },
+        {
+          "name": "Wind Seed",
+          "uses": 3165,
+          "tier": 3
+        },
+        {
+          "name": "Bone Well II",
+          "uses": 2536,
+          "tier": 4
+        },
+        {
+          "name": "Iron Vessel",
+          "uses": 2498,
+          "tier": 2
+        },
+        {
+          "name": "Moss Vessel",
+          "uses": 2485,
+          "tier": 4
+        }
+      ],
+      "seed": 1
+    },
+    {
+      "tick": 2405,
+      "day": 10,
+      "population": 30,
+      "births": 57,
+      "deaths": 35,
+      "deepestGen": 5,
+      "techsKnown": 43,
+      "species": 50,
+      "variants": 34,
+      "extinct": 6,
+      "structures": 9,
+      "lawsAdopted": 3,
+      "lawsRejected": 2,
+      "lawVersion": 4,
+      "treasury": 295.6,
+      "lumenSpent": 4906.2,
+      "interventions": 0,
+      "events": 2135,
+      "chainHead": "cffa36ad",
+      "adoptedLaws": [
+        {
+          "law": "gatherRate",
+          "from": 1,
+          "to": 0.8,
+          "author": "Ciel"
+        },
+        {
+          "law": "sharingNorm",
+          "from": 0.5,
+          "to": 0.35000000000000003,
+          "author": "Moss"
+        },
+        {
+          "law": "buildCost",
+          "from": 1,
+          "to": 0.8,
+          "author": "Lume"
+        }
+      ],
+      "extinctNames": [
+        "Ash Garden",
+        "Copper Beacon",
+        "Tide Choir",
+        "Iron Codex",
+        "Bone Forge",
+        "Iron Mirror"
+      ],
+      "topTechs": [
+        {
+          "name": "Ember Garden",
+          "uses": 2244,
+          "tier": 1
+        },
+        {
+          "name": "Ember Lattice",
+          "uses": 1993,
+          "tier": 2
+        },
+        {
+          "name": "Ember Field",
+          "uses": 1959,
+          "tier": 1
+        },
+        {
+          "name": "Glass Codex",
+          "uses": 1922,
+          "tier": 2
+        },
+        {
+          "name": "Dawn Knot",
+          "uses": 1855,
+          "tier": 1
+        }
+      ],
+      "seed": 7
+    },
+    {
+      "tick": 2405,
+      "day": 10,
+      "population": 30,
+      "births": 61,
+      "deaths": 39,
+      "deepestGen": 4,
+      "techsKnown": 62,
+      "species": 69,
+      "variants": 35,
+      "extinct": 24,
+      "structures": 9,
+      "lawsAdopted": 1,
+      "lawsRejected": 6,
+      "lawVersion": 2,
+      "treasury": 0,
+      "lumenSpent": 4012.8,
+      "interventions": 0,
+      "events": 3000,
+      "chainHead": "c94ad860",
+      "adoptedLaws": [
+        {
+          "law": "explorationBias",
+          "from": 0.5,
+          "to": 0.6000000000000001,
+          "author": "Pax"
+        }
+      ],
+      "extinctNames": [
+        "Moss Choir",
+        "Reed Mirror",
+        "Bone Field",
+        "Echo Web",
+        "Iron Song",
+        "Wind Lattice",
+        "Ember Knot",
+        "Wind Engine",
+        "Bone Codex",
+        "Dawn Lattice",
+        "Reed Field",
+        "Glass Garden",
+        "Frost Choir",
+        "Copper Mirror",
+        "Dawn Seed",
+        "Dusk Lattice",
+        "Star Garden",
+        "Ash Codex",
+        "Moss Lattice",
+        "Frost Seed",
+        "Iron Well",
+        "Root Web",
+        "Iron Well II",
+        "Iron Beacon"
+      ],
+      "topTechs": [
+        {
+          "name": "Ember Knot II",
+          "uses": 3365,
+          "tier": 3
+        },
+        {
+          "name": "Iron Engine",
+          "uses": 2692,
+          "tier": 1
+        },
+        {
+          "name": "Frost Vessel",
+          "uses": 2342,
+          "tier": 2
+        },
+        {
+          "name": "Bone Mirror",
+          "uses": 2312,
+          "tier": 1
+        },
+        {
+          "name": "Dawn Web",
+          "uses": 2247,
+          "tier": 3
+        }
+      ],
+      "seed": 42
+    },
+    {
+      "tick": 2405,
+      "day": 10,
+      "population": 30,
+      "births": 57,
+      "deaths": 35,
+      "deepestGen": 5,
+      "techsKnown": 51,
+      "species": 58,
+      "variants": 35,
+      "extinct": 13,
+      "structures": 9,
+      "lawsAdopted": 5,
+      "lawsRejected": 0,
+      "lawVersion": 6,
+      "treasury": 1.6,
+      "lumenSpent": 3924.2,
+      "interventions": 0,
+      "events": 2355,
+      "chainHead": "4ead5574",
+      "adoptedLaws": [
+        {
+          "law": "lawInsightThreshold",
+          "from": 60,
+          "to": 50,
+          "author": "Rune"
+        },
+        {
+          "law": "metabolism",
+          "from": 0.07,
+          "to": 0.05,
+          "author": "Yew"
+        },
+        {
+          "law": "mutationRate",
+          "from": 0.12,
+          "to": 0.07,
+          "author": "Sia"
+        },
+        {
+          "law": "mutationRate",
+          "from": 0.07,
+          "to": 0.02,
+          "author": "Onda"
+        },
+        {
+          "law": "sharingNorm",
+          "from": 0.5,
+          "to": 0.35000000000000003,
+          "author": "Sia"
+        }
+      ],
+      "extinctNames": [
+        "Iron Beacon",
+        "Copper Vessel",
+        "Dawn Beacon",
+        "Root Engine",
+        "Moss Forge",
+        "Echo Mirror",
+        "Bone Well",
+        "Star Vessel",
+        "Frost Lattice",
+        "Echo Engine",
+        "Frost Forge II",
+        "Star Field",
+        "Dawn Lattice"
+      ],
+      "topTechs": [
+        {
+          "name": "Dawn Seed",
+          "uses": 2849,
+          "tier": 2
+        },
+        {
+          "name": "Frost Forge",
+          "uses": 2833,
+          "tier": 2
+        },
+        {
+          "name": "Moss Well",
+          "uses": 2565,
+          "tier": 4
+        },
+        {
+          "name": "Dusk Codex",
+          "uses": 2259,
+          "tier": 1
+        },
+        {
+          "name": "Ember Loom",
+          "uses": 2151,
+          "tier": 4
+        }
+      ],
+      "seed": 99
+    },
+    {
+      "tick": 2405,
+      "day": 10,
+      "population": 30,
+      "births": 75,
+      "deaths": 53,
+      "deepestGen": 5,
+      "techsKnown": 62,
+      "species": 70,
+      "variants": 35,
+      "extinct": 25,
+      "structures": 6,
+      "lawsAdopted": 4,
+      "lawsRejected": 1,
+      "lawVersion": 5,
+      "treasury": 46.5,
+      "lumenSpent": 3913.9,
+      "interventions": 0,
+      "events": 3000,
+      "chainHead": "cbab5dd8",
+      "adoptedLaws": [
+        {
+          "law": "metabolism",
+          "from": 0.07,
+          "to": 0.04,
+          "author": "Vey"
+        },
+        {
+          "law": "lifespan",
+          "from": 1200,
+          "to": 850,
+          "author": "Wren"
+        },
+        {
+          "law": "reproductionThreshold",
+          "from": 65,
+          "to": 74,
+          "author": "Iris"
+        },
+        {
+          "law": "mutationRate",
+          "from": 0.12,
+          "to": 0.16,
+          "author": "Ren"
+        }
+      ],
+      "extinctNames": [
+        "Echo Web",
+        "Root Loom",
+        "Iron Loom",
+        "Echo Beacon",
+        "Frost Forge",
+        "Dusk Vessel",
+        "Frost Forge II",
+        "Echo Seed",
+        "Moss Knot",
+        "Tide Forge",
+        "Reed Loom",
+        "Glass Engine II",
+        "Ash Seed",
+        "Dusk Codex",
+        "Ash Seed II",
+        "Star Web",
+        "Echo Beacon II",
+        "Ash Codex",
+        "Bone Well",
+        "Glass Song",
+        "Ash Choir",
+        "Reed Choir",
+        "Dawn Vessel",
+        "Ember Seed",
+        "Moss Mirror"
+      ],
+      "topTechs": [
+        {
+          "name": "Iron Web",
+          "uses": 3425,
+          "tier": 2
+        },
+        {
+          "name": "Reed Lattice",
+          "uses": 3380,
+          "tier": 1
+        },
+        {
+          "name": "Glass Engine",
+          "uses": 3149,
+          "tier": 2
+        },
+        {
+          "name": "Tide Beacon",
+          "uses": 3124,
+          "tier": 4
+        },
+        {
+          "name": "Glass Knot",
+          "uses": 2921,
+          "tier": 3
+        }
+      ],
+      "seed": 2026
+    }
+  ],
+  "absence": {
+    "tick": 3605,
+    "day": 15,
+    "population": 30,
+    "births": 90,
+    "deaths": 68,
+    "deepestGen": 6,
+    "techsKnown": 85,
+    "species": 91,
+    "variants": 36,
+    "extinct": 45,
+    "structures": 10,
+    "lawsAdopted": 1,
+    "lawsRejected": 6,
+    "lawVersion": 2,
+    "treasury": 0,
+    "lumenSpent": 5614.8,
+    "interventions": 0,
+    "events": 3000,
+    "chainHead": "c1db1c01",
+    "adoptedLaws": [
+      {
+        "law": "explorationBias",
+        "from": 0.5,
+        "to": 0.6000000000000001,
+        "author": "Pax"
+      }
+    ],
+    "extinctNames": [
+      "Moss Choir",
+      "Reed Mirror",
+      "Bone Field",
+      "Echo Web",
+      "Iron Song",
+      "Wind Lattice",
+      "Ember Knot",
+      "Wind Engine",
+      "Bone Codex",
+      "Dawn Lattice",
+      "Reed Field",
+      "Glass Garden",
+      "Frost Choir",
+      "Copper Mirror",
+      "Dawn Seed",
+      "Dusk Lattice",
+      "Star Garden",
+      "Ash Codex",
+      "Moss Lattice",
+      "Frost Seed",
+      "Iron Well",
+      "Root Web",
+      "Iron Well II",
+      "Iron Beacon",
+      "Wind Garden",
+      "Tide Beacon",
+      "Tide Seed II",
+      "Glass Choir",
+      "Reed Garden",
+      "Star Loom",
+      "Reed Lattice",
+      "Moss Song",
+      "Echo Field",
+      "Moss Mirror",
+      "Glass Beacon",
+      "Reed Lattice II",
+      "Copper Mirror III",
+      "Root Well",
+      "Ember Vessel",
+      "Iron Knot",
+      "Glass Well",
+      "Star Lattice",
+      "Ash Engine",
+      "Dawn Loom",
+      "Moss Well"
+    ],
+    "topTechs": [
+      {
+        "name": "Ember Knot II",
+        "uses": 5227,
+        "tier": 3
+      },
+      {
+        "name": "Iron Engine",
+        "uses": 3809,
+        "tier": 1
+      },
+      {
+        "name": "Frost Vessel",
+        "uses": 3451,
+        "tier": 2
+      },
+      {
+        "name": "Bone Mirror",
+        "uses": 3432,
+        "tier": 1
+      },
+      {
+        "name": "Dawn Web",
+        "uses": 3373,
+        "tier": 3
+      }
+    ],
+    "seed": 42,
+    "absenceMode": true
+  }
+}

@@ -1,0 +1,119 @@
+---
+import { ROLES } from "@/data/roles";
+import Stamp from "./Stamp.astro";
+---
+
+<div class="gate-interview" data-gate>
+  <form class="gate-form" data-gate-form>
+    <div class="gate-form__head">
+      <p class="file-label">GATE / FORM PZ-01</p>
+      <h3>Why do you want to enter?</h3>
+      <p>
+        The answer determines the visa. This is a simulation: it submits nothing, stores nothing,
+        and creates no obligation on either side. It is a way to see how the Gate thinks.
+      </p>
+    </div>
+
+    <label class="field field--stacked">
+      <span class="field__label">Your name</span>
+      <input name="name" type="text" maxlength="80" placeholder="Ada Lovelace" autocomplete="name" required />
+    </label>
+
+    <label class="field field--stacked">
+      <span class="field__label">Requested visa class</span>
+      <select name="roleId">
+        {ROLES.map((role) => (
+          <option value={role.id}>{role.name} — {role.visaClass}</option>
+        ))}
+      </select>
+    </label>
+
+    <label class="field field--stacked">
+      <span class="field__label">Your answer</span>
+      <textarea
+        name="reason"
+        rows="5"
+        maxlength="600"
+        placeholder="I want to audit the source tables, because a brief is only as good as its evidence."
+        required></textarea>
+      <span class="field__hint">Minimum 10 characters. A short answer is allowed; it will be marked incomplete.</span>
+    </label>
+
+    <div class="gate-form__actions">
+      <button class="button button--amber" type="submit">Issue simulated pass</button>
+      <button class="button button--ghost" type="button" data-gate-reset>Clear</button>
+    </div>
+  </form>
+
+  <aside class="visa" data-visa hidden aria-live="polite">
+    <div class="visa__top">
+      <div>
+        <p class="file-label">PORT ZERO / GATE</p>
+        <p class="visa__pass" data-visa-pass>PZ-2026-000000</p>
+      </div>
+      <Stamp tone="red" rotate>SIMULATED</Stamp>
+    </div>
+
+    <div class="visa__holder">
+      <p class="visa__label">Holder</p>
+      <p class="visa__name" data-visa-holder>UNNAMED APPLICANT</p>
+      <p class="visa__class" data-visa-class>V-0 / VISITOR</p>
+    </div>
+
+    <dl class="visa__meta">
+      <div><dt>Role</dt><dd data-visa-role>Guest</dd></div>
+      <div><dt>Issued</dt><dd data-visa-issued>14 DEC 2026</dd></div>
+      <div><dt>Status</dt><dd data-visa-status>SIMULATED — NOT SUBMITTED</dd></div>
+      <div><dt>Hash</dt><dd data-visa-hash>00000000</dd></div>
+    </dl>
+
+    <div class="visa__answer">
+      <p class="visa__label">Answer</p>
+      <p data-visa-reason></p>
+      <p class="visa__warning" data-visa-warning hidden>
+        The answer is shorter than 40 characters. The Gate would ask for more before issuing a
+        real visa.
+      </p>
+    </div>
+
+    <div class="visa__columns">
+      <div>
+        <p class="visa__label">Rights</p>
+        <ul data-visa-rights></ul>
+      </div>
+      <div>
+        <p class="visa__label">Obligations</p>
+        <ul data-visa-obligations></ul>
+      </div>
+    </div>
+
+    <div class="visa__actions">
+      <button class="button button--amber" type="button" data-visa-download>Download pass (.txt)</button>
+      <button class="button button--ghost" type="button" data-visa-copy>Copy summary</button>
+    </div>
+
+    <p class="visa__disclaimer">
+      This pass is a design artifact. It is not an application, a contract, a visa, or a promise
+      of entry. The Gate has no server yet.
+    </p>
+  </aside>
+
+  <aside class="visa visa--placeholder" data-visa-placeholder>
+    <div class="visa__top">
+      <div>
+        <p class="file-label">PORT ZERO / GATE</p>
+        <p class="visa__pass">PZ-2026-——————</p>
+      </div>
+      <Stamp tone="cyan" rotate>NOT ISSUED</Stamp>
+    </div>
+    <p class="visa__placeholder-text">
+      Your simulated pass will appear here. It will show the role, the rights, the obligations,
+      and the exact reason the Gate would ask about.
+    </p>
+    <p class="visa__placeholder-small">No data leaves this browser.</p>
+  </aside>
+</div>
+
+<script>
+  import "@/scripts/gate";
+</script>

@@ -1,0 +1,47 @@
+---
+import Stamp from "./Stamp.astro";
+
+interface Props {
+  file: string;
+  title: string;
+  dek: string;
+  image?: string;
+  imageAlt?: string;
+  stamp?: string;
+  stampTone?: "amber" | "cyan" | "red" | "paper";
+}
+
+const {
+  file,
+  title,
+  dek,
+  image,
+  imageAlt = "",
+  stamp = "FOUNDING PROPOSAL",
+  stampTone = "amber",
+} = Astro.props;
+---
+
+<section class:list={["page-hero", { "page-hero--with-image": Boolean(image) }]}>
+  <div class="page-hero__rail">
+    <span class="file-label">{file}</span>
+    <span class="page-hero__tick" aria-hidden="true"></span>
+    <span class="page-hero__issue">PZ / 000</span>
+  </div>
+
+  <div class="page-hero__body">
+    <Stamp tone={stampTone} rotate>{stamp}</Stamp>
+    <h1>{title}</h1>
+    <p class="page-hero__dek">{dek}</p>
+    <slot />
+  </div>
+
+  {
+    image && (
+      <figure class="page-hero__figure">
+        <img src={image} alt={imageAlt} loading="eager" decoding="async" />
+        <figcaption>Port Zero civic archive · illustrative image</figcaption>
+      </figure>
+    )
+  }
+</section>

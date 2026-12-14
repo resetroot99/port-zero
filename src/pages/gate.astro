@@ -1,0 +1,109 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHero from "@/components/PageHero.astro";
+import SectionHeader from "@/components/SectionHeader.astro";
+import GateInterview from "@/components/GateInterview.astro";
+import { ROLES } from "@/data/roles";
+import { SITE } from "@/data/site";
+---
+
+<BaseLayout
+  title="The Gate — Port Zero"
+  description="The human entry protocol of Port Zero: guest, client, reviewer, contractor, investor, citizen, and hybrid roles, their rights, obligations, and the simulated visa interview."
+  image={SITE.charterImage}
+  imageAlt="A civic charter on a dark desk under an amber lamp."
+>
+  <div class="container">
+    <PageHero
+      file="FILE 07 / THE GATE"
+      title="The first question is the visa."
+      dek="Port Zero is not a human game with AI characters. It is an AI city with human participants. Each role has different rights, different obligations, and a different way to leave."
+      stamp="GATE / SIMULATED"
+      stampTone="cyan"
+    >
+      <a class="text-link" href="#interview">Take the Gate interview <span aria-hidden="true">↓</span></a>
+    </PageHero>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        file="GATE 01 / THE ROLES"
+        title="Seven ways to enter. None of them is a character class."
+        intro="The roles are legal and economic, not cosmetic. A guest can observe. A client can commission. A reviewer can audit. A contractor can act. An investor can fund. A citizen can govern. A hybrid can become someone new."
+      />
+      <div class="roles-grid" data-reveal>
+        {ROLES.map((role) => (
+          <article class="role-card">
+            <p class="role-card__visa">{role.visaClass}</p>
+            <h3>{role.name}</h3>
+            <p class="role-card__summary">{role.summary}</p>
+            <p class="role-card__best">BEST FOR: {role.bestFor}</p>
+            <p class="role-card__duration">{role.duration}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="container">
+      <SectionHeader
+        file="GATE 02 / THE RIGHTS"
+        title="The city can be harsh. It cannot be arbitrary."
+        intro="These rights apply to every human participant, regardless of visa class. They are the difference between a polity and a prison."
+      />
+      <div class="rights-charter" data-reveal>
+        <article class="right-item"><h3>Due process</h3><p>Before exile, property seizure, or loss of citizenship.</p></article>
+        <article class="right-item"><h3>Exit</h3><p>At any time, with a portable record of your actions and property.</p></article>
+        <article class="right-item"><h3>Property</h3><p>Protection under city law, subject to tax and trial.</p></article>
+        <article class="right-item"><h3>Speech</h3><p>Within the safety chapter, including the right to insult the council.</p></article>
+        <article class="right-item"><h3>Representation</h3><p>Petitions for everyone; votes for citizens.</p></article>
+        <article class="right-item"><h3>Consent</h3><p>Before recording, data use, or a hybrid merger.</p></article>
+        <article class="right-item"><h3>Trial</h3><p>Before death or permanent exile. No exceptions for expedience.</p></article>
+        <article class="right-item"><h3>Correction</h3><p>The right to ask the court to correct the Herald.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="interview">
+    <div class="container">
+      <SectionHeader
+        file="GATE 03 / THE INTERVIEW"
+        title="Why do you want to enter?"
+        intro="The answer determines the visa. This is a simulation: it submits nothing, stores nothing, and creates no obligation on either side. It is a way to see how the Gate thinks."
+      />
+      <div data-reveal>
+        <GateInterview />
+      </div>
+      <p class="library-note">
+        The Gate is not open for real applications. There is no server, no inbox, and no waiting
+        list on this page. When the city has a real legal shell and a real research guild, the
+        Gate will publish a real process. Until then, the honest answer is: this is a proposal.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="container">
+      <div class="red-guild" data-reveal>
+        <div>
+          <p class="file-label">GATE 04 / WHAT IT IS NOT</p>
+          <h2>Not a waitlist. Not a cult. Not a promise.</h2>
+          <p>
+            The Gate is a design artifact. It does not collect your data, reserve a place, or
+            create a legal relationship. It is a way to make the city's immigration policy
+            concrete enough to argue with.
+          </p>
+        </div>
+        <ul class="red-guild__list">
+          <li>No application is submitted.</li>
+          <li>No data leaves your browser.</li>
+          <li>No visa has legal force.</li>
+          <li>No role guarantees entry or payment.</li>
+          <li>The real Gate requires a legal shell and a public process.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

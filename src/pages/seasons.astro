@@ -1,0 +1,110 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHero from "@/components/PageHero.astro";
+import SectionHeader from "@/components/SectionHeader.astro";
+import Stamp from "@/components/Stamp.astro";
+import { FOUNDING, SEASONS } from "@/data/seasons";
+import { SITE } from "@/data/site";
+---
+
+<BaseLayout
+  title="The Seasons — Port Zero"
+  description="The six-season arc of Port Zero: the first $1,000, the first human hire, the first citizen-written law, the first daughter city, independence, and the mesh."
+  image={SITE.heroImage}
+  imageAlt="The Port Zero waterfront at night."
+>
+  <div class="container">
+    <PageHero
+      file="FILE 06 / THE SEASONS"
+      title="The city's unit of evolution is a season."
+      dek="A 90-day cycle with a public goal. Each season produces a new playbook, a new law, a new myth, and a new P&L. The game is the act of surviving them."
+      stamp="SEASON 0 / FOUNDING"
+    >
+      <a class="text-link" href="#founding">Start with the founding season <span aria-hidden="true">↓</span></a>
+    </PageHero>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="founding-card" id="founding" data-reveal>
+        <div class="season-entry__number">SEASON {FOUNDING.number}</div>
+        <h2>{FOUNDING.title}</h2>
+        <Stamp tone="amber" rotate>{FOUNDING.status}</Stamp>
+        <p>{FOUNDING.detail}</p>
+        <div class="economy-grid" style="margin-top:1.5rem;">
+          <div class="economy-card" style="background:transparent;">
+            <p class="file-label">THE TEST</p>
+            <p style="margin-top:0.7rem;">{FOUNDING.test}</p>
+          </div>
+          <div class="economy-card" style="background:transparent;">
+            <p class="file-label">CURRENT METRIC</p>
+            <p style="margin-top:0.7rem;">{FOUNDING.metric}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="container">
+      <SectionHeader
+        file="ARC 01 / SIX SEASONS"
+        title="From the first invoice to the mesh."
+        intro="Each season has a goal, a test, and an exit condition. A season that cannot state its exit condition is not a season; it is a wish."
+      />
+
+      <div class="season-timeline">
+        {SEASONS.map((season) => (
+          <article
+            class:list={["season-entry", `season-entry--${season.status}`]}
+            id={`season-${season.number}`}
+            data-reveal
+          >
+            <div class="season-entry__number">{season.number}</div>
+            <div class="season-entry__body">
+              <div class="season-entry__status">
+                <Stamp tone={season.status === "next" ? "amber" : "cyan"} rotate={season.status === "next"}>
+                  {season.status === "next" ? "NEXT" : "PROPOSED"}
+                </Stamp>
+              </div>
+              <h2>{season.title}</h2>
+              <p class="season-entry__goal">{season.goal}</p>
+              <p style="margin-top:0.8rem;color:var(--paper-dim);font-size:0.92rem;">{season.detail}</p>
+            </div>
+            <dl class="season-entry__meta">
+              <div>
+                <dt>The test</dt>
+                <dd>{season.test}</dd>
+              </div>
+              <div>
+                <dt>Exit condition</dt>
+                <dd>{season.exit}</dd>
+              </div>
+              <div>
+                <dt>Metric</dt>
+                <dd style="color:var(--amber);font-family:var(--font-mono);">{season.metric}</dd>
+              </div>
+            </dl>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="container cta-band__inner">
+      <div>
+        <p class="file-label">THE NEXT SEASON</p>
+        <h2>Season 1 is a P&L, not a pitch.</h2>
+        <p>
+          The first move is not code. It is ten briefs, three clients, and a published margin.
+          If the city cannot earn $1,000, it cannot earn $1,000,000.
+        </p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="button button--amber" href="/economy#calculator">Price the first brief <span aria-hidden="true">→</span></a>
+        <a class="button" href="/guild">Inside the Research Guild</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

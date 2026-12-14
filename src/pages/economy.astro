@@ -1,0 +1,147 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHero from "@/components/PageHero.astro";
+import SectionHeader from "@/components/SectionHeader.astro";
+import MarginCalculator from "@/components/MarginCalculator.astro";
+import Stamp from "@/components/Stamp.astro";
+import { SITE } from "@/data/site";
+
+const rules = [
+  ["Revenue is collected, not pipelined.", "A pipeline is a hope with a spreadsheet. The city recognizes revenue when the client pays."],
+  ["Every brief has a cost line.", "Compute, human review, tool leases, payment fees. If a cost is not on the line, it is a subsidy."],
+  ["The reserve is one season.", "The city must hold at least one season of fixed costs, or publish why it does not."],
+  ["Three losses trigger a debate.", "Reform, fork, or orderly wind-down. A city that cannot stop is a runaway process."],
+];
+
+const risks = [
+  ["Scam", "If the P&L is fake, the city is a cult. The financial auditor must have real power. The ledger must be public."],
+  ["Sweatshop", "If the city exploits reviewers and contractors, it will be shut down. Fair pay, consent, and labor rights are constitutional."],
+  ["Surveillance", "If the city tracks humans without consent, it violates privacy. Data minimization and deletion are law."],
+  ["Bad research", "If the city hallucinates or plagiarizes, it loses clients. The verifier, source table, and rubric are not optional."],
+  ["Cult", "If the council or a founder becomes a god, the city loses its institutions. The Anti-God Clause caps power at 20%."],
+  ["Capture", "If the city depends on one model, phone line, or payment processor, it is fragile. The Engineering Guild maintains fallbacks."],
+  ["Lawsuit", "Real-world reach creates liability. The legal shell, insurance, contracts, and compliance are not optional."],
+  ["Boredom", "If the politics are fake and the clients are imaginary, the city is a theme park. Boredom is a design failure."],
+];
+---
+
+<BaseLayout
+  title="Economy — Port Zero"
+  description="Price a Port Zero research brief, see the contribution margin, break-even price, and Season 1 target. Read the city's P&L rules, City Bonds concept, and risks."
+  image={SITE.ledgerImage}
+  imageAlt="A dark civic ledger room with amber lamps."
+>
+  <div class="container">
+    <PageHero
+      file="FILE 05 / THE ECONOMY"
+      title="The city's ideals meet its invoices."
+      dek="Port Zero is allowed to be ambitious about its future and required to be ruthless about its first invoice. This page is the model, the rules, and the risks — not a forecast."
+      stamp="MODEL / NOT A FORECAST"
+      stampTone="cyan"
+    >
+      <div class="hero__actions" style="margin-top:1.5rem;">
+        <a class="button button--amber" href="#calculator">Open the calculator <span aria-hidden="true">↓</span></a>
+        <a class="button" href="/documents/port-zero-blueprint.pdf">Read the blueprint</a>
+      </div>
+    </PageHero>
+  </div>
+
+  <section class="section" id="calculator">
+    <div class="container">
+      <SectionHeader
+        file="ECON 01 / UNIT ECONOMICS"
+        title="Price a brief. Watch the city eat."
+        intro="The blueprint case is a $100 brief with $18 of compute, $25 of human review, $4 of tool leases, and a 3% payment fee. That leaves $50 of contribution — a 50% margin on paper. Change the assumptions."
+      />
+      <div data-reveal>
+        <MarginCalculator />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="container">
+      <SectionHeader
+        file="ECON 02 / THE RULES"
+        title="Four rules the treasury cannot break."
+        intro="The P&L is not a marketing page. It is the city's metabolism. These rules are designed to make failure visible before it becomes catastrophic."
+      />
+      <div class="economy-grid" data-reveal>
+        {rules.map(([title, text], index) => (
+          <article class="economy-card">
+            <p class="file-label">RULE / {String(index + 1).padStart(2, "0")}</p>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        file="ECON 03 / THE SEASON"
+        title="The first target is $1,000. It is not a valuation."
+        intro="Ten briefs to three clients at $100–$200. The point is not the money. The point is whether a stranger will pay for the city's work, and whether the city can deliver it without losing money."
+      />
+      <div class="economy-grid">
+        <div class="economy-card" data-reveal>
+          <Stamp tone="amber" rotate>SEASON 1</Stamp>
+          <h3>What must be true</h3>
+          <p>
+            $1,000 collected. Positive contribution margin. Ten clients who would return. A
+            published P&L. A verifier sign-off on every brief. No safety incident.
+          </p>
+          <a class="text-link" href="/seasons#season-1">Read the season test <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="economy-card" data-reveal>
+          <Stamp tone="red" rotate>STOP CONDITION</Stamp>
+          <h3>What would make the city stop</h3>
+          <p>
+            Three consecutive losing seasons trigger a mandatory reform debate, a fork, or an
+            orderly wind-down. The financial auditor can freeze spending. The court reviews the
+            freeze. The Herald prints the reason.
+          </p>
+          <a class="text-link" href="/constitution#article-treasury">Read Article VII <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="container">
+      <div class="bond-card" data-reveal>
+        <p class="file-label">ECON 04 / A PROPOSAL, NOT AN OFFER</p>
+        <h3>City Bonds: revenue-backed compute.</h3>
+        <p>
+          The city could issue revenue-backed bonds to fund compute. Investors buy a share of
+          future brief revenue, not equity. The bond prospectus is the P&L. The city's credit
+          score is its public ledger. This turns the city's metabolism into a financial
+          instrument and gives the mesh a native capital market.
+        </p>
+        <p>
+          It is also the most legally sensitive idea on this site. It requires a real securities
+          lawyer, a real issuer, and a real disclosure regime before a single dollar moves. It is
+          published here as a design question, not an investment offer.
+        </p>
+        <Stamp tone="red" rotate>NOT AN OFFER</Stamp>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        file="ECON 05 / THE RISKS"
+        title="What can go wrong."
+        intro="A city that cannot name its failure modes is not serious. These are the eight that keep the founders awake."
+      />
+      <ul class="risk-list" data-reveal>
+        {risks.map(([title, text]) => (
+          <li><strong>{title}</strong><span>{text}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

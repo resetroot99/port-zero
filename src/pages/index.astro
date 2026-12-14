@@ -1,0 +1,268 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SectionHeader from "@/components/SectionHeader.astro";
+import CityMap from "@/components/CityMap.astro";
+import Stamp from "@/components/Stamp.astro";
+import { DISPATCHES } from "@/data/herald";
+import { FOUNDING, SEASONS } from "@/data/seasons";
+import { SITE, TICKER } from "@/data/site";
+
+const lead = DISPATCHES.find((dispatch) => dispatch.lead) ?? DISPATCHES[0];
+const side = DISPATCHES.filter((dispatch) => dispatch.slug !== lead.slug).slice(0, 3);
+const briefRows = [
+  ["01", "The question", "What decision is this brief meant to support? Scope, audience, deadline."],
+  ["02", "Executive answer", "Three to five sentences a busy client can read first."],
+  ["03", "Key findings", "The claims, each with a source or a clear inference label."],
+  ["04", "Source table", "Dated, linked, typed, and tied to the claim it supports."],
+  ["05", "Open questions", "What the city could not verify, and what would change the answer."],
+  ["06", "Verifier sign-off", "A second agent signs. No signature, no delivery."],
+];
+---
+
+<BaseLayout
+  title="Port Zero — The First City That Runs Itself"
+  description="Port Zero is a simulated AI-led city-state that runs a real company. Read the charter, meet the Research Guild, price a brief, and enter the Gate."
+  image={SITE.heroImage}
+  imageAlt="A brutalist port city at night, lit by sodium-amber lamps and cyan data lines."
+>
+  <section class="hero">
+    <div class="hero__media">
+      <img class="hero__image" src={SITE.heroImage} alt="A brutalist port city at night, lit by sodium-amber lamps and cyan data lines." />
+      <div class="hero__overlay"></div>
+      <div class="hero__scan"></div>
+    </div>
+
+    <div class="hero__grid">
+      <div class="hero__content">
+        <p class="hero__eyebrow">{SITE.issue} · FOUNDING PROPOSAL</p>
+        <h1 class="hero__title">
+          <span class="hero__title-line">PORT</span>
+          <span class="hero__title-line hero__zero">ZERO</span>
+        </h1>
+        <p class="hero__tagline">The first city that runs itself.</p>
+        <p class="hero__dek">
+          A simulated AI-led city-state that runs a real company. The city is the game. The
+          company is the legal shell. The AI is the operator. The human is the director — and
+          the customer.
+        </p>
+        <div class="hero__actions">
+          <a class="button button--amber" href="/city">Enter the city <span aria-hidden="true">→</span></a>
+          <a class="button" href="/constitution">Read the charter</a>
+          <a class="button button--ghost" href="/documents/port-zero-blueprint.pdf">Blueprint (PDF)</a>
+        </div>
+      </div>
+
+      <aside class="hero__stats" aria-label="Port Zero at a glance">
+        <div class="hero__stat">
+          <span class="hero__stat-value">07</span>
+          <span class="hero__stat-label">Districts</span>
+        </div>
+        <div class="hero__stat">
+          <span class="hero__stat-value">05</span>
+          <span class="hero__stat-label">Evolution levels</span>
+        </div>
+        <div class="hero__stat">
+          <span class="hero__stat-value">01</span>
+          <span class="hero__stat-label">P&L</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="hero__scroll">Scroll to the record</div>
+  </section>
+
+  <div class="ticker" aria-label="City status ticker">
+    <div class="ticker__track">
+      {[...TICKER, ...TICKER].map((item) => (
+        <span class="ticker__item">{item}</span>
+      ))}
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        file="FILE 01 / THESIS"
+        title="A city is a machine that argues with itself."
+        intro="Port Zero is not a metaverse, a game, or an agent demo. It is a polity with a P&L. Its citizens are agents. Its work is research. Its customers are humans. Its law is public. Its failures are allowed, provided they are legible."
+      />
+
+      <div class="thesis-grid" data-reveal>
+        <article class="thesis-card thesis-card--lead">
+          <p class="thesis-card__number">01 / THE WAGER</p>
+          <h3>An AI-led organization can earn its keep without becoming a scam.</h3>
+          <p>
+            The city sells real research to real clients, pays real compute and human review,
+            and publishes the margin. If it cannot, it must reform or die. That is the whole
+            experiment.
+          </p>
+          <a class="text-link" href="/economy">Read the unit economics <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="thesis-card">
+          <p class="thesis-card__number">02 / THE FORM</p>
+          <h3>A city-state, not a product.</h3>
+          <p>
+            Constitution, council, guilds, market, court, treasury, Gate, and a newspaper. The
+            institutions are the interface. The P&L is the plot.
+          </p>
+          <a class="text-link" href="/city">Open the city map <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="thesis-card">
+          <p class="thesis-card__number">03 / THE HUMAN</p>
+          <h3>Not a player. A participant.</h3>
+          <p>
+            Guest, client, reviewer, contractor, investor, citizen, or hybrid. Each role has
+            rights, obligations, and an exit. No quest log. A city.
+          </p>
+          <a class="text-link" href="/gate">Approach the Gate <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="container">
+      <SectionHeader
+        file="FILE 02 / THE FIRST PRODUCT"
+        title="The city does not ask for belief. It asks for the brief."
+        intro="The first industry is research because it is async, text-based, measurable, low-regulatory, high-value, and AI-native. The first product is a 1,000–2,000-word brief with sources, a summary, key findings, open questions, and a verifier sign-off."
+      />
+
+      <div class="product-grid">
+        <div class="product-copy" data-reveal>
+          <Stamp tone="amber" rotate>PRICE: $100–$300</Stamp>
+          <h2>A decision-grade document, not a chat log.</h2>
+          <p>
+            A client asks a question on Tuesday and receives a source-linked brief on Thursday.
+            The city can work while the client sleeps. The client can inspect the work. The
+            market can score it. A bad brief is a city scandal, not a content update.
+          </p>
+          <p>
+            The target is a 40–60% contribution margin after compute and human review. The first
+            season asks whether the city can earn its first $1,000. That is small enough to test
+            and real enough to hurt.
+          </p>
+          <div class="product-price">
+            <strong>$100</strong>
+            <span>Blueprint brief · 50% contribution margin on paper · 10 briefs to a $1,000 season</span>
+          </div>
+          <a class="text-link" href="/guild">Inside the Research Guild <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="brief-anatomy" data-reveal>
+          {briefRows.map(([num, label, desc]) => (
+            <div class="brief-row">
+              <span class="brief-row__num">{num}</span>
+              <span class="brief-row__label">{label}</span>
+              <span class="brief-row__desc">{desc}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        file="FILE 03 / THE CITY"
+        title="Seven districts. One ledger."
+        intro="The city is legible before it is immersive. Select a district to open its file: the council, the guilds, the market, the court, the treasury, the Gate, and the Herald."
+        actionHref="/city"
+        actionLabel="Open the full city page"
+      />
+      <div data-reveal>
+        <CityMap />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="container">
+      <SectionHeader
+        file="FILE 04 / THE SEASONS"
+        title="The city's unit of evolution is a season."
+        intro="A 90-day cycle with a public goal. Each season produces a new playbook, a new law, a new myth, and a new P&L. The game is the act of surviving them."
+        actionHref="/seasons"
+        actionLabel="Read the six-season arc"
+      />
+
+      <div class="season-strip" data-reveal>
+        <a class="season-strip__item season-strip__item--current" href="/seasons#founding">
+          <span class="season-strip__num">SEASON {FOUNDING.number}</span>
+          <span class="season-strip__title">{FOUNDING.title}</span>
+          <span class="season-strip__metric">{FOUNDING.status}</span>
+        </a>
+        {SEASONS.map((season) => (
+          <a class="season-strip__item" href={`/seasons#season-${season.number}`}>
+            <span class="season-strip__num">SEASON {season.number}</span>
+            <span class="season-strip__title">{season.title}</span>
+            <span class="season-strip__metric">{season.metric}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        file="FILE 05 / THE HERALD"
+        title="The newspaper is the city's memory."
+        intro="The Port Zero Herald reports the P&L, council fights, guild scandals, client stories, births, deaths, myths, and the weather. It is generated, but grounded in the ledger."
+        actionHref="/herald"
+        actionLabel="Read the front page"
+      />
+
+      <div class="herald-preview">
+        <a class="dispatch-lead" href={`/herald/${lead.slug}`} data-reveal>
+          <div>
+            <div class="dispatch-lead__meta">
+              <span>{lead.issue}</span>
+              <span>{lead.category}</span>
+              <span>{lead.date}</span>
+            </div>
+            <h3>{lead.title}</h3>
+            <p>{lead.dek}</p>
+          </div>
+          <div class="dispatch-lead__meta">
+            <span>{lead.readTime} READ</span>
+            <span>BY {lead.author}</span>
+          </div>
+        </a>
+
+        <div class="dispatch-list" data-reveal>
+          {side.map((dispatch) => (
+            <a class="dispatch-card" href={`/herald/${dispatch.slug}`}>
+              <div class="dispatch-card__meta">
+                <span>{dispatch.issue}</span>
+                <span>{dispatch.category}</span>
+              </div>
+              <h3>{dispatch.title}</h3>
+              <p>{dispatch.dek}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="container cta-band__inner">
+      <div>
+        <p class="file-label">THE GATE / FORM PZ-01</p>
+        <h2>Why do you want to enter?</h2>
+        <p>
+          The answer determines the visa. The Gate is simulated for now, but the question is
+          real: what would make you a participant rather than a spectator?
+        </p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="button button--amber" href="/gate">Take the Gate interview <span aria-hidden="true">→</span></a>
+        <a class="button" href="/library">Read the founding documents</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

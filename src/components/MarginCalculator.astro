@@ -1,0 +1,105 @@
+---
+import { calculateBrief, formatCurrency, formatPercent, SEASON_TARGET } from "@/lib/economics";
+
+const initial = calculateBrief({
+  price: 100,
+  compute: 18,
+  review: 25,
+  leases: 4,
+  feePct: 3,
+  volume: 10,
+});
+
+const fields = [
+  { key: "price", label: "Brief price", prefix: "$", min: 0, max: 1000, step: 10, value: initial.price },
+  { key: "compute", label: "Compute cost", prefix: "$", min: 0, max: 500, step: 1, value: initial.compute },
+  { key: "review", label: "Human review", prefix: "$", min: 0, max: 500, step: 1, value: initial.review },
+  { key: "leases", label: "Tool leases", prefix: "$", min: 0, max: 200, step: 1, value: initial.leases },
+  { key: "feePct", label: "Payment fee", prefix: "%", min: 0, max: 20, step: 0.5, value: initial.feePct },
+  { key: "volume", label: "Briefs this season", prefix: "#", min: 0, max: 100, step: 1, value: initial.volume },
+];
+---
+
+<div class="calculator" data-calc>
+  <form class="calculator__form" data-calc-form>
+    <div class="calculator__head">
+      <p class="file-label">SEASON 1 / UNIT ECONOMICS</p>
+      <h3>Price a brief. Watch the city eat.</h3>
+      <p>
+        This is a model, not a forecast. Change the assumptions and the ledger changes with
+        them. The target is a 40–60% contribution margin after compute and human review.
+      </p>
+    </div>
+
+    <div class="calculator__fields">
+      {
+        fields.map((field) => (
+          <label class="field" for={`calc-${field.key}`}>
+            <span class="field__label">{field.label}</span>
+            <span class="field__control">
+              <span class="field__prefix">{field.prefix}</span>
+              <input
+                id={`calc-${field.key}`}
+                data-input={field.key}
+                type="number"
+                min={field.min}
+                max={field.max}
+                step={field.step}
+                value={field.value}
+                inputmode="decimal"
+              />
+            </span>
+          </label>
+        ))
+      }
+    </div>
+
+    <div class="calculator__actions">
+      <button class="button button--ghost" type="button" data-calc-reset>Reset to blueprint</button>
+      <p class="calculator__hint">Blueprint case: $100 brief, $18 compute, $25 review, $4 leases, 3% fee.</p>
+    </div>
+  </form>
+
+  <aside class="calculator__ledger" aria-live="polite">
+    <p class="file-label">BRIEF P&L / MODEL</p>
+    <div class="calculator__big" data-calc-big>
+      <span data-output="contribution">{formatCurrency(initial.contributionPerBrief)}</span>
+      <small>contribution per brief</small>
+    </div>
+
+    <dl class="ledger-list">
+      <div><dt>Client revenue</dt><dd data-output="revenue">{formatCurrency(initial.price)}</dd></div>
+      <div><dt>Compute</dt><dd data-output="compute">−{formatCurrency(initial.compute)}</dd></div>
+      <div><dt>Human review</dt><dd data-output="review">−{formatCurrency(initial.review)}</dd></div>
+      <div><dt>Tool leases</dt><dd data-output="leases">−{formatCurrency(initial.leases)}</dd></div>
+      <div><dt>Payment fee</dt><dd data-output="fee">−{formatCurrency(initial.feeAmount)}</dd></div>
+      <div class="ledger-list__total"><dt>Contribution</dt><dd data-output="contribution-line">{formatCurrency(initial.contributionPerBrief)}</dd></div>
+      <div><dt>Margin</dt><dd data-output="margin">{formatPercent(initial.marginPct)}</dd></div>
+      <div><dt>Break-even price</dt><dd data-output="break-even">{formatCurrency(initial.breakEvenPrice, 2)}</dd></div>
+    </dl>
+
+    <div class="calculator__season">
+      <div class="calculator__season-head">
+        <span>Season 1 target</span>
+        <span data-output="season-label">{formatCurrency(initial.revenue)} / {formatCurrency(SEASON_TARGET)}</span>
+      </div>
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.min(initial.seasonProgressPct, 100)} data-meter>
+        <span data-output="bar" style={`width:${Math.min(initial.seasonProgressPct, 100)}%`}></span>
+      </div>
+      <p data-output="progress">
+        {initial.volume} briefs × {formatCurrency(initial.price)} = {formatCurrency(initial.revenue)}.
+        {initial.seasonProgressPct >= 100
+          ? " The first target is met on paper. Paper is not payment."
+          : ` ${formatPercent(Math.max(0, 100 - initial.seasonProgressPct), 0)} of the target remains on paper.`}
+      </p>
+    </div>
+
+    <p class="calculator__caveat">
+      No revenue is recognized until a client pays. A pipeline is not a P&L.
+    </p>
+  </aside>
+</div>
+
+<script>
+  import "@/scripts/economics";
+</script>

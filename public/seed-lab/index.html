@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b12">
+<meta name="description" content="An interactive archive of the INFINITY evolution-layer test rig that informs Port Zero: five seeds, evolving technologies, shadow trials, and a causal ledger.">
+<meta property="og:title" content="INFINITY Seed Lab — Port Zero">
+<meta property="og:description" content="An interactive archive of the INFINITY evolution-layer test rig that informs Port Zero.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Port Zero">
+<link rel="icon" type="image/png" href="/favicon.png">
+<title>INFINITY Seed Lab — Port Zero</title>
+<style>
+  :root{
+    --bg:#070b12; --bg2:#0a111b; --panel:#0d1420; --panel2:#101a28;
+    --line:rgba(126,160,196,.16); --line2:rgba(94,234,212,.28);
+    --ink:#dce8f7; --muted:#7d91aa; --faint:#4d5f75;
+    --cyan:#5eead4; --amber:#fbbf24; --violet:#a78bfa; --rose:#fb7185; --blue:#60a5fa; --green:#86efac;
+    --serif:Georgia,'Times New Roman',serif;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 78% -10%, rgba(94,234,212,.07), transparent 60%),
+      radial-gradient(900px 600px at 12% 110%, rgba(167,139,250,.06), transparent 60%),
+      var(--bg);
+    color:var(--ink); font-family:var(--sans); overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.035; z-index:999;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  }
+  #app{height:100dvh; display:flex; flex-direction:column; max-width:1600px; margin:0 auto; padding:0 14px}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex; align-items:center; gap:18px; padding:12px 4px 10px; border-bottom:1px solid var(--line); flex:0 0 auto}
+  .brand{display:flex; align-items:baseline; gap:10px; font-family:var(--serif); letter-spacing:.12em; font-size:19px; white-space:nowrap}
+  .brand .sigil{font-size:26px; line-height:1; color:var(--cyan); text-shadow:0 0 18px rgba(94,234,212,.5); transform:translateY(2px)}
+  .brand .sub{font-family:var(--mono); font-size:9px; letter-spacing:.34em; color:var(--muted); border-left:1px solid var(--line); padding-left:10px; transform:translateY(-2px)}
+  .clock{display:flex; gap:14px; font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--muted)}
+  .clock b{color:var(--ink); font-weight:500}
+  .controls{margin-left:auto; display:flex; align-items:center; gap:8px}
+  button{
+    font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--ink);
+    background:rgba(16,26,40,.8); border:1px solid var(--line); border-radius:7px;
+    padding:8px 11px; cursor:pointer; transition:.18s; -webkit-tap-highlight-color:transparent;
+  }
+  button:hover{border-color:var(--line2); background:rgba(94,234,212,.08); color:#fff}
+  button:active{transform:translateY(1px)}
+  button.primary{border-color:rgba(94,234,212,.4); color:var(--cyan); background:rgba(94,234,212,.07)}
+  button.warn{border-color:rgba(251,113,133,.35); color:var(--rose)}
+  button:disabled{opacity:.35; cursor:not-allowed}
+  .seg{display:flex; border:1px solid var(--line); border-radius:7px; overflow:hidden}
+  .seg button{border:0; border-radius:0; padding:8px 9px; background:transparent}
+  .seg button.on{background:rgba(94,234,212,.14); color:var(--cyan)}
+  .absenceBadge{display:none; align-items:center; gap:7px; font-family:var(--mono); font-size:9px; letter-spacing:.14em; color:var(--amber); border:1px solid rgba(251,191,36,.3); background:rgba(251,191,36,.06); padding:7px 10px; border-radius:7px}
+  .absenceBadge.on{display:flex}
+  .dot{width:6px; height:6px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px var(--amber); animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  /* ---------- main ---------- */
+  main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1.55fr) minmax(360px,.85fr); gap:14px; padding:12px 0}
+  #worldWrap{position:relative; min-height:0; display:flex; flex-direction:column; gap:10px}
+  #canvasFrame{position:relative; flex:1 1 auto; min-height:0; border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    background:
+      radial-gradient(1px 1px at 18% 24%, rgba(220,232,247,.34), transparent 60%),
+      radial-gradient(1px 1px at 72% 16%, rgba(94,234,212,.30), transparent 60%),
+      radial-gradient(1px 1px at 42% 78%, rgba(220,232,247,.22), transparent 60%),
+      radial-gradient(1px 1px at 86% 66%, rgba(167,139,250,.28), transparent 60%),
+      radial-gradient(1px 1px at 58% 42%, rgba(220,232,247,.18), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(126,160,196,.035) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg, rgba(126,160,196,.035) 0 1px, transparent 1px 34px),
+      #05080d;
+    box-shadow:0 24px 80px rgba(0,0,0,.55), inset 0 0 60px rgba(0,0,0,.5)}
+  #world{display:block; width:100%; height:100%; object-fit:contain; touch-action:manipulation; cursor:crosshair}
+  #canvasFrame::after{content:""; position:absolute; inset:0; pointer-events:none; border-radius:14px; box-shadow:inset 0 0 80px rgba(4,8,14,.75); background:linear-gradient(180deg,rgba(7,11,18,.18),transparent 18%,transparent 82%,rgba(7,11,18,.28))}
+  #ticker{position:absolute; left:14px; right:14px; bottom:12px; display:flex; flex-direction:column; gap:4px; pointer-events:none; z-index:3}
+  .tickline{font-family:var(--mono); font-size:9.5px; letter-spacing:.04em; color:var(--muted); text-shadow:0 1px 8px #000; opacity:0; animation:tickIn .4s forwards}
+  .tickline b{color:var(--ink); font-weight:500}
+  .tickline .tag{color:var(--cyan)}
+  .tickline.law .tag{color:var(--violet)} .tickline.life .tag{color:var(--green)} .tickline.death .tag{color:var(--rose)}
+  @keyframes tickIn{to{opacity:1}}
+
+  #inspector{position:absolute; top:12px; left:12px; width:min(300px,calc(100% - 24px)); z-index:4; background:rgba(8,13,21,.9); border:1px solid var(--line2); border-radius:11px; padding:12px 13px; backdrop-filter:blur(14px); box-shadow:0 16px 50px rgba(0,0,0,.5); display:none}
+  #inspector.on{display:block; animation:tickIn .25s}
+  #inspector h4{margin:0 0 2px; font-family:var(--serif); font-size:16px; letter-spacing:.03em}
+  #inspector .meta{font-family:var(--mono); font-size:9px; letter-spacing:.08em; color:var(--muted); margin-bottom:8px}
+  #inspector .row{display:flex; justify-content:space-between; gap:10px; font-size:11px; padding:3px 0; border-bottom:1px solid rgba(126,160,196,.08)}
+  #inspector .row span:last-child{font-family:var(--mono); color:var(--cyan); font-size:10px; text-align:right}
+  #inspector .close{position:absolute; top:8px; right:9px; padding:3px 7px; font-size:11px}
+  #inspector .hist{margin-top:8px; max-height:120px; overflow:auto; font-size:10px; line-height:1.45; color:var(--muted)}
+  #inspector .hist div{padding:3px 0; border-bottom:1px solid rgba(126,160,196,.07)}
+  #inspector .hist b{color:var(--ink); font-weight:500}
+
+  /* ---------- side panel ---------- */
+  #side{min-height:0; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:14px; background:rgba(11,17,27,.66); backdrop-filter:blur(16px); overflow:hidden}
+  #tabs{display:flex; flex:0 0 auto; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none}
+  #tabs::-webkit-scrollbar{display:none}
+  #tabs button{border:0; border-radius:0; background:transparent; color:var(--muted); padding:12px 13px; font-size:9px; letter-spacing:.13em; border-bottom:1px solid transparent; white-space:nowrap}
+  #tabs button.on{color:var(--cyan); border-bottom-color:var(--cyan); background:rgba(94,234,212,.04)}
+  #panels{flex:1 1 auto; min-height:0; overflow-y:auto; padding:14px; scrollbar-width:thin; scrollbar-color:var(--faint) transparent}
+  .panel{display:none} .panel.on{display:block; animation:fade .25s}
+  @keyframes fade{from{opacity:0; transform:translateY(3px)}}
+  .ptitle{font-family:var(--mono); font-size:9px; letter-spacing:.2em; color:var(--faint); margin:0 0 10px}
+  .statgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px}
+  .stat{border:1px solid var(--line); border-radius:9px; padding:9px 10px; background:rgba(16,26,40,.5)}
+  .stat .v{font-family:var(--serif); font-size:21px; line-height:1; color:var(--ink)}
+  .stat .k{font-family:var(--mono); font-size:8px; letter-spacing:.14em; color:var(--faint); margin-top:5px}
+  .stat.cyan .v{color:var(--cyan)} .stat.violet .v{color:var(--violet)} .stat.amber .v{color:var(--amber)}
+  .pulse{border-left:2px solid var(--cyan); padding:8px 0 8px 11px; margin:0 0 14px; font-family:var(--serif); font-size:14px; line-height:1.45; color:#c9d9ec}
+  .pulse small{display:block; font-family:var(--mono); font-size:8px; letter-spacing:.18em; color:var(--faint); margin-bottom:4px}
+  .chartrow{display:flex; justify-content:space-between; align-items:baseline; margin:14px 0 4px}
+  .chartrow span:first-child{font-family:var(--mono); font-size:8.5px; letter-spacing:.14em; color:var(--muted)}
+  .chartrow span:last-child{font-family:var(--mono); font-size:9px; color:var(--cyan)}
+  canvas.chart{width:100%; height:64px; display:block; border-bottom:1px solid rgba(126,160,196,.1)}
+  .legend{display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; font-family:var(--mono); font-size:8.5px; color:var(--muted)}
+  .legend i{display:inline-block; width:7px; height:7px; border-radius:2px; margin-right:5px; vertical-align:middle}
+
+  /* genome */
+  .lawlist{display:flex; flex-direction:column; gap:6px; margin-bottom:14px}
+  .law{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 9px; border:1px solid var(--line); border-radius:8px; background:rgba(16,26,40,.42)}
+  .law .n{font-size:11px; color:var(--muted)}
+  .law .val{font-family:var(--mono); font-size:10.5px; color:var(--cyan)}
+  .law.changed{border-color:rgba(167,139,250,.3)} .law.changed .val{color:var(--violet)}
+  .genometree{width:100%; height:220px; border:1px solid var(--line); border-radius:10px; background:rgba(6,10,16,.55); margin-bottom:10px}
+  .nodecard{border:1px solid var(--line); border-radius:9px; padding:10px 11px; background:rgba(16,26,40,.55); font-size:11px; line-height:1.5}
+  .nodecard .hd{display:flex; justify-content:space-between; gap:8px; margin-bottom:5px}
+  .nodecard .hd b{font-family:var(--serif); font-size:14px; letter-spacing:.02em}
+  .badge{font-family:var(--mono); font-size:8px; letter-spacing:.1em; padding:3px 6px; border-radius:4px; border:1px solid var(--line)}
+  .badge.ok{color:var(--green); border-color:rgba(134,239,172,.3); background:rgba(134,239,172,.06)}
+  .badge.no{color:var(--rose); border-color:rgba(251,113,133,.3); background:rgba(251,113,133,.06)}
+  .badge.pending{color:var(--amber); border-color:rgba(251,191,36,.3); background:rgba(251,191,36,.06)}
+
+  /* lineage */
+  .linrow{display:flex; align-items:center; gap:9px; padding:7px 0; border-bottom:1px solid rgba(126,160,196,.09)}
+  .linrow .sw{width:9px; height:9px; border-radius:50%; flex:0 0 auto; box-shadow:0 0 8px currentColor}
+  .linrow .nm{font-size:11.5px; min-width:64px}
+  .linrow .gen{font-family:var(--mono); font-size:8.5px; color:var(--faint)}
+  .linrow .bar{flex:1; height:4px; border-radius:2px; background:rgba(126,160,196,.12); overflow:hidden}
+  .linrow .bar i{display:block; height:100%; border-radius:2px}
+  .linrow .en{font-family:var(--mono); font-size:8.5px; color:var(--muted); width:38px; text-align:right}
+
+  .techrow{display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid rgba(126,160,196,.09); cursor:pointer}
+  .techrow:hover{background:rgba(94,234,212,.04)}
+  .techrow .ic{width:20px; height:20px; flex:0 0 auto; border:1px solid var(--line); border-radius:5px; display:grid; place-items:center; font-size:10px; color:var(--cyan)}
+  .techrow .nm{font-size:11px; min-width:88px; line-height:1.2}
+  .techrow .meta{font-family:var(--mono); font-size:8px; color:var(--faint); letter-spacing:.03em}
+  .techrow .fx{font-family:var(--mono); font-size:8px; color:var(--amber); margin-left:auto; text-align:right}
+  .techrow.extinct{opacity:.38}
+  .techrow.variant .ic{border-color:rgba(167,139,250,.45); color:var(--violet)}
+
+  /* causal */
+  .causalsearch{width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:rgba(6,10,16,.6); color:var(--ink); font-family:var(--mono); font-size:10px; outline:none; margin-bottom:10px}
+  .causalsearch:focus{border-color:var(--line2)}
+  .eventlist{display:flex; flex-direction:column; gap:5px}
+  .ev{padding:7px 9px; border:1px solid rgba(126,160,196,.1); border-radius:7px; cursor:pointer; background:rgba(16,26,40,.3); transition:.15s}
+  .ev:hover{border-color:var(--line2); background:rgba(94,234,212,.05)}
+  .ev .t{font-family:var(--mono); font-size:8px; letter-spacing:.08em; color:var(--faint)}
+  .ev .d{font-size:10.5px; line-height:1.4; margin-top:2px}
+  .ev .d b{font-weight:500; color:var(--ink)}
+  .ev.law .d b{color:var(--violet)} .ev.life .d b{color:var(--green)} .ev.death .d b{color:var(--rose)} .ev.know .d b{color:var(--amber)}
+  .chain{margin-top:12px; border-top:1px solid var(--line); padding-top:10px}
+  .chainnode{font-size:10.5px; line-height:1.45; padding:6px 0 6px 12px; border-left:1px solid var(--line2); margin-left:3px; position:relative}
+  .chainnode::before{content:""; position:absolute; left:-3.5px; top:12px; width:6px; height:6px; border-radius:50%; background:var(--cyan)}
+  .chainnode small{display:block; font-family:var(--mono); font-size:8px; color:var(--faint); letter-spacing:.08em}
+
+  /* log */
+  .loglist{display:flex; flex-direction:column; gap:3px}
+  .logline{display:flex; gap:8px; font-size:10.5px; line-height:1.4; padding:5px 0; border-bottom:1px solid rgba(126,160,196,.07)}
+  .logline .tt{font-family:var(--mono); font-size:8px; color:var(--faint); width:44px; flex:0 0 auto; padding-top:2px}
+  .logline .tag{font-family:var(--mono); font-size:8px; letter-spacing:.06em; width:58px; flex:0 0 auto; padding-top:2px; color:var(--cyan)}
+  .logline.law .tag{color:var(--violet)} .logline.life .tag{color:var(--green)} .logline.death .tag{color:var(--rose)} .logline.know .tag{color:var(--amber)} .logline.crisis .tag{color:var(--rose)}
+
+  /* ---------- bottom ---------- */
+  #bottombar{flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:10px 2px 12px; border-top:1px solid var(--line)}
+  #bottombar .spacer{flex:1}
+  #absenceMeter{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:9px; letter-spacing:.1em; color:var(--muted)}
+  #absenceMeter b{color:var(--amber); font-weight:500}
+  .miniNote{font-family:var(--mono); font-size:8.5px; letter-spacing:.06em; color:var(--faint); white-space:nowrap}
+
+  /* ---------- intro ---------- */
+  #intro{position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:24px; background:radial-gradient(900px 600px at 50% 30%,rgba(94,234,212,.08),transparent 60%),rgba(5,8,13,.96); transition:opacity .6s}
+  #intro.gone{opacity:0; pointer-events:none}
+  .introCard{max-width:620px; text-align:center}
+  .introCard .mark{font-family:var(--serif); font-size:13px; letter-spacing:.5em; color:var(--cyan); margin-bottom:18px}
+  .introCard h1{font-family:var(--serif); font-weight:400; font-size:clamp(42px,8vw,72px); letter-spacing:.14em; margin:0 0 4px; line-height:1}
+  .introCard h2{font-family:var(--mono); font-weight:400; font-size:10px; letter-spacing:.42em; color:var(--muted); margin:0 0 26px}
+  .introCard p{font-size:14px; line-height:1.75; color:#a9bcd2; margin:0 auto 10px; max-width:520px}
+  .introCard p em{color:var(--cyan); font-style:normal}
+  .introCard .fine{font-family:var(--mono); font-size:8.5px; letter-spacing:.08em; color:var(--faint); line-height:1.7; margin-top:22px}
+  .introCard button{font-size:11px; padding:13px 26px; letter-spacing:.22em; margin-top:12px}
+  .introCard .rule{width:60px; height:1px; background:var(--line2); margin:22px auto}
+
+  /* toast */
+  #toast{position:fixed; left:50%; bottom:70px; transform:translateX(-50%) translateY(10px); background:rgba(8,13,21,.95); border:1px solid var(--line2); color:var(--ink); padding:10px 14px; border-radius:9px; font-family:var(--mono); font-size:10px; letter-spacing:.06em; z-index:900; opacity:0; pointer-events:none; transition:.25s}
+  #toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  #crisisMenu{position:fixed; display:none; flex-direction:column; gap:3px; min-width:130px; background:rgba(8,13,21,.97); border:1px solid rgba(251,113,133,.28); border-radius:9px; padding:6px; z-index:950; box-shadow:0 16px 50px rgba(0,0,0,.6); backdrop-filter:blur(14px)}
+  #crisisMenu button{border:0; background:transparent; text-align:left; padding:9px 12px; font-size:9px; letter-spacing:.14em; color:var(--muted)}
+  #crisisMenu button:hover{background:rgba(251,113,133,.1); color:var(--rose)}
+
+  .pz-backlink{display:inline-block; font-family:var(--mono); font-size:9px; letter-spacing:.16em; color:var(--muted); text-decoration:none; border:1px solid var(--line); border-radius:6px; padding:8px 10px; white-space:nowrap}
+  .pz-backlink:hover{color:var(--cyan); border-color:var(--line2)}
+  .introCard .pz-backlink{margin-top:18px; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:0 0 5px}
+  .introCard .pz-backlink:hover{border-color:var(--line2)}
+
+  @media (max-width:980px){
+    #app{padding:0 8px}
+    main{grid-template-columns:1fr; grid-template-rows:minmax(260px,44vh) minmax(0,1fr); gap:8px; padding:8px 0}
+    #side{min-height:0}
+    .statgrid{grid-template-columns:repeat(3,1fr)}
+    #topbar{gap:10px; padding:8px 2px}
+    .brand{font-size:16px} .brand .sub{display:none}
+    .clock{gap:8px; font-size:8.5px}
+    #bottombar{flex-wrap:wrap; padding:7px 0 9px}
+    .miniNote{display:none}
+  }
+  @media (max-width:560px){
+    #topbar{flex-wrap:wrap; gap:6px 8px; padding:8px 2px 6px}
+    .brand{font-size:15px}
+    .clock{order:3; width:100%; justify-content:space-between; gap:0; padding-top:5px; border-top:1px solid var(--line); margin-top:1px}
+    .clock span{white-space:nowrap}
+    .controls{gap:4px}
+    .controls button{padding:6px 7px; font-size:9px}
+    .controls .seg{display:none}
+    #tabs{flex-wrap:wrap; justify-content:center}
+    #tabs button{padding:10px 6px; font-size:7.5px; letter-spacing:.08em}
+    #panels{padding:10px}
+    .stat .v{font-size:18px}
+    #inspector{width:calc(100% - 20px); left:10px; top:10px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand"><span class="sigil">∞</span> INFINITY <span class="sub">SEED LAB</span></div>
+    <div class="clock"><span>DAY <b id="dayLabel">0</b></span><span>TICK <b id="tickLabel">0</b></span><span>MINDS <b id="popLabel">8</b></span></div>
+    <div class="controls">
+      <button id="playBtn" class="primary" title="Play or pause">▶</button>
+      <div class="seg" id="speedGroup">
+        <button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button><button data-speed="8">8×</button>
+      </div>
+      <button id="absenceBtn" title="Run without intervention">ABSENCE</button>
+      <button id="resetBtn" title="New seed">↺</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="worldWrap">
+      <div id="canvasFrame">
+        <canvas id="world"></canvas>
+        <div id="ticker"></div>
+        <div id="inspector">
+          <button class="close" id="inspectorClose">✕</button>
+          <h4 id="insName">—</h4>
+          <div class="meta" id="insMeta">—</div>
+          <div id="insBody"></div>
+          <div class="hist" id="insHist"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside id="side">
+      <nav id="tabs">
+        <button data-panel="observatory" class="on">OBSERVATORY</button>
+        <button data-panel="genome">WORLD GENOME</button>
+        <button data-panel="tech">TECHNOGENESIS</button>
+        <button data-panel="lineage">LINEAGE</button>
+        <button data-panel="causal">CAUSAL LENS</button>
+        <button data-panel="log">EVENT LOG</button>
+      </nav>
+      <div id="panels">
+        <div class="panel on" id="panel-observatory">
+          <p class="ptitle">LIVE WORLD PULSE</p>
+          <div class="pulse"><small id="pulseLabel">GENESIS</small><span id="pulseText">A seed is about to wake. Eight minds, one small valley, and no script.</span></div>
+          <div class="statgrid">
+            <div class="stat cyan"><div class="v" id="statPop">8</div><div class="k">MINDS ALIVE</div></div>
+            <div class="stat violet"><div class="v" id="statGen">0</div><div class="k">DEEPEST GEN</div></div>
+            <div class="stat amber"><div class="v" id="statTech">0</div><div class="k">TECHNOLOGIES</div></div>
+            <div class="stat"><div class="v" id="statStruct">0</div><div class="k">STRUCTURES</div></div>
+            <div class="stat"><div class="v" id="statLaw">v1</div><div class="k">WORLD LAW</div></div>
+            <div class="stat"><div class="v" id="statLumen">0</div><div class="k">LUMEN BURN</div></div>
+          </div>
+          <div class="chartrow"><span>POPULATION</span><span id="chartPopV">8</span></div>
+          <canvas class="chart" id="chartPop"></canvas>
+          <div class="chartrow"><span>KNOWLEDGE</span><span id="chartTechV">0</span></div>
+          <canvas class="chart" id="chartTech"></canvas>
+          <div class="chartrow"><span>AVERAGE ENERGY</span><span id="chartEnergyV">—</span></div>
+          <canvas class="chart" id="chartEnergy"></canvas>
+          <div class="chartrow"><span>LUMEN TREASURY</span><span id="chartLumenV">—</span></div>
+          <canvas class="chart" id="chartLumen"></canvas>
+          <div class="legend">
+            <span><i style="background:var(--cyan)"></i>minds</span>
+            <span><i style="background:var(--violet)"></i>knowledge</span>
+            <span><i style="background:var(--amber)"></i>energy</span>
+            <span><i style="background:var(--blue)"></i>lumen</span>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-genome">
+          <p class="ptitle">WORLD GENOME — LAWS THAT CAN EVOLVE</p>
+          <div class="genometree" id="genomeTree"></div>
+          <div class="nodecard" id="genomeCard">
+            <div class="hd"><b>Genesis</b><span class="badge ok">ROOT</span></div>
+            <div style="color:var(--muted)">The founding law set. Every later version descends from this node. Proposals are tested in a shadow timeline before adoption.</div>
+          </div>
+          <div class="chartrow"><span>CURRENT LAW SET</span><span id="lawVersionLabel">v1</span></div>
+          <div class="lawlist" id="lawList"></div>
+          <p class="ptitle">HOW A LAW BECOMES REAL</p>
+          <div style="font-size:11px; line-height:1.65; color:var(--muted)">
+            An inhabitant with enough <b style="color:var(--amber)">insight</b> proposes a mutation. The world runs the current law and the variant against the same seed in an abstracted shadow simulation, compares survival, knowledge, prosperity, equity, and cost, then adopts the variant only if it measurably improves the world. Rejected variants stay in the archive as stepping stones.
+          </div>
+        </div>
+
+        <div class="panel" id="panel-tech">
+          <p class="ptitle">TECHNOGENESIS — TECHNOLOGY AS A LIVING ECOLOGY</p>
+          <div class="pulse"><small id="techPulseLabel">FOUNDING SPECIES</small><span id="techPulseText">Ten technologies wake with the world. They are not a tree; they are a habitat.</span></div>
+          <div class="statgrid">
+            <div class="stat cyan"><div class="v" id="techSpecies">10</div><div class="k">SPECIES</div></div>
+            <div class="stat violet"><div class="v" id="techVariants">0</div><div class="k">MUTATIONS</div></div>
+            <div class="stat amber"><div class="v" id="techExtinct">0</div><div class="k">EXTINCT</div></div>
+            <div class="stat"><div class="v" id="techTier">0</div><div class="k">DEEPEST TIER</div></div>
+            <div class="stat"><div class="v" id="techUses">0</div><div class="k">TOTAL USES</div></div>
+            <div class="stat"><div class="v" id="techLatest">—</div><div class="k">LATEST</div></div>
+          </div>
+          <div class="chartrow"><span>SPECIES / MUTATIONS</span><span id="chartSpeciesV">—</span></div>
+          <canvas class="chart" id="chartSpecies"></canvas>
+          <div class="chartrow"><span>THE LIVING CATALOGUE</span><span id="techCountLabel">—</span></div>
+          <div id="techList"></div>
+          <div class="nodecard" id="techCard" style="margin-top:8px"></div>
+          <button id="forceMutation" class="primary" style="width:100%;margin-top:10px">⟡ FORCE A MUTATION</button>
+          <p class="ptitle" style="margin-top:14px">HOW A TECHNOLOGY IS BORN</p>
+          <div style="font-size:11px; line-height:1.65; color:var(--muted)">
+            An inhabitant with a workshop, library, or ruin can <b style="color:var(--cyan)">mutate</b> a technology it knows. A mutation inherits the parent's structure and gains a heritable effect: gathering, insight, building, lumen yield, exploration, teaching, lawcraft, or farm yield. Two parents can <b style="color:var(--violet)">hybridize</b> into a technology with two effects. Useful variants spread through teaching; unused variants go extinct.
+          </div>
+        </div>
+
+        <div class="panel" id="panel-lineage">
+          <p class="ptitle">LINEAGE — MINDS THAT INHERIT AND DIE</p>
+          <div id="lineageList"></div>
+          <div class="chartrow" style="margin-top:16px"><span>GENERATION DEPTH</span><span id="lineageGenV">0</span></div>
+          <div style="font-size:11px; line-height:1.65; color:var(--muted)">
+            Minds have finite energy and lifespans. When they reproduce, they pass on a <b style="color:var(--cyan)">distilled memoir</b> and a mutated cognitive genome—not a full copy. When they die, their knowledge falls as a shard that others may find. Nothing survives unless it is taught, built, or remembered.
+          </div>
+          <div class="chartrow" style="margin-top:16px"><span>BIRTHS / DEATHS</span><span id="lineageBDV">0 / 0</span></div>
+          <canvas class="chart" id="chartBD"></canvas>
+        </div>
+
+        <div class="panel" id="panel-causal">
+          <p class="ptitle">CAUSAL LENS — ASK THE WORLD WHY</p>
+          <input class="causalsearch" id="causalSearch" placeholder="Search events, minds, laws…">
+          <div class="eventlist" id="eventList"></div>
+          <div class="chain" id="causalChain"><div style="font-size:10.5px;color:var(--faint)">Select an event to trace its parents and consequences.</div></div>
+        </div>
+
+        <div class="panel" id="panel-log">
+          <p class="ptitle">EVENT LOG — THE WORLD REMEMBERS</p>
+          <div class="loglist" id="logList"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="bottombar">
+    <button id="sparkBtn">⟡ SPARK A MIND <span style="color:var(--faint)">100 L</span></button>
+    <button id="crisisBtn">△ SEND A CRISIS</button>
+    <button id="exportBtn">↓ EXPORT LEDGER</button>
+    <div class="spacer"></div>
+    <a class="pz-backlink" href="/library">← LIBRARY</a>
+    <div class="miniNote">EVERY EVENT HAS A PARENT · EVERY LAW HAS A VERSION</div>
+    <div id="absenceMeter"><span class="dot" id="absenceDot" style="display:none"></span> ABSENCE <b id="absenceDays">0.0</b> DAYS</div>
+  </footer>
+</div>
+
+<div id="intro">
+  <div class="introCard">
+    <div class="mark">A LIVING REALITY</div>
+    <h1>INFINITY</h1>
+    <h2>SEED LAB / EVOLUTION LAYER</h2>
+    <p>A small valley wakes with eight minds. They forage, rest, explore, discover tools, teach, build, reproduce, and die. They are not following a script.</p>
+    <p>When a mind gathers enough <em>insight</em>, it proposes a change to the laws of the world. The world tests the change in a shadow timeline—and adopts it only if the world measurably improves.</p>
+    <p>Nothing here is a cutscene. Click any mind, tile, or event and the world will show you <em>why</em>.</p>
+    <div class="rule"></div>
+    <button id="enterBtn" class="primary">ENTER THE SEED</button>
+    <div class="fine">A simulation of the EVOLUTION foundation, not the INFINITY game.<br>All names, events, and results are fictional. Built to be inspected, not believed.</div>
+    <a class="pz-backlink" href="/library">← Return to the Port Zero Library</a>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

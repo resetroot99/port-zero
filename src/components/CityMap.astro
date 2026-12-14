@@ -1,0 +1,132 @@
+---
+import { DISTRICTS } from "@/data/districts";
+
+const blocks = [
+  [8, 26, 12, 9], [22, 24, 8, 7], [62, 18, 10, 6], [78, 22, 13, 9],
+  [10, 48, 9, 8], [20, 56, 11, 6], [38, 38, 9, 7], [58, 34, 10, 8],
+  [72, 54, 9, 6], [82, 50, 11, 9], [8, 66, 12, 7], [24, 74, 8, 6],
+  [60, 74, 10, 7], [74, 78, 12, 8], [42, 76, 9, 6], [44, 10, 12, 7],
+];
+
+const roads = [
+  "M0 128 C 180 96, 320 150, 500 118 S 820 92, 1000 140",
+  "M0 300 C 160 250, 340 330, 500 290 S 820 250, 1000 310",
+  "M0 470 C 200 420, 330 490, 500 450 S 800 410, 1000 470",
+  "M170 0 C 130 150, 210 300, 160 640",
+  "M500 0 C 470 150, 540 300, 500 640",
+  "M830 0 C 790 160, 870 310, 820 640",
+];
+---
+
+<section class="city-map-shell" data-city-map>
+  <div class="city-map">
+    <div class="city-map__head">
+      <div>
+        <p class="file-label">OPERATIONAL DIAGRAM / PZ-00</p>
+        <h2>The city at a glance</h2>
+      </div>
+      <div class="city-map__legend" aria-label="Map legend">
+        <span><i class="legend-dot legend-dot--amber"></i>Authority</span>
+        <span><i class="legend-dot legend-dot--cyan"></i>Record</span>
+        <span><i class="legend-dot legend-dot--water"></i>Harbor</span>
+      </div>
+    </div>
+
+    <div class="city-map__canvas">
+      <svg class="city-map__svg" viewBox="0 0 1000 640" role="img" aria-label="A diagram of Port Zero's seven districts">
+        <defs>
+          <pattern id="map-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M40 0H0V40" fill="none" stroke="rgba(232,226,212,0.08)" stroke-width="1" />
+          </pattern>
+          <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(111,214,208,0.13)" />
+            <stop offset="100%" stop-color="rgba(111,214,208,0.02)" />
+          </linearGradient>
+        </defs>
+
+        <rect width="1000" height="640" fill="url(#map-grid)" />
+        <rect x="0" y="520" width="1000" height="120" fill="url(#water)" />
+        <path d="M0 520 H1000" stroke="rgba(111,214,208,0.4)" stroke-width="1" />
+
+        <g class="map-blocks">
+          {blocks.map(([x, y, w, h]) => (
+            <rect x={x * 10} y={y * 6.4} width={w * 10} height={h * 6.4} rx="1" />
+          ))}
+        </g>
+
+        <g class="map-roads">
+          {roads.map((d) => <path d={d} />)}
+        </g>
+
+        <g class="map-ring">
+          <ellipse cx="500" cy="320" rx="330" ry="210" />
+          <ellipse cx="500" cy="320" rx="190" ry="120" />
+        </g>
+
+        <g class="map-waterlines">
+          <path d="M40 560 C 200 548, 300 580, 470 562 S 760 548, 960 570" />
+          <path d="M60 596 C 220 584, 340 612, 520 594 S 780 584, 940 606" />
+        </g>
+
+        <g class="map-compass" transform="translate(920 72)">
+          <circle r="28" />
+          <path d="M0 -22 L7 0 L0 22 L-7 0 Z" />
+          <text y="-36" text-anchor="middle">N</text>
+        </g>
+
+        <text x="28" y="616" class="map-caption">PIER 00 · HARBOR / TIDAL LEDGER</text>
+      </svg>
+
+      <div class="city-map__markers">
+        {
+          DISTRICTS.map((district, index) => (
+            <button
+              type="button"
+              class:list={["district-marker", `district-marker--${district.align}`, { "is-active": index === 0 }]}
+              style={`left:${district.x}%;top:${district.y}%`}
+              data-district={district.id}
+              aria-pressed={index === 0 ? "true" : "false"}
+              aria-controls={`district-panel-${district.id}`}
+            >
+              <span class="district-marker__dot" aria-hidden="true"></span>
+              <span class="district-marker__label">{district.short}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <p class="city-map__note">
+      Select a district to open its file. The map is a diagram, not a geography; the city has
+      institutions before it has streets.
+    </p>
+  </div>
+
+  <div class="district-dossier" aria-live="polite">
+    {
+      DISTRICTS.map((district, index) => (
+        <article
+          class="district-panel"
+          id={`district-panel-${district.id}`}
+          data-panel={district.id}
+          hidden={index !== 0}
+        >
+          <p class="file-label">DISTRICT FILE / {String(index + 1).padStart(2, "0")}</p>
+          <h3>{district.name}</h3>
+          <p class="district-panel__role">{district.role}</p>
+          <ul class="district-panel__rules">
+            {district.rules.map((rule) => <li>{rule}</li>)}
+          </ul>
+          <div class="district-panel__status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>{district.status}</span>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import "@/scripts/city-map";
+</script>

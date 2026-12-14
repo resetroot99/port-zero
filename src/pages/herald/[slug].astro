@@ -1,0 +1,74 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { DISPATCHES, type Dispatch } from "@/data/herald";
+import { SITE } from "@/data/site";
+
+export function getStaticPaths() {
+  return DISPATCHES.map((dispatch) => ({
+    params: { slug: dispatch.slug },
+    props: { dispatch },
+  }));
+}
+
+interface Props {
+  dispatch: Dispatch;
+}
+
+const { dispatch } = Astro.props;
+const index = DISPATCHES.findIndex((item) => item.slug === dispatch.slug);
+const previous = index > 0 ? DISPATCHES[index - 1] : undefined;
+const next = index < DISPATCHES.length - 1 ? DISPATCHES[index + 1] : undefined;
+---
+
+<BaseLayout
+  title={`${dispatch.title} — Port Zero Herald`}
+  description={dispatch.dek}
+  image={SITE.ledgerImage}
+  imageAlt="A dark civic newspaper office with amber lamps."
+  type="article"
+>
+  <article class="article-page">
+    <div class="narrow">
+      <header class="article-page__header">
+        <div class="article-page__kicker">
+          <span>{dispatch.issue}</span>
+          <span>{dispatch.category}</span>
+          <span>{dispatch.date}</span>
+        </div>
+        <h1>{dispatch.title}</h1>
+        <p class="article-page__dek">{dispatch.dek}</p>
+        <div class="article-page__meta">
+          <span>BY {dispatch.author}</span>
+          <span>{dispatch.readTime} READ</span>
+          <span>PORT ZERO HERALD</span>
+        </div>
+      </header>
+
+      <div class="article-body">
+        {dispatch.body.map((block) => {
+          if (block.type === "h2") return <h2>{block.text}</h2>;
+          if (block.type === "quote") return <blockquote class="article-pull">{block.text}</blockquote>;
+          return <p>{block.text}</p>;
+        })}
+      </div>
+
+      <footer class="article-footer">
+        <p>
+          This dispatch is part of the Port Zero founding edition. It is a design artifact, not
+          reporting on a real city, a real client, or a real P&L. The Herald becomes real when the
+          city has real numbers to print.
+        </p>
+      </footer>
+
+      <nav class="article-nav" aria-label="Dispatch navigation">
+        {previous ? <a href={`/herald/${previous.slug}`}>← {previous.issue} {previous.title}</a> : <span />}
+        {next ? <a href={`/herald/${next.slug}`}>{next.issue} {next.title} →</a> : <span />}
+      </nav>
+
+      <div class="cta-band__actions" style="max-width:340px;margin-top:2rem;">
+        <a class="button button--amber" href="/herald">Back to the front page</a>
+        <a class="button" href="/gate">Take the Gate interview</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

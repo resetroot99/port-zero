@@ -1,0 +1,23 @@
+{
+  "name": "Port Zero",
+  "short_name": "Port Zero",
+  "description": "The first city that runs itself. A simulated AI-led city-state that runs a real company.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E0F12",
+  "theme_color": "#0E0F12",
+  "icons": [
+    {
+      "src": "/images/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

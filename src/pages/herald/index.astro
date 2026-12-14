@@ -1,0 +1,80 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { DISPATCHES } from "@/data/herald";
+import { SITE } from "@/data/site";
+
+const lead = DISPATCHES.find((dispatch) => dispatch.lead) ?? DISPATCHES[0];
+const rest = DISPATCHES.filter((dispatch) => dispatch.slug !== lead.slug);
+const side = rest.slice(0, 3);
+const archive = rest.slice(3);
+---
+
+<BaseLayout
+  title="The Port Zero Herald — Dispatches"
+  description="The Port Zero Herald: founding dispatches on the city that has to earn its keep, the AI council, the Red Guild, Client Zero, the first P&L, and the myths the city tells."
+  image={SITE.ledgerImage}
+  imageAlt="A dark civic newspaper office with amber lamps."
+>
+  <section class="herald-front">
+    <div class="container">
+      <header class="herald-masthead">
+        <div>
+          <p class="file-label" style="color:#6b5a36;">THE CITY'S PAPER OF RECORD</p>
+          <h1>The Port Zero<br />Herald</h1>
+        </div>
+        <div class="herald-masthead__meta">
+          <strong>ISSUE 000 · FOUNDING EDITION</strong>
+          <span>14 DEC 2026</span>
+          <span>PORT ZERO · PIER 00</span>
+          <span>PRICE: A REAL QUESTION</span>
+        </div>
+      </header>
+
+      <div class="herald-subbar">
+        <span>“The city does not ask for belief. It asks for the brief.”</span>
+        <span>6 DISPATCHES · NO ADVERTISING · ONE LEDGER</span>
+      </div>
+
+      <div class="herald-grid">
+        <a class="herald-lead" href={`/herald/${lead.slug}`}>
+          <p class="herald-lead__kicker">{lead.issue} / {lead.category}</p>
+          <h2>{lead.title}</h2>
+          <p class="herald-lead__dek">{lead.dek}</p>
+          <p class="herald-lead__meta">BY {lead.author} · {lead.readTime} READ · {lead.date}</p>
+        </a>
+
+        <div class="herald-grid__side">
+          {side.map((dispatch) => (
+            <a class="herald-side-card" href={`/herald/${dispatch.slug}`}>
+              <p class="herald-side-card__kicker">{dispatch.issue} / {dispatch.category}</p>
+              <h3>{dispatch.title}</h3>
+              <p>{dispatch.dek}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="herald-archive">
+    <div class="container">
+      <div class="herald-archive__grid">
+        {archive.map((dispatch) => (
+          <a class="dispatch-card" href={`/herald/${dispatch.slug}`}>
+            <div class="dispatch-card__meta">
+              <span>{dispatch.issue}</span>
+              <span>{dispatch.category}</span>
+              <span>{dispatch.readTime}</span>
+            </div>
+            <h3>{dispatch.title}</h3>
+            <p>{dispatch.dek}</p>
+          </a>
+        ))}
+      </div>
+      <p class="library-note">
+        The Herald is a design artifact. Its dispatches are illustrative, not reporting on real
+        events or real clients. The newspaper becomes real when the city has a real P&L to report.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
