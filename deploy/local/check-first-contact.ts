@@ -42,7 +42,12 @@ try {
   requireEvidence(Date.parse(checkpoint.at) <= cutoff, "The before snapshot includes events after the stated departure.");
   requireEvidence(before.store.getInhabitant(inhabitant).tokenHash === after.store.getInhabitant(inhabitant).tokenHash,
     "The two snapshots do not preserve the expected participant credential.");
-  const incoming = before.events.find(event => event.type === "message.sent" &&
+  // The INFINITY relay records a visitor message as message.sent. A direct SRP
+  // human message uses the dedicated human.message_received event. Both are
+  // causal visitor records; accepting both avoids rewriting one boundary into
+  // the other merely to satisfy a checker.
+  const incoming = before.events.find(event =>
+    (event.type === "message.sent" || event.type === "human.message_received") &&
     event.data.messageId === visitorMessageId && event.data.to === inhabitant);
   requireEvidence(incoming, "The visitor's message was not recorded in the before snapshot.");
 

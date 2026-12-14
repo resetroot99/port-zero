@@ -82,6 +82,9 @@ export interface CapabilityRequest {
   implementation: string;
   estimatedCost: string;
   permissions: string[];
+  /** The bounded subset actually approved by an independent reviewer. */
+  grantedPermissions?: string[];
+  permissionPolicy?: string;
   risks: string[];
   research: string[];
   status: CapabilityRequestStatus;
@@ -91,6 +94,7 @@ export interface CapabilityRequest {
     status: "approved" | "rejected" | "implemented";
     note: string;
     independent: boolean;
+    grantedPermissions?: string[];
   };
   eventId: string;
 }

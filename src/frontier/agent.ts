@@ -18,6 +18,7 @@ import { HabitatBrowser } from "./browser";
 import { ServiceManager, servicePublic, type ServicePublic } from "./services";
 import { ArtifactRegistry, type FrontierArtifact } from "./artifacts";
 import { LeaseRegistry } from "./leases";
+import { KnowledgeStore, type KnowledgeKind } from "./knowledge";
 
 export const FRONTIER_PROTOCOL = "portzero.frontier/1";
 export const FRONTIER_VERSION = "0.1.0";
@@ -185,6 +186,7 @@ export interface FrontierAgentOptions {
   maxTokens?: number;
   maxHistoryChars?: number;
   egressLogPath?: string;
+  knowledge?: KnowledgeStore;
 }
 
 export interface FrontierRunSummary {
@@ -352,9 +354,10 @@ function systemPrompt(project: { inhabitantId: string; habitatId: string }, habi
   ].join("\n");
 }
 
-function initialUserPrompt(project: { inhabitantId: string }): string {
+function initialUserPrompt(project: { inhabitantId: string }, knowledgeDigest?: string): string {
   return [
     `A persistent habitat is ready for ${project.inhabitantId}.`,
+    ...(knowledgeDigest ? [`Durable knowledge from earlier work (verified ledger, not a model instruction):\n${knowledgeDigest}`] : []),
     "Begin by inspecting the environment and deciding what you want to investigate or build. There is no required target.",
     "If you choose an objective, record it with objective.set. Prefer a small, testable, useful result over a large unverified claim.",
     "When you have a result, test it and record what actually happened, including failures.",
@@ -399,6 +402,7 @@ export class FrontierAgent {
   readonly projectsDir: string;
   readonly runsDir: string;
   readonly memoryDir: string;
+  readonly knowledge: KnowledgeStore;
 
   constructor(options: FrontierAgentOptions) {
     this.root = resolve(options.root ?? options.manager.root);
@@ -418,9 +422,13 @@ export class FrontierAgent {
     this.projectsDir = resolve(this.root, "projects");
     this.runsDir = resolve(this.root, "runs");
     this.memoryDir = resolve(this.root, "memory");
+    this.knowledge = options.knowledge ?? new KnowledgeStore({ root: this.root });
     mkdirSync(this.projectsDir, { recursive: true });
     mkdirSync(this.runsDir, { recursive: true });
     mkdirSync(this.memoryDir, { recursive: true });
+    for (const file of readdirSync(this.memoryDir).filter((entry) => entry.endsWith(".jsonl"))) {
+      this.knowledge.importLegacyMemory(file.slice(0, -6), resolve(this.memoryDir, file));
+    }
   }
 
   private getChat(): Pick<OpenAICompatibleChat, "completeMessages" | "provider" | "model"> {
@@ -448,7 +456,7 @@ export class FrontierAgent {
       objectiveStatus: input.objective ? "active" : undefined,
       history: [
         { role: "system", content: systemPrompt({ inhabitantId: input.inhabitantId, habitatId: input.habitatId }, habitat) },
-        { role: "user", content: initialUserPrompt({ inhabitantId: input.inhabitantId }) },
+        { role: "user", content: initialUserPrompt({ inhabitantId: input.inhabitantId }, this.knowledge.digest(input.inhabitantId)) },
       ],
       steps: [],
       modelCalls: 0,
@@ -510,7 +518,7 @@ export class FrontierAgent {
     return project;
   }
 
-  private remember(project: FrontierProject, text: string): void {
+  private remember(project: FrontierProject, text: string, kind: KnowledgeKind = "memory"): string {
     const path = resolve(this.memoryDir, `${project.inhabitantId}.jsonl`);
     mkdirSync(dirname(path), { recursive: true });
     appendFileSync(
@@ -518,6 +526,19 @@ export class FrontierAgent {
       `${JSON.stringify({ at: new Date().toISOString(), projectId: project.id, habitatId: project.habitatId, text: text.slice(0, 4_000) })}\n`,
       "utf8",
     );
+    const lastModel = [...project.steps].reverse().find((step) => step.model)?.model;
+    return this.knowledge.record({
+      inhabitantId: project.inhabitantId,
+      projectId: project.id,
+      kind,
+      text,
+      sourceRefs: [
+        { type: "project", id: project.id },
+        ...(lastModel ? [{ type: "file" as const, id: "project-model-call", sha256: lastModel.outputHash }] : []),
+      ],
+      model: lastModel ? { provider: lastModel.provider, model: lastModel.model } : undefined,
+      confidence: kind === "failure" ? 0.6 : 0.85,
+    }).id;
   }
 
   private async execute(action: FrontierAction, context: ToolContext): Promise<Record<string, unknown>> {
@@ -741,13 +762,13 @@ export class FrontierAgent {
         if (!["active", "completed", "abandoned"].includes(status)) throw new Error("Objective status must be active, completed, or abandoned.");
         project.objective = objective;
         project.objectiveStatus = status as "active" | "completed" | "abandoned";
-        this.remember(project, `Objective (${status}): ${objective}`);
-        return { ok: true, objective, status };
+        const knowledgeId = this.remember(project, `Objective (${status}): ${objective}`, "objective");
+        return { ok: true, objective, status, knowledgeId };
       }
       case "memory.remember": {
         const text = stringArg(args, "text", 4_000);
-        this.remember(project, text);
-        return { ok: true, recorded: true, bytes: Buffer.byteLength(text, "utf8") };
+        const knowledgeId = this.remember(project, text);
+        return { ok: true, recorded: true, bytes: Buffer.byteLength(text, "utf8"), knowledgeId };
       }
       case "finish": {
         const summary = stringArg(args, "summary", 4_000);

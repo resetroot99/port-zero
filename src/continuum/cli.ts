@@ -8,13 +8,15 @@ import { FrontierAgent } from "../frontier/agent";
 import { HabitatManager } from "../frontier/habitat";
 import { LeaseRegistry } from "../frontier/leases";
 import { InternalGateway, ServiceManager, ServiceRegistry } from "../frontier/services";
-import { OpenAICompatibleChat } from "../runtime/openai-chat";
-import { modelOptionsFromEnv } from "../runtime/model";
 import { ContinuumControlPlane } from "./control-plane";
 import { runConformance } from "./conformance";
 import { InternalDns } from "./dns";
 import { answerInfinityMail } from "./infinity-mail";
-import { ModelGateway, type ModelProvider } from "./model-gateway";
+import { ModelGateway } from "./model-gateway";
+import { buildModelProviders } from "./provider-config";
+import { defaultHistoricalContinuityPacket, exportInhabitantCapsule, verifyInhabitantCapsule } from "./capsule";
+import { assessMeaningfulActivity } from "./activity";
+import { KnowledgeStore } from "../frontier/knowledge";
 import {
   defaultMigrationOutput,
   exportMigrationBundle,
@@ -143,69 +145,6 @@ function publicArtifact(artifact: ReturnType<ArtifactRegistry["get"]>): Record<s
   };
 }
 
-function buildProviders(env: NodeJS.ProcessEnv): ModelProvider[] {
-  const raw = env.PORTZERO_MODELS_JSON;
-  if (raw) {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      throw new Error("PORTZERO_MODELS_JSON must be valid JSON.");
-    }
-    if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("PORTZERO_MODELS_JSON must be a non-empty array.");
-    return parsed.map((entry, index) => {
-      if (!entry || typeof entry !== "object") throw new Error(`Model provider ${index} must be an object.`);
-      const value = entry as Record<string, unknown>;
-      const baseUrl = typeof value.baseUrl === "string" ? value.baseUrl : env.OPENAI_API_BASE;
-      const model = typeof value.model === "string" ? value.model : env.PORTZERO_MODEL_ID;
-      if (!baseUrl || !model) throw new Error(`Model provider ${index} requires baseUrl and model.`);
-      const apiKey = typeof value.apiKey === "string"
-        ? value.apiKey
-        : typeof value.apiKeyEnv === "string"
-          ? env[value.apiKeyEnv] ?? ""
-          : env.PORTZERO_MODEL_API_KEY ?? env.OPENAI_API_KEY ?? "";
-      const chat = new OpenAICompatibleChat({
-        baseUrl,
-        apiKey,
-        model,
-        provider: typeof value.provider === "string" ? value.provider : `provider-${index + 1}`,
-        timeoutMs: typeof value.timeoutMs === "number" ? value.timeoutMs : 60_000,
-        maxOutputTokens: typeof value.maxOutputTokens === "number" ? value.maxOutputTokens : 1_500,
-        maxContentChars: 32_768,
-        maxResponseBytes: 262_144,
-        reasoningEffort: typeof value.effort === "string" ? value.effort : env.PORTZERO_MODEL_EFFORT ?? "low",
-      });
-      const inputUsdPerMillion = typeof value.inputUsdPerMillion === "number" ? value.inputUsdPerMillion : 0;
-      const outputUsdPerMillion = typeof value.outputUsdPerMillion === "number" ? value.outputUsdPerMillion : 0;
-      const local = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::|\/|$)/i.test(baseUrl);
-      if (!local && inputUsdPerMillion <= 0 && outputUsdPerMillion <= 0) {
-        throw new Error(
-          `Model provider ${String(value.id ?? `provider-${index + 1}`)} is remote but has no positive input/output price. ` +
-          "Set current per-million prices so the hard spending cap can be enforced.",
-        );
-      }
-      return {
-        id: typeof value.id === "string" ? value.id : `provider-${index + 1}`,
-        chat,
-        capabilities: Array.isArray(value.capabilities) ? value.capabilities.filter((item): item is string => typeof item === "string") : ["reasoning"],
-        weight: typeof value.weight === "number" ? value.weight : 1,
-        inputUsdPerMillion,
-        outputUsdPerMillion,
-      };
-    });
-  }
-  const options = modelOptionsFromEnv(env);
-  const chat = new OpenAICompatibleChat({ ...options, maxContentChars: 32_768, maxResponseBytes: 262_144 });
-  return [{
-    id: "default",
-    chat,
-    capabilities: ["reasoning"],
-    weight: 1,
-    inputUsdPerMillion: Number(env.PORTZERO_MODEL_INPUT_USD_PER_MILLION ?? "0") || 0,
-    outputUsdPerMillion: Number(env.PORTZERO_MODEL_OUTPUT_USD_PER_MILLION ?? "0") || 0,
-  }];
-}
-
 function experimentPlan(hours: number, inhabitants: number): Record<string, unknown> {
   return {
     format: "portzero.experiment-plan/1",
@@ -291,7 +230,7 @@ async function serve(): Promise<void> {
   const adminToken = stringArg("admin-token", process.env.PORTZERO_ADMIN_TOKEN ?? "");
   const operatorReadToken = stringArg("operator-read-token", process.env.PORTZERO_OPERATOR_READ_TOKEN ?? "");
   const srpToken = stringArg("srp-token", process.env.PORTZERO_SRP_TOKEN ?? "");
-  const providers = buildProviders(process.env);
+  const providers = buildModelProviders(process.env);
   const modelGateway = new ModelGateway(store, providers);
   const mailTraveler = process.env.PORTZERO_INFINITY_TRAVELER_ID;
   const mailInhabitant = process.env.PORTZERO_INFINITY_INHABITANT_ID || "I-001";
@@ -514,7 +453,17 @@ async function main(): Promise<void> {
       print({ inhabitant: { ...inhabitant, tokenHash: "[redacted]" }, budget: store.budgetStatus(inhabitant.id) });
       return;
     }
-    throw new Error("inhabitant action must be create, list, or status.");
+    if (action === "rotate-token") {
+      const result = store.rotateInhabitantToken(stringArg("id", "I-001"));
+      print({
+        inhabitant: { ...result.inhabitant, tokenHash: "[redacted]" },
+        token: result.token,
+        eventId: result.eventId,
+        warning: "Only the credential digest changed. The identity, budget, habitat, and history were preserved. Store this token once in a secret manager.",
+      });
+      return;
+    }
+    throw new Error("inhabitant action must be create, list, status, or rotate-token.");
   }
   if (command === "message") {
     const action = args[1] ?? "list";
@@ -577,6 +526,7 @@ async function main(): Promise<void> {
         reviewer: stringArg("reviewer", "operator"),
         status: stringArg("status", "under_review") as "under_review" | "approved" | "rejected" | "implemented",
         note: stringArg("note", ""),
+        grantedPermissions: args.includes("--permissions") ? listArg("permissions") : undefined,
       }));
       return;
     }
@@ -585,6 +535,42 @@ async function main(): Promise<void> {
   if (command === "budget") {
     print(storeFromOptions().budgetStatus(stringArg("inhabitant", "I-001")));
     return;
+  }
+  if (command === "activity") {
+    print(assessMeaningfulActivity({
+      continuumRoot: continuumRoot(),
+      frontierRoot: frontierRoot(),
+      inhabitantId: stringArg("inhabitant", "I-001"),
+      from: stringArg("from", "") || undefined,
+      to: stringArg("to", "") || undefined,
+    }));
+    return;
+  }
+  if (command === "knowledge") {
+    const action = args[1] ?? "list";
+    const store = new KnowledgeStore({ root: frontierRoot() });
+    const inhabitant = stringArg("inhabitant", "I-001");
+    if (action === "list") {
+      print({ inhabitant, verification: store.verify(inhabitant), records: store.list(inhabitant) });
+      return;
+    }
+    if (action === "verify") {
+      print({ inhabitant, ...store.verify(inhabitant), inventory: store.inventory(inhabitant) });
+      return;
+    }
+    if (action === "digest") {
+      print({ inhabitant, digest: store.digest(inhabitant, numberArg("max-chars", 2_400)) });
+      return;
+    }
+    if (action === "search") {
+      print({ inhabitant, query: stringArg("query", ""), records: store.search(inhabitant, stringArg("query", ""), numberArg("limit", 8)) });
+      return;
+    }
+    if (action === "import") {
+      print(store.importLegacyMemory(inhabitant, resolve(frontierRoot(), "memory", `${inhabitant}.jsonl`)));
+      return;
+    }
+    throw new Error("knowledge action must be list, verify, digest, search, or import.");
   }
   if (command === "status") {
     const store = storeFromOptions();
@@ -677,14 +663,48 @@ async function main(): Promise<void> {
     }
     throw new Error("migration action must be export, verify, or import.");
   }
+  if (command === "capsule") {
+    const action = args[1] ?? "verify";
+    if (action === "export") {
+      const output = resolve(stringArg("out", "noa-capsule.json"));
+      const archive = resolve(stringArg("archive", "noa-universe.tar.gz"));
+      const packet = stringArg("continuity-packet", defaultHistoricalContinuityPacket());
+      const result = exportInhabitantCapsule({
+        continuumRoot: continuumRoot(),
+        frontierRoot: frontierRoot(),
+        inhabitantId: stringArg("inhabitant", "I-001"),
+        archive,
+        output,
+        historicalContinuityPacket: existsSync(packet) ? packet : undefined,
+        sourceHost: stringArg("source-host", hostname()),
+      });
+      print({ ok: true, ...result });
+      return;
+    }
+    if (action === "verify") {
+      const result = verifyInhabitantCapsule(stringArg("from", ""), stringArg("archive", ""));
+      print({
+        ok: true,
+        capsule: result.capsule,
+        archiveSha256: result.archiveSha256,
+        projectionSha256: result.projectionSha256,
+        manifest: result.manifest,
+      });
+      return;
+    }
+    throw new Error("capsule action must be export or verify.");
+  }
   if (command === "serve") {
     await serve();
     return;
   }
-  console.log("Usage: pnpm continuum <init|inhabitant|message|capability|budget|status|serve|experiment|conformance|migration> [options]");
+  console.log("Usage: pnpm continuum <init|inhabitant|message|capability|budget|activity|knowledge|status|serve|experiment|conformance|migration|capsule> [options]");
   console.log("  init --root .portzero-continuum");
   console.log("  inhabitant create --name \"Noa Lund\" --habitat i-001 [--id I-001]");
+  console.log("  inhabitant rotate-token --id I-001 [--root .portzero-continuum]");
   console.log("  message send --from I-001 --to I-002 --subject \"...\" --body \"...\"");
+  console.log("  activity --inhabitant I-001 [--from ISO] [--to ISO]");
+  console.log("  knowledge import --frontier-root .portzero-frontier --inhabitant I-001");
   console.log("  capability request --inhabitant I-001 --title \"...\" --limitation \"...\" --purpose \"...\" --implementation \"...\" --permissions a,b --risks c --research d");
   console.log("  serve --root .portzero-continuum --frontier-root .portzero-frontier --control-port 8787 --interval 30000");
   console.log("  experiment plan --hours 168 --inhabitants 2 --out deploy/experiment-168h.plan.json");
@@ -696,6 +716,8 @@ async function main(): Promise<void> {
   console.log("  migration export --root .portzero-continuum --frontier-root .portzero-frontier --out state.tar.gz");
   console.log("  migration verify --from state.tar.gz");
   console.log("  migration import --from state.tar.gz --state-root /var/lib/portzero [--force] [--dry-run]");
+  console.log("  capsule export --root .portzero-continuum --frontier-root .portzero-frontier --inhabitant I-001 --archive noa-universe.tar.gz --out noa-capsule.json");
+  console.log("  capsule verify --from noa-capsule.json --archive noa-universe.tar.gz");
 }
 
 main().catch((error: unknown) => {

@@ -275,4 +275,37 @@ describe("frontier agent", () => {
     expect(prompts[1]).toContain("Are you there?");
     expect(retried.seenHumanMessages).toEqual(["msg-human-0002"]);
   });
+
+  it("carries durable knowledge into a later project prompt", async () => {
+    const root = temporaryRoot();
+    const responses = [
+      JSON.stringify({ thought: "Leave a durable result.", action: "memory.remember", args: { text: "The local validator passed three tests." } }),
+      JSON.stringify({ thought: "Stop after recording.", action: "finish", args: { summary: "Recorded a tested result." } }),
+    ];
+    let index = 0;
+    const agent = new FrontierAgent({
+      root,
+      manager: fakeManager(root),
+      maxSteps: 3,
+      chat: {
+        provider: "local",
+        model: "local-model",
+        completeMessages: async () => ({
+          content: responses[index++] ?? responses[responses.length - 1],
+          promptHash: "a".repeat(64),
+          outputHash: "b".repeat(64),
+          inputTokens: 10,
+          outputTokens: 5,
+          latencyMs: 1,
+        }),
+      },
+    });
+    const first = agent.createProject({ id: "P-007", inhabitantId: "I-007", habitatId: "H-007" });
+    await agent.run(first, 3);
+    expect(agent.knowledge.verify("I-007").ok).toBe(true);
+    expect(agent.knowledge.list("I-007")).toHaveLength(1);
+    const second = agent.createProject({ id: "P-008", inhabitantId: "I-007", habitatId: "H-007" });
+    expect(second.history[1].content).toContain("Durable knowledge from earlier work");
+    expect(second.history[1].content).toContain("The local validator passed three tests.");
+  });
 });
