@@ -1019,6 +1019,12 @@ export function buildRuntimeExperiment(
   const inventionNote = invention.calls > 0
     ? ` The record contains ${invention.calls} model-authored invention proposal${invention.calls === 1 ? "" : "s"}; the model authored code from a specification and public examples, while the engine held the held-out tests, executed the program in a bounded workspace, and retained the acceptance decision.`
     : "";
+  if (invention.calls > 0) {
+    const inventionModelNote = `A separate invention provider authored ${invention.calls} model-authored invention proposal${invention.calls === 1 ? "" : "s"}; the engine held the held-out tests, executed the program in a bounded workspace, and retained the acceptance decision.`;
+    model.note = model.mode === "heuristic"
+      ? `Inhabitant decisions are heuristic and record zero decision-model calls. ${inventionModelNote}`
+      : `${model.note} ${inventionModelNote}`;
+  }
   return {
     metadata: {
       engine: "portzero-runtime",

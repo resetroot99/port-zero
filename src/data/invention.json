@@ -64,7 +64,7 @@
     "modelFailures": 0,
     "deterministicDecisions": 2,
     "invocations": [],
-    "note": "The deterministic baseline uses heuristic decisions and records zero model calls. A provider can be attached without changing this record."
+    "note": "Inhabitant decisions are heuristic and record zero decision-model calls. A separate invention provider authored 1 model-authored invention proposal; the engine held the held-out tests, executed the program in a bounded workspace, and retained the acceptance decision."
   },
   "invention": {
     "mode": "model",
