@@ -225,4 +225,62 @@ describe("continuum store", () => {
     expect(store.listUnseenHumanMessages("I-001", [created.message.id])).toHaveLength(0);
     expect(store.listUnseenHumanMessages("I-002")).toHaveLength(0);
   });
+
+  it("rotates a lost credential without creating a replacement identity", () => {
+    const store = storeWithTwoInhabitants();
+    const original = { ...store.getInhabitant("I-001") };
+    const rotated = store.rotateInhabitantToken("I-001");
+    expect(rotated.inhabitant.id).toBe(original.id);
+    expect(rotated.inhabitant.name).toBe(original.name);
+    expect(rotated.inhabitant.createdAt).toBe(original.createdAt);
+    expect(rotated.inhabitant.budgetId).toBe(original.budgetId);
+    expect(rotated.inhabitant.tokenHash).not.toBe(original.tokenHash);
+    expect(store.listInhabitants()).toHaveLength(2);
+    expect(store.authenticate(rotated.token)?.id).toBe("I-001");
+    expect(store.verify().ok).toBe(true);
+    expect(store.eventsSince(10).some((event) => event.type === "inhabitant.credential_rotated")).toBe(true);
+    expect(() => store.rotateInhabitantToken("I-404")).toThrow(/does not exist/);
+  });
+
+  it("rejects wildcard authority and permissions outside the proposal", () => {
+    const store = storeWithTwoInhabitants();
+    expect(() => store.createCapabilityRequest({
+      inhabitantId: "I-001",
+      title: "Unbounded access",
+      kind: "permission",
+      limitation: "No access.",
+      purpose: "Test the boundary.",
+      implementation: "Grant everything.",
+      estimatedCost: "none",
+      permissions: ["*"],
+      risks: ["unbounded authority"],
+      research: ["reviewed the policy"],
+    })).toThrow(/rejected/);
+    const request = store.createCapabilityRequest({
+      inhabitantId: "I-001",
+      title: "Bounded artifact publication",
+      kind: "capability",
+      limitation: "No durable publication.",
+      purpose: "Let another habitat inherit a tested utility.",
+      implementation: "Add a workspace-scoped publish adapter.",
+      estimatedCost: "one host adapter",
+      permissions: ["artifact:write:own-workspace"],
+      risks: ["a source file may contain a secret"],
+      research: ["inspected the artifact registry"],
+    });
+    expect(() => store.decideCapabilityRequest(request.id, {
+      reviewer: "operator",
+      status: "approved",
+      note: "Approved within the requested scope.",
+      grantedPermissions: ["artifact:read:own-workspace"],
+    })).toThrow(/not requested/);
+    const approved = store.decideCapabilityRequest(request.id, {
+      reviewer: "operator",
+      status: "approved",
+      note: "Approved within the requested scope.",
+      grantedPermissions: ["artifact:write:own-workspace"],
+    });
+    expect(approved.grantedPermissions).toEqual(["artifact:write:own-workspace"]);
+    expect(store.eventsSince(20).some((event) => event.type === "capability.decided")).toBe(true);
+  });
 });

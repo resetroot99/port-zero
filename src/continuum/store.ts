@@ -11,6 +11,7 @@ import {
   writeSync,
 } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { CAPABILITY_PERMISSION_POLICY, assertCapabilityPermissions, assertGrantedWithinRequested } from "./capability-policy";
 import {
   CONTINUUM_CAPABILITY_PROTOCOL,
   CONTINUUM_EVENT_PROTOCOL,
@@ -472,6 +473,27 @@ export class ContinuumStore {
     return { inhabitant, token };
   }
 
+  /**
+   * Replace only the credential digest for an existing identity. The id,
+   * name, creation time, habitat, model, budget and metadata are unchanged.
+   * This is recovery from a lost token, not creation of a replacement person.
+   * The plaintext token is returned once and is never persisted.
+   */
+  rotateInhabitantToken(id: string): { inhabitant: InhabitantRecord; token: string; eventId: string } {
+    const inhabitant = this.getInhabitant(id);
+    if (inhabitant.status === "retired") throw new Error(`Inhabitant ${id} is retired and cannot receive a new credential.`);
+    const token = `pz_${randomBytes(24).toString("hex")}`;
+    inhabitant.tokenHash = sha256(token);
+    inhabitant.updatedAt = new Date().toISOString();
+    writeJson(this.inhabitantsPath, this.inhabitants);
+    const event = this.record("inhabitant.credential_rotated", "operator", {
+      inhabitantId: id,
+      credentialFingerprint: sha256(inhabitant.tokenHash).slice(0, 16),
+      reason: "operator recovery; identity preserved",
+    }, id);
+    return { inhabitant, token, eventId: event.id };
+  }
+
   setInhabitantStatus(id: string, status: InhabitantStatus): InhabitantRecord {
     const inhabitant = this.getInhabitant(id);
     inhabitant.status = status;
@@ -719,7 +741,8 @@ export class ContinuumStore {
       purpose: validText(input.purpose, "Purpose", 2_000),
       implementation: validText(input.implementation, "Implementation", 4_000),
       estimatedCost: validText(input.estimatedCost, "Estimated cost", 500),
-      permissions: validStringList(input.permissions, "Permissions"),
+      permissions: assertCapabilityPermissions(validStringList(input.permissions, "Permissions")),
+      permissionPolicy: CAPABILITY_PERMISSION_POLICY,
       risks: validStringList(input.risks, "Risks"),
       research: validStringList(input.research, "Research"),
       status: "proposed",
@@ -753,7 +776,12 @@ export class ContinuumStore {
 
   decideCapabilityRequest(
     id: string,
-    decision: { reviewer: string; status: "under_review" | "approved" | "rejected" | "implemented"; note: string },
+    decision: {
+      reviewer: string;
+      status: "under_review" | "approved" | "rejected" | "implemented";
+      note: string;
+      grantedPermissions?: string[];
+    },
   ): CapabilityRequest {
     const request = this.capabilityRequests.find((entry) => entry.id === id);
     if (!request) throw new Error(`Capability request ${id} does not exist.`);
@@ -771,8 +799,12 @@ export class ContinuumStore {
     if ((decision.status === "approved" || decision.status === "rejected" || decision.status === "implemented") && decision.note.trim().length < 8) {
       throw new Error("A decision note of at least 8 characters is required.");
     }
+    const grantedPermissions = decision.status === "approved" || decision.status === "implemented"
+      ? assertGrantedWithinRequested(request.permissions, decision.grantedPermissions ?? request.permissions)
+      : undefined;
     request.status = decision.status;
     request.updatedAt = new Date().toISOString();
+    if (grantedPermissions) request.grantedPermissions = grantedPermissions;
     request.decision =
       decision.status === "under_review"
         ? undefined
@@ -782,6 +814,7 @@ export class ContinuumStore {
             status: decision.status,
             note: validText(decision.note, "Decision note", 2_000),
             independent,
+            ...(grantedPermissions ? { grantedPermissions } : {}),
           };
     writeJson(this.capabilityRequestsPath, this.capabilityRequests);
     this.record("capability.decided", "operator", {
@@ -791,6 +824,7 @@ export class ContinuumStore {
       reviewer: request.decision?.reviewer ?? decision.reviewer,
       note: request.decision?.note ?? decision.note,
       independent,
+      grantedPermissions: request.decision?.grantedPermissions ?? [],
     }, request.inhabitantId);
     return request;
   }

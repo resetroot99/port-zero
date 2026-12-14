@@ -51,6 +51,7 @@ export interface MigrationManifest {
     projects: number;
     artifacts: number;
     memories: number;
+    knowledge?: number;
   };
   includesServices: boolean;
   entries: ManifestEntry[];
@@ -237,6 +238,7 @@ function frontierSnapshot(frontierRoot: string): MigrationManifest["frontier"] {
     projects: countJsonFiles(resolve(root, "projects")),
     artifacts: countJsonFiles(resolve(root, "artifacts")),
     memories: countLines(resolve(root, "memory")),
+    knowledge: countLines(resolve(root, "knowledge")),
   };
 }
 
@@ -292,6 +294,17 @@ function archiveSha256(path: string): string {
   return sha256(readFileSync(path));
 }
 
+function migrationFilter(source: string): boolean {
+  const name = basename(source);
+  if (name === "__pycache__" || name === ".pz-resolv.conf" || name === ".DS_Store" || name.endsWith(".pyc")) return false;
+  try {
+    const stat = lstatSync(source);
+    return !stat.isSocket() && !stat.isFIFO();
+  } catch {
+    return true;
+  }
+}
+
 function assertSafeArchive(archive: string): void {
   const listing = spawnSync("tar", ["--list", "--gzip", "--file", archive], { encoding: "utf8" });
   if (listing.error) throw listing.error;
@@ -321,11 +334,11 @@ export function exportMigrationBundle(options: ExportOptions): ExportResult {
   mkdirSync(staging, { recursive: true });
   mkdirSync(dirname(output), { recursive: true });
   try {
-    cpSync(continuumRoot, resolve(staging, "continuum"), { recursive: true, preserveTimestamps: true });
-    cpSync(frontierRoot, resolve(staging, "frontier"), { recursive: true, preserveTimestamps: true });
+    cpSync(continuumRoot, resolve(staging, "continuum"), { recursive: true, preserveTimestamps: true, filter: migrationFilter });
+    cpSync(frontierRoot, resolve(staging, "frontier"), { recursive: true, preserveTimestamps: true, filter: migrationFilter });
     if (options.servicesRoot) {
       if (!existsSync(options.servicesRoot)) throw new Error(`Services root does not exist: ${options.servicesRoot}`);
-      cpSync(options.servicesRoot, resolve(staging, "services"), { recursive: true, preserveTimestamps: true });
+      cpSync(options.servicesRoot, resolve(staging, "services"), { recursive: true, preserveTimestamps: true, filter: migrationFilter });
     }
     const { entries, excluded } = walkEntries(staging);
     const manifest: MigrationManifest = {
