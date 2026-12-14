@@ -116,6 +116,8 @@ describe("deployment package", () => {
     expect(bridge).toContain("After=network-online.target portzero-continuum.service");
     expect(bridge).toContain("User=portzero-bridge");
     expect(bridge).toContain("EnvironmentFile=/etc/portzero/bridge.env");
+    expect(bridge).toContain("Environment=XDG_CONFIG_HOME=/var/lib/portzero/bridge/.config");
+    expect(bridge).toContain("Environment=XDG_CACHE_HOME=/var/lib/portzero/bridge/.cache");
     expect(bridge).toContain("pnpm bridge serve");
     expect(bridge).toContain("NoNewPrivileges=true");
     expect(bridge).toContain("ProtectSystem=strict");
@@ -153,6 +155,9 @@ describe("deployment package", () => {
     expect(install).toContain("--continuum-only");
     expect(install).toContain("PORTZERO_INFINITY_BASE_URL");
     expect(install).toContain("portzero-bridge.service");
+    expect(install).toContain('install -d -m 711 -o root -g root "${STATE_ROOT}"');
+    expect(install).toContain('"${BRIDGE_ROOT}/.config/pnpm"');
+    expect(text("genesis-vi/preflight.sh")).toContain('"${node_bin}" "${pnpm_bin}" --version');
     expect(install).toContain("portzero-healthcheck.timer");
     expect(install).toContain("install -d -m 750 /var/log/caddy");
     expect(install).toContain("preflight.sh");
@@ -174,10 +179,87 @@ describe("deployment package", () => {
     expect(healthcheck).toContain("disk");
 
     const guide = text("genesis-vi/README.md");
-    expect(guide).toContain("$12.32/month");
+    expect(guide).toContain("$32.99/month");
     expect(guide).toContain("$6.95/TB/month");
     expect(guide).toContain("first-contact");
-    expect(guide).toContain("No VPS has been purchased");
+    expect(guide).toContain("No 20i VPS");
+  });
+
+  it("keeps the local public edge narrow, loopback-only, and tunnel-ready", () => {
+    const edge = text("local/Caddyfile.public-edge");
+    expect(edge).toContain("auto_https off");
+    expect(edge).toContain("admin off");
+    expect(edge).toContain("bind 127.0.0.1");
+    expect(edge).toContain("127.0.0.1:{$PORTZERO_PUBLIC_EDGE_PORT:8790}");
+    expect(edge).toContain("handle /api/public/*");
+    expect(edge).toContain("reverse_proxy 127.0.0.1:8787");
+    expect(edge).not.toContain("reverse_proxy 127.0.0.1:8788");
+    expect(edge).toContain('respond "Not found." 404');
+
+    const tunnel = text("local/cloudflared.yml.example");
+    expect(tunnel).toContain("service: http://127.0.0.1:8790");
+    const tunnelDirectives = tunnel.split("\n").filter((line) => !line.trim().startsWith("#")).join("\n");
+    expect(tunnelDirectives).not.toContain("8787");
+    expect(tunnelDirectives).not.toContain("8788");
+    expect(tunnel).toContain("http_status:404");
+
+    const localGuide = text("local/README.md");
+    expect(localGuide).toContain("Configuration A");
+    expect(localGuide).toContain("not a 24/7 cloud service");
+    expect(localGuide).toContain("caffeinate");
+    expect(localGuide).toContain("migration export");
+    expect(localGuide).toContain("Tailscale Funnel");
+    expect(localGuide).toContain("Cloudflare Tunnel");
+  });
+
+  it("builds and verifies a credential-free static package for 20i reseller hosting", () => {
+    const build = text("20i/build-static.sh");
+    expect(build).toContain("PUBLIC_CONTINUUM_API_URL");
+    expect(build).toContain("PUBLIC_SITE_URL");
+    expect(build).toContain("pnpm build");
+    expect(build).toContain("deployment.json");
+    expect(build).toContain("grep -R -I -E");
+    expect(build).toContain("portzero-20i-static.tar.gz");
+
+    const verify = text("20i/verify-static.sh");
+    expect(verify).toContain("sha256 mismatch");
+    expect(verify).toContain("size mismatch");
+    expect(verify).toContain("unsafe manifest path");
+    expect(verify).toContain("duplicate manifest path");
+
+    const htaccess = text("20i/.htaccess");
+    expect(htaccess).toContain("Options -Indexes");
+    expect(htaccess).toContain("RewriteCond %{HTTPS} !=on");
+    expect(htaccess).toContain("X-Content-Type-Options");
+    expect(htaccess).toContain("llms");
+
+    const guide = text("20i/README.md");
+    expect(guide).toContain("Node.JS isn't currently supported");
+    expect(guide).toContain("public_html");
+    expect(guide).toContain("$0/month");
+    expect(guide).toContain("not** suitable for the Continuum runtime");
+
+    const evaluation = readFileSync(resolve(ROOT, "docs/20i-deployment-evaluation.md"), "utf8");
+    expect(evaluation).toContain("$32.99/month");
+    expect(evaluation).toContain("2 GB");
+    expect(evaluation).toContain("4 GB");
+    expect(evaluation).toContain("8 GB");
+    expect(evaluation).toContain("No 20i VPS");
+  });
+
+  it("documents the local installer profile and the migration command", () => {
+    const install = text("genesis-vi/install.sh");
+    expect(install).toContain("--local");
+    expect(install).toContain("Caddyfile.public-edge");
+    expect(install).toContain("PORTZERO_DEPLOYMENT_PROFILE");
+    expect(install).toContain("check-tunnel.sh");
+    const preflight = text("genesis-vi/preflight.sh");
+    expect(preflight).toContain("--local");
+    expect(preflight).toContain("check_local_profile");
+    expect(preflight).toContain("Local public edge is loopback-only");
+    const cli = readFileSync(resolve(ROOT, "src/continuum/cli.ts"), "utf8");
+    expect(cli).toContain("migration export");
+    expect(cli).toContain("migration import");
   });
 
   it("plans a 168-hour experiment without claiming it ran", () => {

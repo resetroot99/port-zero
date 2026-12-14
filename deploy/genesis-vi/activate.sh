@@ -62,6 +62,10 @@ echo "Services enabled. Verify before starting the experiment:"
 echo "  systemctl status portzero-continuum portzero-bridge caddy --no-pager"
 echo "  curl -fsS http://127.0.0.1:8787/api/public/health | jq ."
 echo "  curl -fsS http://127.0.0.1:8788/healthz | jq ."
+if grep -q '^PORTZERO_DEPLOYMENT_PROFILE=local' /etc/portzero/genesis-vi.env 2>/dev/null; then
+  echo "  /opt/portzero/deploy/local/healthcheck-local.sh --json"
+  echo "  /opt/portzero/deploy/local/check-tunnel.sh"
+fi
 echo "  sudo -E ${INSTALL_ROOT}/deploy/genesis-vi/experiment.sh status"
 echo
 echo "The 168-hour experiment has NOT been started by this script. Start it only"

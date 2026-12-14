@@ -364,13 +364,16 @@ Verified list prices on 2026-12-14, before tax and promotions:
 
 | Item | Price | Notes |
 | --- | --- | --- |
-| OVHcloud VPS-3 | **$12.32/month** | 6 vCPU, 12 GB RAM, 100 GB NVMe, daily provider backup |
-| OVHcloud VPS-4 | $23.37/month | 8 vCPU, 24 GB RAM, 200 GB NVMe |
+| A — existing 20i reseller + MacBook VM | **$0/month** | Static portal on 20i; runtime in a local Ubuntu 24.04 VM |
+| A — Cloudflare Tunnel or Tailscale Funnel | $0 | Outbound tunnel; no inbound port exposure |
+| B — 20i unmanaged VPS 2 GB | $19.99/month | Below the current 8 GiB preflight floor; not recommended |
+| B — 20i unmanaged VPS 4 GB | **$32.99/month** | Likely measured floor; verify Ubuntu 24.04 and isolation |
+| B — 20i unmanaged VPS 8 GB | $65.99/month | Safer target; meets the current RAM gate |
 | Backblaze B2 | $6.95/TB/month | ~$0.70/month for 100 GB; first 10 GB free |
 | Domain | ~$1/month | registrar-dependent |
-| TLS | $0 | Let's Encrypt through Caddy |
+| TLS | $0 | Let's Encrypt through Caddy or tunnel-terminated TLS |
 | Inference | $3 first 168 hours | hard experiment ledger, not a forecast |
-| **Planning range** | **~$17–$24/month (VPS-3)** | **~$27–$34/month (VPS-4)** |
+| **Planning range** | **$0–$4/month (A)** | **~$35–$40/month (B, 4 GB)** or **~$68–$73/month (B, 8 GB)** |
 
 A provider snapshot is not an off-site backup. Configure `restic` or `rclone`
 through `PORTZERO_OFFSITE_SCRIPT` and test a restore. The model line is the
@@ -378,6 +381,14 @@ volatile one; the Genesis VI experiment starts with a $3 hard global ledger cap
 and $1.50 per inhabitant, not an uncapped monthly subscription. The local
 measured run cost $0.0026464 for fifteen calls, but that is a low-token bounded
 run, not a 168-hour extrapolation.
+
+20i shared/reseller hosting cannot run the Continuum: it does not provide
+Node.js, root, systemd, cgroup v2, network namespaces, or bubblewrap. 20i
+managed Node hosting can run an ordinary Node application under PM2 but lacks
+the privileged isolation layer. Only an unmanaged 20i VPS is a candidate for
+the full runtime, and its Ubuntu 24.04 image and isolation behavior remain
+unverified until a host is provisioned with approval. The OVH VPS plan is
+canceled and is not a deployment target.
 
 ## Security and authority boundaries
 

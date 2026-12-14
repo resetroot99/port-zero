@@ -13,6 +13,7 @@ WorkingDirectory=/opt/portzero
 EnvironmentFile=/etc/portzero/bridge.env
 Environment=PATH=/opt/portzero-runtime/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=HOME=/var/lib/portzero/bridge
+Environment=XDG_CONFIG_HOME=/var/lib/portzero/bridge/.config
 Environment=XDG_CACHE_HOME=/var/lib/portzero/bridge/.cache
 ExecStart=/usr/bin/env pnpm bridge serve --state /var/lib/portzero/bridge/state.json
 Restart=always

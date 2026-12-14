@@ -14,6 +14,12 @@ import { ContinuumControlPlane } from "./control-plane";
 import { runConformance } from "./conformance";
 import { InternalDns } from "./dns";
 import { ModelGateway, type ModelProvider } from "./model-gateway";
+import {
+  defaultMigrationOutput,
+  exportMigrationBundle,
+  importMigrationBundle,
+  verifyMigrationBundle,
+} from "./migration";
 import { ContinuumStore } from "./store";
 import { ContinuumSupervisor, publicProjectsFromDisk } from "./supervisor";
 import { ContinuumTools } from "./tools";
@@ -594,11 +600,47 @@ async function main(): Promise<void> {
     if (!report.ok) process.exitCode = 1;
     return;
   }
+  if (command === "migration") {
+    const action = args[1] ?? "verify";
+    if (action === "export") {
+      const output = stringArg("out", defaultMigrationOutput(process.cwd()));
+      const result = exportMigrationBundle({
+        continuumRoot: continuumRoot(),
+        frontierRoot: frontierRoot(),
+        output,
+        servicesRoot: flag("include-services") ? resolve(stringArg("services-root", ".portzero-services")) : undefined,
+        sourceHost: stringArg("source-host", hostname()),
+      });
+      print({
+        ok: true,
+        archive: result.archive,
+        checksumFile: result.checksumFile,
+        archiveSha256: result.archiveSha256,
+        manifest: result.manifest,
+      });
+      return;
+    }
+    if (action === "verify") {
+      print(verifyMigrationBundle(stringArg("from", "")).receipt);
+      return;
+    }
+    if (action === "import") {
+      const receipt = importMigrationBundle({
+        archive: stringArg("from", ""),
+        stateRoot: resolve(stringArg("state-root", ".portzero-state")),
+        force: flag("force"),
+        dryRun: flag("dry-run"),
+      });
+      print(receipt);
+      return;
+    }
+    throw new Error("migration action must be export, verify, or import.");
+  }
   if (command === "serve") {
     await serve();
     return;
   }
-  console.log("Usage: pnpm continuum <init|inhabitant|message|capability|budget|status|serve|experiment|conformance> [options]");
+  console.log("Usage: pnpm continuum <init|inhabitant|message|capability|budget|status|serve|experiment|conformance|migration> [options]");
   console.log("  init --root .portzero-continuum");
   console.log("  inhabitant create --name \"Noa Lund\" --habitat i-001 [--id I-001]");
   console.log("  message send --from I-001 --to I-002 --subject \"...\" --body \"...\"");
@@ -610,6 +652,9 @@ async function main(): Promise<void> {
   console.log("  experiment status");
   console.log("  experiment stop --reason \"operator stopped\"");
   console.log("  conformance --base-url http://127.0.0.1:8787 [--token pz_...] --out conformance.json");
+  console.log("  migration export --root .portzero-continuum --frontier-root .portzero-frontier --out state.tar.gz");
+  console.log("  migration verify --from state.tar.gz");
+  console.log("  migration import --from state.tar.gz --state-root /var/lib/portzero [--force] [--dry-run]");
 }
 
 main().catch((error: unknown) => {

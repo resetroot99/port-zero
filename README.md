@@ -205,29 +205,43 @@ replayed nonces, and a first-contact return path using the real
 `ContinuumSupervisor` plus a deterministic fake agent. The deployment tests
 cover Caddy SRP blocking and operator basic auth, Genesis VI budgets, the
 bridge/backup/health units, the pinned installer, the preflight contract, the
-off-site hook, and the existing backup/restore drill. The full gate is 152
-tests, 21 schemas, and 21 examples. A black-box `pnpm srp:conformance` runner
-passed all seven signed and unsigned checks against a local bridge and mock
-upstream; it has not yet run against the Codex-owned INFINITY backend.
+local edge, the 20i static package, migration, the off-site hook, and the
+existing backup/restore drill. The full gate is 159 tests, 21 schemas, and 21
+examples. A black-box `pnpm srp:conformance` runner passed all seven signed
+and unsigned checks against a local bridge and mock upstream; it has not yet
+run against the Codex-owned INFINITY backend.
 
 The unified package is in [`deploy/genesis-vi/`](deploy/genesis-vi/README.md).
-The verified planning baseline is an OVHcloud VPS-3 at **$12.32/month**
-(6 vCPU, 12 GB RAM, 100 GB NVMe), optional VPS-4 at $23.37/month, Backblaze B2
-at $6.95/TB/month, a temporary `sslip.io` HTTPS hostname or roughly
-$1/month domain, and a **$3 hard inference ceiling for the first 168 hours**:
-roughly **$17–$24/month** on VPS-3 or **$27–$34/month** on VPS-4 before tax.
+The OVH dependency is canceled. The evaluated paths are:
+
+- **A — zero additional hosting cost:** the static portal on the existing 20i
+  reseller account, and the Continuum plus INFINITY authority in an Ubuntu
+  24.04 VM on the MacBook. A free Cloudflare Tunnel or Tailscale Funnel
+  publishes only the loopback public edge. Incremental hosting cost is **$0**
+  before the optional domain and inference.
+- **B — low-cost persistent 20i VPS:** unmanaged VPS only. At list price,
+  2 GB is **$19.99/month** but below the current 8 GiB preflight floor; 4 GB is
+  **$32.99/month** and the likely measured floor; 8 GB is **$65.99/month** and
+  the safer target. Reseller pricing and Ubuntu 24.04 image availability must
+  be confirmed in My20i before purchase. No VPS has been purchased.
+- **C — provider-independent hybrid:** 20i serves the frontend, domains, and
+  public assets; interchangeable local or cloud workers run inhabitants. The
+  durable store and migration bundle are the portable authority, not the
+  compute provider.
+
+All paths retain the **$3 hard inference ceiling for the first 168 hours**.
+Backblaze B2 is optional at $6.95/TB/month, and a domain is roughly $1/month.
 After the first week, inference remains operator-set and hard-capped; it is not
 an uncapped subscription.
 
-Genesis VI is **deployable, not deployed**. The OVH VPS-3 plan has been
-approved for provisioning, but no VPS or managed service has been purchased by
-this agent and no host credentials or public IP have been supplied yet. The
-uploaded INFINITY pack was documentation only and explicitly did not include
-the original game source. No live INFINITY backend, 24/7 operation, 168-hour
-experiment, or first-contact milestone is claimed. The first-contact milestone
-requires a persistent host, a Codex-deployed INFINITY backend, a shared HMAC
-secret, two created inhabitants, a real inhabitant reply, and independently
-completed work measured during the human's absence.
+Genesis VI is **deployable, not deployed**. No VPS or managed service has been
+purchased, no 20i upload or live tunnel has been performed, and no MacBook VM
+has been connected. The uploaded INFINITY pack was documentation only and
+explicitly did not include the original game source. No live INFINITY backend,
+24/7 operation, 168-hour experiment, or first-contact milestone is claimed. The
+first-contact milestone requires a persistent host, a Codex-deployed INFINITY
+backend, a shared HMAC secret, two created inhabitants, a real inhabitant reply,
+and independently completed work measured during the human's absence.
 
 ## Deployment
 

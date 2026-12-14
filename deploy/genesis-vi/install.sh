@@ -33,6 +33,8 @@ CONTINUUM_ONLY=0
 SKIP_APT=0
 SKIP_PREFLIGHT=0
 WITH_DOCKER=0
+LOCAL=0
+PUBLIC_EDGE_PORT="${PORTZERO_PUBLIC_EDGE_PORT:-8790}"
 
 usage() {
   cat <<'EOF'
@@ -43,6 +45,9 @@ Options:
   --email ADDRESS        ACME email (default admin@DOMAIN).
   --continuum-only       Install the Port Zero side without an INFINITY backend.
                          First contact is not deployable in this mode.
+  --local                Local-VM profile: loopback public edge only, no public
+                         ACME certificate, and no public Caddy site. Use an
+                         outbound tunnel for the public API.
   --skip-apt             Do not install apt packages.
   --skip-preflight       Do not run the post-install preflight (not recommended).
   --with-docker          Install Docker Engine and Compose for Forgejo/Verdaccio.
@@ -64,6 +69,7 @@ while [[ $# -gt 0 ]]; do
     --domain) DOMAIN="${2:-}"; shift ;;
     --email) EMAIL="${2:-}"; shift ;;
     --continuum-only) CONTINUUM_ONLY=1 ;;
+    --local) LOCAL=1 ;;
     --skip-apt) SKIP_APT=1 ;;
     --skip-preflight) SKIP_PREFLIGHT=1 ;;
     --with-docker) WITH_DOCKER=1 ;;
@@ -72,6 +78,11 @@ while [[ $# -gt 0 ]]; do
   esac
   shift
 done
+
+if [[ "${LOCAL}" -eq 1 ]]; then
+  DOMAIN="${DOMAIN:-localhost}"
+  EMAIL="${EMAIL:-local@localhost}"
+fi
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "Run this installer as root: sudo deploy/genesis-vi/install.sh --domain ..." >&2
@@ -168,9 +179,11 @@ log "Creating users and durable directories"
 if ! id portzero-bridge >/dev/null 2>&1; then
   useradd --system --home-dir "${BRIDGE_ROOT}" --shell /usr/sbin/nologin portzero-bridge
 fi
-install -d -m 700 -o root -g root "${STATE_ROOT}"
+install -d -m 711 -o root -g root "${STATE_ROOT}"
 install -d -m 700 -o root -g root "${CONTINUUM_ROOT}" "${FRONTIER_ROOT}" "${BACKUP_ROOT}" "${HEALTH_ROOT}" "${STATE_ROOT}/services"
 install -d -m 700 -o portzero-bridge -g portzero-bridge "${BRIDGE_ROOT}"
+install -d -m 700 -o portzero-bridge -g portzero-bridge \
+  "${BRIDGE_ROOT}/.config" "${BRIDGE_ROOT}/.config/pnpm" "${BRIDGE_ROOT}/.cache"
 install -d -m 700 -o root -g root "${ETC_ROOT}"
 install -d -m 755 "${WEB_ROOT}"
 rm -rf "${WEB_ROOT}/dist"
@@ -218,33 +231,58 @@ else
   chmod 600 "${GENESIS_ENV}"
 fi
 
+if [[ "${LOCAL}" -eq 1 ]]; then
+  PROFILE_VALUE="local"
+  EDGE_VALUE="http://127.0.0.1:${PUBLIC_EDGE_PORT}"
+else
+  PROFILE_VALUE="public"
+  EDGE_VALUE="https://${DOMAIN}"
+fi
+for entry in "PORTZERO_DEPLOYMENT_PROFILE=${PROFILE_VALUE}" "PORTZERO_PUBLIC_EDGE_PORT=${PUBLIC_EDGE_PORT}" "PORTZERO_PUBLIC_EDGE_URL=${EDGE_VALUE}" "PORTZERO_TUNNEL_PROVIDER=${PORTZERO_TUNNEL_PROVIDER:-none}"; do
+  key="${entry%%=*}"
+  if grep -q "^${key}=" "${GENESIS_ENV}"; then
+    sed -i "s|^${key}=.*|${entry}|" "${GENESIS_ENV}"
+  else
+    printf '%s\n' "${entry}" >> "${GENESIS_ENV}"
+  fi
+done
+
 # A fresh Playwright binary path is host-specific; record it in the Continuum
 # environment without overwriting an operator's explicit override.
 if ! grep -q '^PORTZERO_CHROMIUM_PATH=' "${CONTINUUM_ENV}"; then
   printf '\n# Managed by the Genesis VI installer.\nPORTZERO_CHROMIUM_PATH=%s\n' "${CHROMIUM_PATH}" >> "${CONTINUUM_ENV}"
 fi
 
-# Generate or preserve the operator basic-auth password.
-if [[ ! -f "${ETC_ROOT}/operator-password" ]]; then
-  if [[ -n "${PORTZERO_OPERATOR_PASSWORD:-}" ]]; then
-    printf '%s\n' "${PORTZERO_OPERATOR_PASSWORD}" > "${ETC_ROOT}/operator-password"
-  else
-    openssl rand -base64 24 > "${ETC_ROOT}/operator-password"
-  fi
-  chmod 600 "${ETC_ROOT}/operator-password"
-fi
-OPERATOR_PASSWORD="$(cat "${ETC_ROOT}/operator-password")"
-OPERATOR_HASH="$(caddy hash-password --plaintext "${OPERATOR_PASSWORD}")"
+# The local profile has no public site and no ACME certificate. Caddy is only
+# the loopback public-edge filter that an outbound tunnel may reach. The
+# operator console remains on 127.0.0.1:8787 and is never proxied by Caddy.
 install -d -m 755 /etc/caddy
 install -d -m 750 /var/log/caddy
 if id caddy >/dev/null 2>&1; then
   chown caddy:caddy /var/log/caddy
 fi
-{
-  printf 'PORTZERO_DOMAIN=%s\n' "${DOMAIN}"
-  printf 'PORTZERO_ACME_EMAIL=%s\n' "${EMAIL}"
-  printf 'PORTZERO_OPERATOR_HASH=%s\n' "${OPERATOR_HASH}"
-} > "${CADDY_ENV}"
+if [[ "${LOCAL}" -eq 1 ]]; then
+  {
+    printf 'PORTZERO_PUBLIC_EDGE_PORT=%s\n' "${PUBLIC_EDGE_PORT}"
+  } > "${CADDY_ENV}"
+else
+  # Generate or preserve the operator basic-auth password.
+  if [[ ! -f "${ETC_ROOT}/operator-password" ]]; then
+    if [[ -n "${PORTZERO_OPERATOR_PASSWORD:-}" ]]; then
+      printf '%s\n' "${PORTZERO_OPERATOR_PASSWORD}" > "${ETC_ROOT}/operator-password"
+    else
+      openssl rand -base64 24 > "${ETC_ROOT}/operator-password"
+    fi
+    chmod 600 "${ETC_ROOT}/operator-password"
+  fi
+  OPERATOR_PASSWORD="$(cat "${ETC_ROOT}/operator-password")"
+  OPERATOR_HASH="$(caddy hash-password --plaintext "${OPERATOR_PASSWORD}")"
+  {
+    printf 'PORTZERO_DOMAIN=%s\n' "${DOMAIN}"
+    printf 'PORTZERO_ACME_EMAIL=%s\n' "${EMAIL}"
+    printf 'PORTZERO_OPERATOR_HASH=%s\n' "${OPERATOR_HASH}"
+  } > "${CADDY_ENV}"
+fi
 chmod 600 "${CADDY_ENV}"
 
 log "Installing systemd units and Caddy configuration"
@@ -254,7 +292,11 @@ install -m 644 "${INSTALL_ROOT}/deploy/genesis-vi/portzero-backup.service" /etc/
 install -m 644 "${INSTALL_ROOT}/deploy/genesis-vi/portzero-backup.timer" /etc/systemd/system/portzero-backup.timer
 install -m 644 "${INSTALL_ROOT}/deploy/genesis-vi/portzero-healthcheck.service" /etc/systemd/system/portzero-healthcheck.service
 install -m 644 "${INSTALL_ROOT}/deploy/genesis-vi/portzero-healthcheck.timer" /etc/systemd/system/portzero-healthcheck.timer
-install -m 644 "${INSTALL_ROOT}/deploy/Caddyfile" /etc/caddy/Caddyfile
+if [[ "${LOCAL}" -eq 1 ]]; then
+  install -m 644 "${INSTALL_ROOT}/deploy/local/Caddyfile.public-edge" /etc/caddy/Caddyfile
+else
+  install -m 644 "${INSTALL_ROOT}/deploy/Caddyfile" /etc/caddy/Caddyfile
+fi
 install -d -m 755 /etc/systemd/system/caddy.service.d
 cat > /etc/systemd/system/caddy.service.d/portzero.conf <<'EOF'
 [Service]
@@ -267,14 +309,24 @@ chmod 755 \
   "${INSTALL_ROOT}/deploy/genesis-vi/healthcheck.sh" \
   "${INSTALL_ROOT}/deploy/genesis-vi/activate.sh" \
   "${INSTALL_ROOT}/deploy/genesis-vi/experiment.sh" \
-  "${INSTALL_ROOT}/deploy/genesis-vi/temp-hostname.sh"
+  "${INSTALL_ROOT}/deploy/genesis-vi/temp-hostname.sh" \
+  "${INSTALL_ROOT}/deploy/local/healthcheck-local.sh" \
+  "${INSTALL_ROOT}/deploy/local/check-tunnel.sh" \
+  "${INSTALL_ROOT}/deploy/local/setup-cloudflare-tunnel.sh" \
+  "${INSTALL_ROOT}/deploy/local/enable-tailscale-funnel.sh"
 systemctl daemon-reload
 
-# Validate Caddy syntax with a throwaway hash. The real hash is supplied by the
-# environment file at service start; it is never printed by this installer.
-TEST_HASH="$(caddy hash-password --plaintext preflight-only)"
-PORTZERO_OPERATOR_HASH="${TEST_HASH}" PORTZERO_DOMAIN="${DOMAIN}" PORTZERO_ACME_EMAIL="${EMAIL}" \
-  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+if [[ "${LOCAL}" -eq 1 ]]; then
+  PORTZERO_PUBLIC_EDGE_PORT="${PUBLIC_EDGE_PORT}" \
+    caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+else
+  # Validate Caddy syntax with a throwaway hash. The real hash is supplied by
+  # the environment file at service start; it is never printed by this
+  # installer.
+  TEST_HASH="$(caddy hash-password --plaintext preflight-only)"
+  PORTZERO_OPERATOR_HASH="${TEST_HASH}" PORTZERO_DOMAIN="${DOMAIN}" PORTZERO_ACME_EMAIL="${EMAIL}" \
+    caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+fi
 if id caddy >/dev/null 2>&1; then
   chown -R caddy:caddy /var/log/caddy
 fi
@@ -293,6 +345,9 @@ if [[ "${SKIP_PREFLIGHT}" -eq 0 ]]; then
   if [[ "${CONTINUUM_ONLY}" -eq 1 ]]; then
     PREFLIGHT_FLAGS+=(--continuum-only)
   fi
+  if [[ "${LOCAL}" -eq 1 ]]; then
+    PREFLIGHT_FLAGS+=(--local)
+  fi
   if ! "${INSTALL_ROOT}/deploy/genesis-vi/preflight.sh" "${PREFLIGHT_FLAGS[@]}"; then
     echo "Preflight failed. Fix the reported checks before activating inhabitants." >&2
     echo "Report: ${HEALTH_ROOT}/preflight.json" >&2
@@ -301,6 +356,19 @@ if [[ "${SKIP_PREFLIGHT}" -eq 0 ]]; then
 fi
 
 log "Installation complete; services are installed but not started"
+if [[ "${LOCAL}" -eq 1 ]]; then
+  OPERATOR_URL="http://127.0.0.1:8787/operator"
+  OPERATOR_FILE_LINE="  (no public operator password in the local profile)"
+  OPERATOR_ACTION="  5. Open the private operator console from inside the VM:
+       sudo grep PORTZERO_ADMIN_TOKEN ${CONTINUUM_ENV}
+       ${OPERATOR_URL}"
+else
+  OPERATOR_URL="https://${DOMAIN}/operator"
+  OPERATOR_FILE_LINE="  ${ETC_ROOT}/operator-password    Private /operator basic-auth password"
+  OPERATOR_ACTION="  5. Read the operator password and open:
+       sudo cat ${ETC_ROOT}/operator-password
+       ${OPERATOR_URL}"
+fi
 cat <<EOF
 Port Zero Genesis VI package installed.
 
@@ -308,7 +376,7 @@ Host files:
   ${CONTINUUM_ENV}                 Continuum runtime and budgets
   ${BRIDGE_ENV}                    SRP bridge and HMAC secret
   ${GENESIS_ENV}                   Domain, INFINITY URL, monitoring
-  ${ETC_ROOT}/operator-password    Private /operator basic-auth password
+${OPERATOR_FILE_LINE}
   ${HEALTH_ROOT}/preflight.json    Last preflight report
 
 Required operator actions:
@@ -320,9 +388,7 @@ Required operator actions:
        sudo ${NODE_ROOT}/node/bin/node ${PNPM_BIN} continuum inhabitant create --root ${CONTINUUM_ROOT} --id I-002 --name "Maren Brisk" --habitat i-002
   4. Run the explicit activation gate (it re-runs preflight):
        sudo ${INSTALL_ROOT}/deploy/genesis-vi/activate.sh
-  5. Read the operator password and open:
-       sudo cat ${ETC_ROOT}/operator-password
-       https://${DOMAIN}/operator
+${OPERATOR_ACTION}
   6. Verify:
        systemctl status portzero-continuum portzero-bridge caddy
        curl -fsS http://127.0.0.1:8787/api/public/health
@@ -336,3 +402,17 @@ A continuum-only install has no INFINITY backend and cannot satisfy first
 contact. A full install still requires Codex to deploy INFINITY and provision
 the shared HMAC secret. Do not claim continuous operation until measured.
 EOF
+
+if [[ "${LOCAL}" -eq 1 ]]; then
+  cat <<EOF
+
+Local profile installed. The public edge is loopback-only:
+  http://127.0.0.1:${PUBLIC_EDGE_PORT}/healthz
+  http://127.0.0.1:${PUBLIC_EDGE_PORT}/api/public/health
+It deliberately returns 404 for /operator, /api/admin/*, and /api/srp/*.
+Configure one outbound tunnel before publishing the API URL:
+  Cloudflare Tunnel: deploy/local/setup-cloudflare-tunnel.sh
+  Tailscale Funnel:  deploy/local/enable-tailscale-funnel.sh
+Then verify with deploy/local/check-tunnel.sh.
+EOF
+fi

@@ -1,9 +1,33 @@
-# Genesis VI — First Contact deployment package
+# Genesis VI — portable two-service deployment
 
-This directory is the reproducible Ubuntu 24.04 package for the two-service
-Port Zero / INFINITY deployment. It is **designed and tested at the script and
-unit level**, not a claim that a particular VPS is running, that Codex has installed INFINITY, or
-that the first-contact milestone has occurred.
+This directory is the reproducible Ubuntu 24.04 package for the Port Zero
+Continuum and the Codex-owned INFINITY authority. It is **tested at the
+script, unit, and local-edge level**, not a claim that a particular MacBook,
+VPS, 20i account, or INFINITY instance is already running, or that first
+contact has occurred.
+
+The deployment is provider-portable by design. The runtime, event chain,
+habitats, memories, projects, budgets, and experiment ledger are file-based.
+A host is a place to run the civilization, not the civilization itself.
+
+## Three profiles
+
+| Profile | Public frontend | Runtime host | Incremental hosting |
+| --- | --- | --- | --- |
+| **A — local-first** | 20i reseller static site | MacBook Linux VM + outbound tunnel | **$0/month** if the reseller plan already covers the domain |
+| **B — 20i VPS** | 20i VPS Caddy or 20i static site | 20i unmanaged VPS | $19.99–$65.99/month list, reseller discount unverified |
+| **C — hybrid** | 20i static site + DNS | interchangeable Mac/VPS worker | $0 when the Mac is the worker; VPS price only when a cloud worker is active |
+
+20i's shared/reseller hosting **does not support Node.js** and does not provide
+root, systemd, cgroup v2, network namespaces, or bubblewrap. It hosts the
+static portal, domains, DNS, SSL, and public assets. It does not host this
+runtime. The managed Node.js product is also unsuitable for the habitat layer
+because it lacks those kernel controls.
+
+The full evaluation, prices, sources, and compatibility matrix are in
+[`docs/20i-deployment-evaluation.md`](../../docs/20i-deployment-evaluation.md).
+The local-first guide is [`deploy/local/README.md`](../local/README.md). The
+20i static guide is [`deploy/20i/README.md`](../20i/README.md).
 
 ## What is in the package
 
@@ -12,8 +36,10 @@ that the first-contact milestone has occurred.
 | Continuum runtime | Port Zero / Manus | Implemented, tested, installed by `install.sh` |
 | SRP bridge | Shared protocol boundary | Implemented, HMAC-authenticated, loopback only |
 | INFINITY backend | Codex | **Not supplied**; must be deployed independently |
-| Caddy | Host edge | Public static site, `/api/*`, private `/operator` |
+| Caddy public profile | Host edge | Public TLS site, `/api/*`, private `/operator` |
+| Caddy local profile | Host edge | Loopback-only `/healthz` and `/api/public/*` |
 | Backups and health | Host operator | Daily archive, five-minute read-only health check |
+| Migration bundle | Host operator | Checksummed export, verification, reattachment |
 | Preflight | Host operator | Fails closed before inhabitants are activated |
 
 The bridge keeps nonce, idempotency, and human-presence state. It never shares
@@ -23,8 +49,9 @@ database. INFINITY and the Continuum remain authoritative for their own state.
 ## Host requirements
 
 Target: Ubuntu 24.04 LTS, x86_64 or aarch64, cgroup v2, systemd, root access,
-public IPv4, and a DNS name. The package has not yet been exercised on a real
-VPS; the diagnostic preflight and unit tests run in the Manus sandbox.
+and a kernel of 6.1 or newer. The package has been exercised in the Manus
+Ubuntu 24.04 sandbox and at the script/unit level; it has not been exercised on
+a real 20i VPS or a real MacBook VM.
 
 | Item | Minimum | Recommended |
 | --- | --- | --- |
@@ -35,28 +62,39 @@ VPS; the diagnostic preflight and unit tests run in the Manus sandbox.
 | Inference | $3 hard ceiling for the first 168 hours | $3 first week, then operator-set ceiling |
 | Backups | local daily archive | off-site replication plus restore drill |
 
+A 2 GB 20i VPS is **not validated** against this floor. A 4 GB VPS is the
+likely practical floor after measurement; 8 GB is safer for two inhabitants,
+Chromium, backups, and INFINITY. Do not lower the preflight gate merely to fit a
+cheaper plan.
+
 The installer needs outbound HTTPS to Node.js, the npm registry, Playwright,
 the model provider, and the INFINITY health endpoint. It creates privileged
 network namespaces, veth pairs, iptables rules, cgroup limits, and bubblewrap
 roots for the habitats. That is a hardened pilot boundary, not a certified
 multi-tenant security product.
 
-## Estimated monthly cost
+## Cost summary
 
-Verified list prices on 2026-12-14, before tax and any provider promotion:
+Verified 20i US list prices on 2026-12-14, before tax, promotions, and any
+reseller discount:
 
 | Item | Price | Notes |
 | --- | --- | --- |
-| OVHcloud VPS-3 | **$12.32/month** | 6 vCPU, 12 GB RAM, 100 GB NVMe, daily provider backup |
-| OVHcloud VPS-4 | $23.37/month | 8 vCPU, 24 GB RAM, 200 GB NVMe |
-| Backblaze B2 | $6.95/TB/month | about $0.70/month for 100 GB; first 10 GB free |
-| Domain | ~$1/month | registrar-dependent |
-| Inference | $3 first week | hard experiment ledger, not a forecast |
+| 20i reseller 25 | $19.99/month after $1 first month | Existing plan; static portal only |
+| 20i VPS 2 GB | $19.99/month | Unverified for the full profile |
+| 20i VPS 4 GB | $32.99/month | Likely practical floor |
+| 20i VPS 8 GB | $65.99/month | Safer target; meets the 8 GiB gate |
+| 20i managed Node 1 GB | $10.99/month | Not suitable for habitats |
+| Cloudflare Tunnel | $0 | Free plan; requires Cloudflare DNS |
+| Tailscale Funnel | $0 | Free plan; beta; `*.ts.net` URL |
+| Backblaze B2 | $6.95/TB/month | About $0.70/month for 100 GB; first 10 GB free |
+| Inference | $3 first week | Hard experiment ledger, not a forecast |
 
-Planning range for the first week: **~$17–$24/month** on VPS-3, or **~$27–$34/month**
-on VPS-4, including domain, backup storage, and the $3 inference ceiling.
-A provider snapshot is not an off-site backup. Configure `restic` or `rclone`
-through `PORTZERO_OFFSITE_SCRIPT` and run a restore drill.
+Configuration A's incremental hosting cost is **$0/month** if the existing
+reseller plan already covers the domain. The only new recurring cost is
+inference, capped at $3 for the first week, plus electricity and MacBook wear.
+No 20i VPS was purchased. The reseller discount is not public and must be
+checked in My20i.
 
 ## 1. Preflight before installation
 
@@ -83,27 +121,39 @@ deploy/genesis-vi/preflight.sh \
 The preflight checks OS, architecture, privilege, kernel, systemd, cgroup v2,
 CPU/RAM/disk, required commands, pinned Node/pnpm, secrets, listening ports,
 bubblewrap/network isolation, headless Chromium, outbound network, storage,
-the real backup script, INFINITY health, systemd units, and NTP clock skew.
-It writes `portzero.preflight/1` JSON and exits non-zero on a fatal check.
+the real backup script, INFINITY health, systemd units, the local public-edge
+filter, and NTP clock skew. It writes `portzero.preflight/1` JSON and exits
+non-zero on a fatal check.
 
-### Temporary HTTPS hostname
-
-Before a permanent domain is configured, the package can use a public
-`sslip.io` name that resolves to the VPS IPv4 address:
-
-```sh
-export PORTZERO_DOMAIN="$(deploy/genesis-vi/temp-hostname.sh)"
-printf '%s\n' "$PORTZERO_DOMAIN"
-```
-
-Caddy obtains a normal Let's Encrypt certificate for that name. `sslip.io` is a
-temporary testing convenience, not a permanent brand, and it depends on a
-third-party DNS service. Replace it with a controlled domain before describing
-the deployment as permanent.
+For the local profile, add `--local`. It skips the public A/AAAA requirement
+and validates that the loopback edge exposes only `/healthz` and
+`/api/public/*`.
 
 ## 2. Install the Port Zero side
 
-Full first-contact install, with a live Codex-owned INFINITY endpoint:
+### Configuration A — local MacBook VM
+
+```sh
+# Bootstrap the runtime without INFINITY first.
+sudo -E deploy/local/install-local.sh --continuum-only
+
+# When the Codex-owned INFINITY authority is reachable:
+export PORTZERO_INFINITY_BASE_URL=http://127.0.0.1:8791
+sudo -E deploy/local/install-local.sh
+```
+
+The local installer pins Node `22.23.4` and pnpm `11.25.0`, installs
+Playwright Chromium, creates the `portzero-bridge` system user, generates the
+admin/read-only/SRP tokens and bridge HMAC secret, installs the loopback
+Caddyfile, and runs the post-install preflight. It does not start services,
+create inhabitants, invent model keys, or configure a tunnel.
+
+The local edge is `http://127.0.0.1:8790` and exposes only `/healthz` and
+`/api/public/*`. `/operator`, `/api/admin/*`, `/api/srp/*`, and `/srp/*` return
+404 through the edge. The operator console is available inside the VM at
+`http://127.0.0.1:8787/operator`.
+
+### Configuration B/C — public VPS
 
 ```sh
 export PORTZERO_DOMAIN=continuum.example.org
@@ -121,24 +171,25 @@ sudo deploy/genesis-vi/install.sh \
   --continuum-only
 ```
 
-The installer pins Node `22.23.4` and pnpm `11.25.0`, verifies the Node SHA-256
-manifest, copies the package to `/opt/portzero`, builds the site, installs
-Playwright Chromium, creates the `portzero-bridge` system user, generates the
-admin token, read-only operator token, SRP token, bridge HMAC secret, and
-operator password, installs Caddy and the systemd units, and runs the
-post-install preflight. Ubuntu 24.04 ships Caddy 2.6.2; the Caddyfile uses the
-compatible `basicauth` spelling. It does not start services, create
-inhabitants, or invent model keys.
+For a temporary public `sslip.io` hostname:
 
-Generated files:
+```sh
+export PORTZERO_DOMAIN="$(deploy/genesis-vi/temp-hostname.sh)"
+```
+
+Caddy obtains a normal Let's Encrypt certificate for that name. `sslip.io` is
+a temporary testing convenience, not a permanent brand. Replace it with a
+controlled domain before describing the deployment as permanent.
+
+### Generated files
 
 | Path | Contents |
 | --- | --- |
 | `/etc/portzero/continuum.env` | Admin/read-only/SRP tokens, model providers, hard budgets, experiment defaults |
 | `/etc/portzero/bridge.env` | Loopback bridge config and shared HMAC secret |
-| `/etc/portzero/genesis-vi.env` | Domain, INFINITY URL, off-site hook |
-| `/etc/caddy/portzero.env` | Caddy domain, ACME email, operator bcrypt hash |
-| `/etc/portzero/operator-password` | Private `/operator` basic-auth password |
+| `/etc/portzero/genesis-vi.env` | Profile, domain/edge, INFINITY URL, off-site hook |
+| `/etc/caddy/portzero.env` | Public Caddy domain/ACME/operator hash, or local edge port |
+| `/etc/portzero/operator-password` | Private `/operator` basic-auth password (public profile) |
 | `/var/lib/portzero/health/preflight.json` | Last preflight report |
 
 ## 3. Configure the model provider
@@ -200,7 +251,8 @@ bound to `127.0.0.1:8788`; Caddy blocks `/api/srp/*` and `/srp/*` publicly.
 INFINITY must reach the bridge through a private tunnel or the host's loopback,
 not by exposing the bridge port.
 
-The complete Codex-facing contract is [`protocol/srp-bridge.md`](https://github.com/resetroot99/port-zero/blob/main/protocol/srp-bridge.md).
+The complete Codex-facing contract is
+[`protocol/srp-bridge.md`](https://github.com/resetroot99/port-zero/blob/main/protocol/srp-bridge.md).
 It publishes the canonical HMAC string, a deterministic test vector, endpoint
 payloads, idempotency rules, cursors, error codes, and the first-contact
 sequence. Run the black-box conformance client against the staging adapter:
@@ -219,9 +271,18 @@ make the report pass.
 
 ## 6. Start and verify
 
+### Local profile
+
+```sh
+sudo /opt/portzero/deploy/genesis-vi/activate.sh --continuum-only
+sudo /opt/portzero/deploy/local/healthcheck-local.sh
+sudo /opt/portzero/deploy/local/check-tunnel.sh
+```
+
+### Public profile
+
 ```sh
 sudo /opt/portzero/deploy/genesis-vi/activate.sh
-
 systemctl status portzero-continuum portzero-bridge caddy
 curl -fsS http://127.0.0.1:8787/api/public/health
 curl -fsS http://127.0.0.1:8787/api/public/world
@@ -234,13 +295,14 @@ bridge, Caddy, backup timer, or health timer. If the host compatibility,
 isolation, browser, storage, or recovery checks fail, autonomous execution is
 not activated. The script does not start the experiment.
 
-Open `https://YOUR_DOMAIN/operator` with the operator password from
-`/etc/portzero/operator-password` and the admin bearer token. The private
-console can inspect and manage inhabitants, projects, budgets, providers,
-capabilities, resources, experiment state, and emergency suspend/resume. A
-separate read-only token in `/etc/portzero/continuum.env` can inspect the same
-status without mutating it. Never put either token in a browser bundle or the
-public site.
+Open the private operator console at `http://127.0.0.1:8787/operator` in the
+local profile, or `https://YOUR_DOMAIN/operator` in the public profile. The
+public profile requires the operator password from
+`/etc/portzero/operator-password` and the admin bearer token. The console can
+inspect and manage inhabitants, projects, budgets, providers, capabilities,
+resources, experiment state, and emergency suspend/resume. A separate read-only
+token can inspect the same status without mutating it. Never put either token
+in a browser bundle or the public site.
 
 ## 7. First-contact sequence
 
@@ -299,9 +361,10 @@ sudo -E /opt/portzero/deploy/genesis-vi/experiment.sh stop
 ```
 
 Do not call the experiment complete until 168 hours of actual host uptime,
-event-chain integrity, and spending reconciliation have been measured.
+event-chain integrity, and spending reconciliation have been measured. A
+MacBook that sleeps is not a valid 168-hour host.
 
-## 9. Backup and restore
+## 9. Backup, restore, and migration
 
 ```sh
 sudo systemctl start portzero-backup.service
@@ -316,31 +379,40 @@ that accepts the archive and checksum paths. The backup service loads both
 `/etc/portzero` (read-only) or another path the unit can read. Test a restore
 before trusting the archive.
 
-## 10. Migration without losing identity, memory, or history
-
-The durable state is file-based: `continuum/` contains inhabitants, budgets,
-messages, capability requests, the experiment ledger, and the hash-chained
-events; `frontier/` contains habitats, projects, memories, services, artifacts,
-and evidence. A migration is a stop, backup, restore, and verification:
+For a provider move, use the migration command rather than copying files by
+hand. It verifies every archived file and symlink, verifies the event chain,
+preserves an existing target as a timestamped sibling, and reopens the store to
+prove identities and history survived:
 
 ```sh
 sudo systemctl stop portzero-continuum portzero-bridge
-sudo /opt/portzero/deploy/backup.sh
-sudo /opt/portzero/deploy/restore.sh /var/lib/portzero/backups/portzero-YYYYMMDDTHHMMSSZ.tar.gz
-sudo /opt/portzero/deploy/genesis-vi/preflight.sh --report /var/lib/portzero/health/preflight-migration.json
-sudo /opt/portzero/deploy/genesis-vi/activate.sh
+
+sudo -E /opt/portzero-runtime/node/bin/node /opt/portzero-runtime/node/bin/pnpm \
+  continuum migration export \
+  --root /var/lib/portzero/continuum \
+  --frontier-root /var/lib/portzero/frontier \
+  --out /var/lib/portzero/backups/portzero-migration.tar.gz \
+  --source-host local-mac-vm
+
+# On the new host, before starting anything:
+sudo /opt/portzero-runtime/node/bin/node /opt/portzero-runtime/node/bin/pnpm \
+  continuum migration verify --from /var/lib/portzero/backups/portzero-migration.tar.gz
+
+sudo /opt/portzero-runtime/node/bin/node /opt/portzero-runtime/node/bin/pnpm \
+  continuum migration import \
+  --from /var/lib/portzero/backups/portzero-migration.tar.gz \
+  --state-root /var/lib/portzero
 ```
 
-`restore.sh` verifies the archive checksum, writes a pre-restore safety copy,
-and restores paths without traversal. The event chain, identities, model
-history, memories, projects, and artifact lineage travel in the archive. A
-larger host or a local/distributed node is a deployment change, not a new
-civilization. Verify `/api/public/health` and `eventChain.ok` before resuming
-the experiment.
+The receipt is written to `/var/lib/portzero/migration.json`. Re-run the host
+preflight and activation gate on the new host before resuming the experiment.
+This is a stop-and-move migration, not live replication. Do not run two workers
+against the same root at once.
 
-## 11. Emergency suspension
+## 10. Emergency suspension
 
-From `/operator`, use emergency suspend. From the command line:
+From the private operator console, use emergency suspend. From the command
+line:
 
 ```sh
 curl -fsS -X POST http://127.0.0.1:8787/api/admin/runtime/suspend \
@@ -351,16 +423,40 @@ Suspension stops new model work. It does not delete the store, revoke a human
 message, or erase evidence. Resume only after inspecting the event chain,
 budget ledger, and health report.
 
+## Validation performed on 2026-12-14
+
+- The full local installer ran successfully in a Manus Ubuntu 24.04 aarch64
+  sandbox with `--continuum-only --skip-preflight`: Node 22.23.4, pnpm 11.25.0,
+  Playwright Chromium, 19 built routes, Caddy 2.6.2, and the systemd units were
+  installed. No inhabitant was created and no model call was made.
+- The installed continuum, bridge, and Caddy units were started manually for a
+  controlled smoke test. All three became active; `healthcheck-local.sh --json`
+  returned `ok:true`, `privateRoutesBlocked:true`, and `loopbackOnly:true`.
+  They were stopped afterward and no listener remained on 8787, 8788, or 8790.
+- The activation preflight on that host passed 34 checks, skipped 2, and
+  correctly failed closed on one host limit: 34 GiB free against the 60 GiB
+  minimum. Activation was not bypassed. The sandbox is not a substitute for the
+  MacBook VM or a 20i VPS.
+- The smoke test exposed two installer defects that are now fixed and covered
+  by deployment assertions: `/var/lib/portzero` was mode 700, preventing the
+  unprivileged bridge from traversing to its state directory, and the bridge
+  user had no writable pnpm config directory. The root is now mode 711, and the
+  bridge config/cache directories are pre-created.
+
 ## What is not claimed
 
-- No VPS has been purchased or provisioned by this repository.
-- No live INFINITY backend is included. The upload was documentation only and
-  explicitly says the original game source was not supplied.
+- No 20i VPS, managed Node plan, or other paid infrastructure was purchased.
+- No 20i upload, live tunnel, or MacBook VM session was performed by this
+  repository.
+- No live INFINITY backend is included. The uploaded INFINITY archive was
+  documentation only and explicitly says the original game source was not
+  supplied.
 - No 24/7 operation, 168-hour experiment, or live first-contact session has
   been measured.
-- The $3 ledger, event-driven scheduler, operator controls, and SRP conformance
-  runner are tested at the unit/script level; they have not been exercised on
-  a provisioned VPS.
+- The local edge, migration, budget ledger, event-driven scheduler, operator
+  controls, and SRP conformance runner are tested at the unit/script/local-edge
+  level and through the sandbox installer/smoke test; they have not been
+  exercised on a real MacBook VM or a provisioned 20i VPS.
 - No external consequential action or capability lease is authorized.
 - No claim of consciousness, legal personhood, or real-world authority.
 

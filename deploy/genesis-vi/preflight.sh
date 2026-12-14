@@ -20,6 +20,7 @@ SKIP_ISOLATION=0
 CONTINUUM_ONLY=0
 NO_FAIL=0
 QUIET=0
+LOCAL=0
 CHECKS=()
 CHECKS_JSON=""
 SEPARATOR=""
@@ -40,6 +41,8 @@ Options:
   --skip-browser         Skip the headless Chromium smoke test.
   --skip-isolation       Skip bubblewrap and namespace checks.
   --continuum-only       Do not require an INFINITY backend health endpoint.
+  --local                Validate the loopback public-edge profile instead of
+                         a public Caddy site and ACME certificate.
   --no-fail              Always exit 0 after writing the report.
   --quiet                Suppress per-check terminal output.
   --help                 Show this help.
@@ -61,6 +64,7 @@ while [[ $# -gt 0 ]]; do
     --skip-browser) SKIP_BROWSER=1 ;;
     --skip-isolation) SKIP_ISOLATION=1 ;;
     --continuum-only) CONTINUUM_ONLY=1 ;;
+    --local) LOCAL=1 ;;
     --no-fail) NO_FAIL=1 ;;
     --quiet) QUIET=1 ;;
     --help|-h) usage; exit 0 ;;
@@ -68,6 +72,14 @@ while [[ $# -gt 0 ]]; do
   esac
   shift
 done
+
+# Activation runs without an explicit --local flag; infer the profile from the
+# installed host configuration so a local VM is not failed for lacking public
+# DNS or an ACME certificate.
+if [[ "${LOCAL}" -eq 0 && -r "${HOST_ENV}" ]]; then
+  profile="$(awk -F= '/^PORTZERO_DEPLOYMENT_PROFILE=/{print $2; exit}' "${HOST_ENV}")"
+  if [[ "${profile}" == "local" ]]; then LOCAL=1; fi
+fi
 
 log() {
   if [[ "${QUIET}" -eq 0 ]]; then
@@ -218,7 +230,10 @@ check_node() {
   else
     add_check node host fail "Pinned Node version ${version:-unknown} is older than 22."
   fi
-  if have pnpm; then
+  local pnpm_bin="/opt/portzero-runtime/node/bin/pnpm"
+  if [[ -x "${node_bin}" && -x "${pnpm_bin}" ]]; then
+    add_check pnpm host pass "Pinned pnpm $("${node_bin}" "${pnpm_bin}" --version 2>/dev/null) is available at ${pnpm_bin}."
+  elif have pnpm; then
     add_check pnpm host pass "pnpm $(pnpm --version 2>/dev/null) is available."
   else
     add_check pnpm host fail "pnpm is missing; install.sh pins it through Corepack/npm."
@@ -279,7 +294,7 @@ check_ports() {
   local listeners
   listeners="$(ss -ltnH 2>/dev/null || true)"
   local port exposed=""
-  for port in 8787 8788; do
+  for port in 8787 8788 8790; do
     if printf '%s\n' "${listeners}" | awk '{print $4}' | grep -Eq "(^|:)${port}$"; then
       if printf '%s\n' "${listeners}" | awk '{print $4}' | grep -Eq "0\\.0\\.0\\.0:${port}$|\\[::\\]:${port}$"; then
         exposed="${exposed} ${port}"
@@ -287,9 +302,9 @@ check_ports() {
     fi
   done
   if [[ -n "${exposed}" ]]; then
-    add_check ports host fail "Control-plane or bridge port is publicly bound:${exposed}. Bind 127.0.0.1 and expose only Caddy on 80/443."
+    add_check ports host fail "Control-plane, bridge, or public-edge port is publicly bound:${exposed}. Bind 127.0.0.1; only a public profile may expose Caddy on 80/443."
   else
-    add_check ports host pass "No public listener found on 8787 or 8788."
+    add_check ports host pass "No public listener found on 8787, 8788, or 8790."
   fi
 }
 
@@ -367,7 +382,9 @@ check_network() {
   if [[ -z "${domain}" && -r "${HOST_ENV}" ]]; then
     domain="$(awk -F= '/^PORTZERO_DOMAIN=/{print $2; exit}' "${HOST_ENV}")"
   fi
-  if [[ -n "${domain}" ]]; then
+  if [[ "${LOCAL}" -eq 1 ]]; then
+    add_check public-dns host skip "Local profile uses an outbound tunnel; no public A/AAAA record is required on this host."
+  elif [[ -n "${domain}" ]]; then
     if getent hosts "${domain}" >/dev/null 2>&1; then
       add_check public-dns host pass "${domain} resolves."
     else
@@ -497,6 +514,35 @@ check_units() {
   done
 }
 
+check_local_profile() {
+  if [[ "${LOCAL}" -eq 0 ]]; then
+    add_check local-profile host skip "Public profile; the local public-edge filter is not required."
+    return
+  fi
+  local caddyfile="/etc/caddy/Caddyfile"
+  if [[ ! -f "${caddyfile}" ]]; then
+    add_check local-profile host fail "Missing ${caddyfile}; run install.sh --local."
+    return
+  fi
+  if ! grep -q 'auto_https off' "${caddyfile}"; then
+    add_check local-profile host fail "Local Caddyfile must disable automatic HTTPS; the tunnel terminates TLS."
+    return
+  fi
+  if ! grep -q '127.0.0.1:{$PORTZERO_PUBLIC_EDGE_PORT:8790}' "${caddyfile}"; then
+    add_check local-profile host fail "Local Caddyfile is not bound to the loopback public-edge port."
+    return
+  fi
+  if grep -v '^[[:space:]]*#' "${caddyfile}" | grep -Eq 'reverse_proxy 127\.0\.0\.1:8788|/api/srp|/api/admin|@operator'; then
+    add_check local-profile host fail "Local public edge proxies a privileged route. It may only expose /api/public/* and /healthz."
+    return
+  fi
+  if ! grep -q '/api/public/' "${caddyfile}"; then
+    add_check local-profile host fail "Local public edge does not expose the public observation API."
+    return
+  fi
+  add_check local-profile host pass "Local public edge is loopback-only and exposes only /api/public/* and /healthz."
+}
+
 check_clock() {
   if have timedatectl; then
     local synced
@@ -528,6 +574,7 @@ check_storage
 check_recovery
 check_infinity
 check_units
+check_local_profile
 check_clock
 
 HOSTNAME_VALUE="$(hostname 2>/dev/null || echo unknown)"

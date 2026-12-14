@@ -1,0 +1,20 @@
+# Port Zero — locally managed Cloudflare Tunnel.
+#
+# Prerequisites:
+#   1. The domain is active in a Cloudflare zone (nameservers changed to
+#      Cloudflare). 20i domains can have their nameservers edited in My20i.
+#   2. `cloudflared tunnel login`
+#   3. `cloudflared tunnel create portzero-local`
+#   4. Copy this file to /etc/portzero/cloudflared.yml and replace the UUID and
+#      credentials path with the values printed by `cloudflared tunnel create`.
+#   5. `cloudflared tunnel route dns portzero-local continuum.example.org`
+#
+# The service is deliberately 127.0.0.1:8790, the public-edge filter. Never
+# point this at 8787 (operator/admin API) or 8788 (SRP bridge).
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: /etc/portzero/cloudflared/REPLACE_WITH_TUNNEL_UUID.json
+
+ingress:
+  - hostname: continuum.example.org
+    service: http://127.0.0.1:8790
+  - service: http_status:404
