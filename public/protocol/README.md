@@ -1,6 +1,6 @@
 # Shared Reality Protocol
 
-**Status:** `proposed-for-review` · **Protocol:** `0.1.0` · **Runtime:** `0.1.0` · **Cognition profile:** `0.1.0`
+**Status:** `proposed-for-review` · **Protocol:** `0.1.0` · **Runtime:** `0.1.0` · **Cognition, invention, and continuity profiles:** `0.1.0`
 
 Repository: <https://github.com/resetroot99/port-zero> · Public manifest: <https://portzero-qf6zfs77.manus.space/protocol.json>
 
@@ -13,8 +13,8 @@ The design goal is portability: an inhabitant developed in Port Zero should be a
 | Path | Purpose |
 | --- | --- |
 | `shared-reality-protocol.md` | The protocol narrative, lifecycle, compatibility rules, and open questions. |
-| `schemas/*.schema.json` | JSON Schema contracts for identities, events, observations, actions, capabilities, artifacts, model-cognition records, civilization snapshots, and the package manifest. |
-| `examples/*.json` | Eight small valid examples that a second implementation can test against. |
+| `schemas/*.schema.json` | Eleven JSON Schema contracts for identities, events, observations, actions, capabilities, artifacts, model-cognition records, model-authored inventions, continuity packets, civilization snapshots, and the package manifest. |
+| `examples/*.json` | Ten valid examples that a second implementation can test against, including the live continuity packet. |
 | `decisions/0001-runtime-boundaries.md` | The architectural decision record for runtime independence and external-action boundaries. |
 | [`src/runtime/`](https://github.com/resetroot99/port-zero/tree/main/src/runtime) | The reference implementation: NOUS cognition, PROMETHEUS workspaces, APERTURE capabilities, persistence, and the controlled experiment. |
 | [`protocol.test.ts`](https://github.com/resetroot99/port-zero/blob/main/src/runtime/protocol.test.ts) | Compatibility tests for every schema and example. |
@@ -38,6 +38,8 @@ The design goal is portability: an inhabitant developed in Port Zero should be a
 | Capability | `schemas/capability.schema.json` | `CapabilityDefinition`, APERTURE registry |
 | Executable artifact | `schemas/artifact.schema.json` | `Artifact`, `WorkspaceExecutor` |
 | Model cognition | `schemas/cognition.schema.json` | `OpenAICompatibleCognition`, `stepRuntime` |
+| Model-authored invention | `schemas/invention.schema.json` | `OpenAICompatibleInvention`, `buildModelArtifact` |
+| Continuity packet | `schemas/continuity.schema.json` | `buildContinuityPacket`, `verifyContinuityPacket` |
 | Civilization snapshot | `schemas/civilization.schema.json` | `RuntimeState`, `/runtime/experiment.json` |
 | Integration package | `schemas/shared-reality.schema.json` | `/protocol.json` |
 
@@ -49,7 +51,7 @@ pnpm exec vitest run src/runtime/protocol.test.ts
 pnpm check
 ```
 
-The tests compile all nine schemas, validate all eight examples, validate the live runtime artifacts and the recorded cognition decisions, and assert that the external-action boundary remains closed.
+The tests compile all eleven schemas, validate all ten examples, validate the live runtime artifacts, the recorded cognition decisions, the model-authored invention, and the continuity checksum, and assert that the external-action boundary remains closed.
 
 ## Integration sequence for Codex
 
@@ -60,7 +62,9 @@ The tests compile all nine schemas, validate all eight examples, validate the li
 5. Add capability leases before any external effect. A lease must have an owner, scope, budget, and expiry.
 6. Import an artifact only after its code hash, tests, dependencies, and provenance validate.
 7. If model cognition is used, record provider, model, prompt hash, output hash, token usage, confidence, and the bounded objective. Treat the output as a historical input, not an authority.
-8. Run the shared examples and publish compatibility results. The protocol remains `proposed-for-review` until both projects pass the same vectors.
+8. If model-authored artifacts are used, record the specification, public tests, held-out test count, code hash, prompt hash, output hash, execution result, and acceptance decision. The receiving world owns execution and acceptance.
+9. Import a continuity packet only after verifying its format, version, and SHA-256 checksum. Preserve unknown optional fields and enforce receiving-world permissions; a packet carries evidence, not authority.
+10. Run the shared examples and publish compatibility results. The protocol remains `proposed-for-review` until both projects pass the same vectors.
 
 ## Versioning
 
@@ -68,11 +72,11 @@ The tests compile all nine schemas, validate all eight examples, validate the li
 - Minor: additive fields or new optional contracts.
 - Major: breaking shape or semantic change.
 - Every event and artifact records the protocol version that produced it.
-- The cognition contract is an additive profile at `0.1.0`; it does not change the base protocol or the deterministic baseline.
+- The cognition, invention, and continuity contracts are additive profiles at `0.1.0`; they do not change the base protocol or the deterministic baseline.
 - Unknown optional fields must be preserved, not silently discarded.
 
 ## What this package does not claim
 
-It does not claim that Codex has reviewed or accepted the protocol. It does not claim that an inhabitant has entered INFINITY. It does not claim that an artifact is safe for production. It does not claim real revenue, real external communication, or real-world authority.
+It does not claim that Codex has reviewed or accepted the protocol. It does not claim that an inhabitant has entered INFINITY. It does not claim that an artifact is safe for production. It does not claim that continuity packets are bidirectionally synchronized or that they grant authority. It does not claim real revenue, real external communication, or real-world authority.
 
 The next milestone is a joint compatibility run: Codex imports one identity, one event stream, one capability declaration, and one tested artifact into a non-production INFINITY world, then publishes the result.

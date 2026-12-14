@@ -145,6 +145,14 @@ export interface Artifact {
   tests: ArtifactTest[];
   result: ArtifactResult;
   status: "validated" | "failed";
+  invention?: {
+    provider: string;
+    model: string;
+    promptHash: string;
+    outputHash: string;
+    rationale: string;
+    heldOutCases: number;
+  };
   provenance: {
     runtime: string;
     protocol: string;
@@ -160,6 +168,10 @@ export type RuntimeEventType =
   | "artifact_proposed"
   | "artifact_validated"
   | "artifact_failed"
+  | "invention_proposed"
+  | "invention_validated"
+  | "invention_failed"
+  | "invention_error"
   | "experiment_completed"
   | "knowledge_shared"
   | "teaching"
@@ -366,6 +378,37 @@ export interface RuntimeModelEvidence {
   note: string;
 }
 
+export interface InventionInvocation {
+  id: string;
+  tick: number;
+  actorId: string;
+  capabilityId: string;
+  name: string;
+  provider: string;
+  model: string;
+  promptHash: string;
+  outputHash: string;
+  codeHash: string;
+  rationale: string;
+  inputTokens: number;
+  outputTokens: number;
+  latencyMs: number;
+  status: "validated" | "failed";
+  cases: number;
+  output: string;
+}
+
+export interface RuntimeInventionEvidence {
+  mode: "none" | "model";
+  provider: string | null;
+  model: string | null;
+  calls: number;
+  failures: number;
+  validated: number;
+  invocations: InventionInvocation[];
+  note: string;
+}
+
 export interface RuntimeBoundaryEvidence {
   externalActions: number;
   externalAttempts: number;
@@ -389,6 +432,7 @@ export interface RuntimeExperiment {
   persistence: RuntimePersistenceEvidence;
   isolation: RuntimeIsolationEvidence;
   model: RuntimeModelEvidence;
+  invention: RuntimeInventionEvidence;
   boundaries: RuntimeBoundaryEvidence;
   capabilities: CapabilityDefinition[];
   artifacts: Artifact[];
@@ -406,7 +450,7 @@ export interface ArtifactExecutor {
 export interface SharedRealityManifest {
   protocol: typeof PROTOCOL_VERSION;
   runtime: typeof RUNTIME_VERSION;
-  profiles: { cognition: string };
+  profiles: { cognition: string; invention: string; continuity: string };
   status: "proposed-for-review";
   schemas: { name: string; path: string; url: string }[];
   examples: { name: string; path: string }[];

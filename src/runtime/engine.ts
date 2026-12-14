@@ -9,6 +9,12 @@ import {
   remember,
   updateBelief,
 } from "./nous";
+import {
+  INVENTION_TASKS,
+  artifactFromProposal,
+  type InventionProvider,
+  type InventionTask,
+} from "./invention";
 import { SYNTHESIS_TASKS, synthesizeArtifact } from "./synthesis";
 import type {
   ArtifactExecutor,
@@ -21,6 +27,7 @@ import type {
   RuntimeEvent,
   RuntimeEventType,
   RuntimeExperiment,
+  RuntimeInventionEvidence,
   RuntimeModelEvidence,
   RuntimePersistenceEvidence,
   RuntimeState,
@@ -199,6 +206,69 @@ function buildModelEvidence(state: RuntimeState, events: RuntimeEvent[]): Runtim
   };
 }
 
+function buildInventionEvidence(events: RuntimeEvent[]): RuntimeInventionEvidence {
+  const proposed = events.filter(
+    (event) => event.type === "invention_proposed" || event.type === "invention_error",
+  );
+  const validated = events.filter((event) => event.type === "invention_validated");
+  const failed = events.filter(
+    (event) => event.type === "invention_failed" || event.type === "invention_error",
+  );
+  if (proposed.length === 0) {
+    return {
+      mode: "none",
+      provider: null,
+      model: null,
+      calls: 0,
+      failures: 0,
+      validated: 0,
+      invocations: [],
+      note: "No model-authored invention was attempted in this runtime window.",
+    };
+  }
+  const results = new Map<string, RuntimeEvent>();
+  for (const event of [...validated, ...failed]) {
+    const id = String(event.data?.invocationId ?? event.id);
+    results.set(id, event);
+  }
+  const invocations = proposed.map((event) => {
+    const data = event.data ?? {};
+    const id = String(data.invocationId ?? event.id);
+    const result = results.get(id);
+    const resultData = result?.data ?? {};
+    return {
+      id,
+      tick: event.tick,
+      actorId: event.actorId ?? "unknown",
+      capabilityId: String(data.capabilityId ?? "unknown"),
+      name: String(data.name ?? "unrecorded invention"),
+      provider: String(data.provider ?? "unknown"),
+      model: String(data.model ?? "unknown"),
+      promptHash: String(data.promptHash ?? ""),
+      outputHash: String(data.outputHash ?? ""),
+      codeHash: String(resultData.codeHash ?? data.codeHash ?? ""),
+      rationale: String(data.rationale ?? ""),
+      inputTokens: Number(data.inputTokens ?? 0),
+      outputTokens: Number(data.outputTokens ?? 0),
+      latencyMs: Number(data.latencyMs ?? 0),
+      status: result?.type === "invention_validated" ? ("validated" as const) : ("failed" as const),
+      cases: Number(resultData.cases ?? 0),
+      output: String(resultData.output ?? data.error ?? ""),
+    };
+  });
+  const first = proposed[0]?.data ?? {};
+  return {
+    mode: "model",
+    provider: String(first.provider ?? "unknown"),
+    model: typeof first.model === "string" ? first.model : null,
+    calls: proposed.length,
+    failures: failed.length,
+    validated: validated.length,
+    invocations,
+    note: "A model authored a constrained pure function from public examples. The engine appended held-out tests, executed the program in a bounded workspace, and recorded the result. The model did not receive execution, publication, or external authority.",
+  };
+}
+
 function completeObjective(state: RuntimeState, agent: NousAgent, events: RuntimeEvent[]): void {
   const objective = activeObjective(agent);
   if (!objective || objective.status !== "active") return;
@@ -275,12 +345,173 @@ function discoverCapability(
   return true;
 }
 
+async function buildModelArtifact(
+  state: RuntimeState,
+  agent: NousAgent,
+  events: RuntimeEvent[],
+  executor: ArtifactExecutor,
+  capability: CapabilityDefinition,
+  task: InventionTask,
+  provider: InventionProvider,
+): Promise<boolean> {
+  const artifactId = `ART-${String(state.nextArtifact).padStart(4, "0")}`;
+  state.nextArtifact += 1;
+  const invocationId = `INV-${artifactId}`;
+  let proposal;
+  try {
+    proposal = await provider.invent({ tick: state.tick, agent, task });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "unknown invention error";
+    addEvent(
+      state,
+      events,
+      "invention_error",
+      `${agent.identity.name}'s ${provider.provider}/${provider.model} program author failed before producing an artifact.`,
+      agent.identity.id,
+      {
+        invocationId,
+        capabilityId: capability.id,
+        provider: provider.provider,
+        model: provider.model,
+        error: message.slice(0, 300),
+      },
+    );
+    remember(state, agent, "episodic", `An attempt to author ${task.name} failed: ${message.slice(0, 180)}`, 0.7);
+    completeObjective(state, agent, events);
+    return false;
+  }
+
+  const artifact = artifactFromProposal(proposal, task, agent, state.tick, artifactId);
+  state.counters.artifactsProposed += 1;
+  addEvent(
+    state,
+    events,
+    "invention_proposed",
+    `${agent.identity.name} authored ${artifact.name} from public examples; ${task.hiddenTests.length} held-out cases remain with the engine.`,
+    agent.identity.id,
+    {
+      invocationId,
+      artifactId,
+      capabilityId: capability.id,
+      name: artifact.name,
+      provider: proposal.provider,
+      model: proposal.model,
+      promptHash: proposal.promptHash,
+      outputHash: proposal.outputHash,
+      codeHash: artifact.codeHash,
+      rationale: proposal.rationale.slice(0, 600),
+      inputTokens: proposal.inputTokens,
+      outputTokens: proposal.outputTokens,
+      latencyMs: proposal.latencyMs,
+    },
+  );
+
+  artifact.result = await executor.validate(agent, artifact);
+  artifact.status = artifact.result.passed ? "validated" : "failed";
+  state.artifacts.push(artifact);
+  state.computeUsed += 2;
+
+  if (artifact.result.passed) {
+    state.counters.artifactsValidated += 1;
+    state.counters.capabilitiesValidated += 1;
+    capability.status = "validated";
+    capability.artifactId = artifact.id;
+    agent.artifactIds.push(artifact.id);
+    learnCapability(agent, capability.id);
+    agent.skills.computation = clamp(agent.skills.computation + 3, 0, 100);
+    agent.skills.experimentation = clamp(agent.skills.experimentation + 2, 0, 100);
+    agent.needs.purpose = clamp(agent.needs.purpose + 12, 0, 100);
+    remember(
+      state,
+      agent,
+      "procedural",
+      `Authored and validated ${artifact.name}; ${artifact.result.cases} public and held-out tests passed.`,
+      0.95,
+    );
+    updateBelief(
+      agent,
+      `${capability.name} can be authored from a specification and held-out tests.`,
+      0.92,
+      `Artifact ${artifact.id} passed ${artifact.result.cases} tests after model-authored code.`,
+      state.tick,
+    );
+    addEvent(
+      state,
+      events,
+      "invention_validated",
+      `${agent.identity.name}'s ${proposal.provider}/${proposal.model} invention passed ${artifact.result.cases} tests.`,
+      agent.identity.id,
+      {
+        invocationId,
+        artifactId,
+        capabilityId: capability.id,
+        cases: artifact.result.cases,
+        codeHash: artifact.codeHash,
+        output: artifact.result.output.slice(0, 500),
+      },
+    );
+    addEvent(
+      state,
+      events,
+      "artifact_validated",
+      `${artifact.name} is now a reusable capability authored by ${agent.identity.name}.`,
+      agent.identity.id,
+      {
+        artifactId,
+        capabilityId: capability.id,
+        cases: artifact.result.cases,
+        codeHash: artifact.codeHash,
+      },
+    );
+  } else {
+    state.counters.artifactsFailed += 1;
+    remember(state, agent, "episodic", `${artifact.name} failed held-out validation: ${artifact.result.output.slice(0, 180)}`, 0.8);
+    updateBelief(
+      agent,
+      `${capability.name} can be authored from a specification and held-out tests.`,
+      0.35,
+      `Artifact ${artifact.id} failed after model-authored code.`,
+      state.tick,
+    );
+    addEvent(
+      state,
+      events,
+      "invention_failed",
+      `${agent.identity.name}'s ${proposal.provider}/${proposal.model} invention failed validation.`,
+      agent.identity.id,
+      {
+        invocationId,
+        artifactId,
+        capabilityId: capability.id,
+        cases: artifact.result.cases,
+        codeHash: artifact.codeHash,
+        output: artifact.result.output.slice(0, 500),
+      },
+    );
+    addEvent(
+      state,
+      events,
+      "artifact_failed",
+      `${artifact.name} failed its held-out tests and was not published as a capability.`,
+      agent.identity.id,
+      {
+        artifactId,
+        capabilityId: capability.id,
+        output: artifact.result.output.slice(0, 240),
+      },
+    );
+  }
+  completeObjective(state, agent, events);
+  return artifact.result.passed;
+}
+
 async function buildArtifact(
   state: RuntimeState,
   agent: NousAgent,
   events: RuntimeEvent[],
   rng: Rng,
   executor: ArtifactExecutor,
+  invention?: InventionProvider,
 ): Promise<boolean> {
   const candidates = state.capabilities.filter(
     (capability) => capability.status === "discovered" && !capability.requiresLease,
@@ -296,6 +527,21 @@ async function buildArtifact(
   const capability = rng.pick(candidates);
   const task = SYNTHESIS_TASKS.find((candidate) => candidate.capabilityId === capability.id);
   if (!task) {
+    const inventionTask = INVENTION_TASKS.find((candidate) => candidate.capabilityId === capability.id);
+    if (inventionTask && invention) {
+      return buildModelArtifact(state, agent, events, executor, capability, inventionTask, invention);
+    }
+    if (inventionTask && !invention) {
+      addEvent(
+        state,
+        events,
+        "resource_allocated",
+        `${agent.identity.name} found ${capability.name} but no program author was attached; the capability remains undiscovered in practice.`,
+        agent.identity.id,
+      );
+      completeObjective(state, agent, events);
+      return false;
+    }
     return discoverCapability(state, agent, events, rng);
   }
 
@@ -539,6 +785,7 @@ export async function stepRuntime(
   state: RuntimeState,
   executor: ArtifactExecutor,
   cognition?: CognitionProvider,
+  invention?: InventionProvider,
 ): Promise<RuntimeStep> {
   const events: RuntimeEvent[] = [];
   if (state.ended) return { state, events };
@@ -622,7 +869,7 @@ export async function stepRuntime(
         discoverCapability(state, agent, events, rng);
         break;
       case "build":
-        await buildArtifact(state, agent, events, rng, executor);
+        await buildArtifact(state, agent, events, rng, executor, invention);
         break;
       case "experiment":
         experimentOnArtifact(state, agent, events, rng);
@@ -660,12 +907,13 @@ export async function runRuntime(
   overrides: Partial<RuntimeConfig>,
   executor: ArtifactExecutor,
   cognition?: CognitionProvider,
+  invention?: InventionProvider,
 ): Promise<RuntimeStep> {
   const started = startRuntime(overrides);
   const events = [...started.events];
   let state = started.state;
   while (!state.ended) {
-    const step = await stepRuntime(state, executor, cognition);
+    const step = await stepRuntime(state, executor, cognition, invention);
     state = step.state;
     events.push(...step.events);
   }
@@ -785,6 +1033,7 @@ export function buildRuntimeExperiment(
       outputCapBytes: 16_384,
     },
     model,
+    invention: buildInventionEvidence(events),
     boundaries: {
       externalActions: 0,
       externalAttempts: state.counters.externalAttempts,

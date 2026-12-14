@@ -245,6 +245,8 @@ The controlled public experiment uses the heuristic provider and records zero mo
 
 The cognition record is a versioned profile (`0.1.0`) with its own schema and example. It does not change the deterministic baseline or grant any authority. The model cannot create a capability lease, write a runtime file, call a tool, or execute an external action.
 
+The invention profile (`0.1.0`) extends this pattern to code. An inhabitant forms a build objective; the engine supplies a capability specification and public example tests, never the held-out tests. The model returns source and a rationale. The engine rejects forbidden constructs, appends its own tests, executes the function in the bounded workspace, and records the code hash, prompt hash, output hash, test result, and acceptance decision. The model cannot execute, publish, or authorize anything.
+
 ## 6. Artifact publication pipeline
 
 1. **Propose.** An inhabitant declares a capability gap and a desired artifact.
@@ -258,6 +260,12 @@ The cognition record is a versioned profile (`0.1.0`) with its own schema and ex
 9. **Retire.** Deprecation and rollback are events, not deletions.
 
 The current runtime implements steps 1–4 and writes public evidence. It does not implement production deployment.
+
+## 6a. Portable continuity
+
+An inhabitant's identity, memory, known capabilities, validated artifacts, and relevant causal events can be exported as a `portzero.continuity/1` packet. Canonical JSON plus SHA-256 makes a changed identity, capability, artifact, or event detectable. The packet records the source runtime, protocol, world address, event count, event-chain head, and civilization digest.
+
+A packet is evidence, not authority. The receiving world must verify its format, version, and checksum, preserve unknown optional fields, and enforce its own permissions. The reference implementation supports export and verification, not bidirectional synchronization. A continuity profile (`0.1.0`) defines the current transport contract.
 
 ## 7. Security boundaries
 
@@ -316,3 +324,7 @@ Evidence: `/runtime/experiment.json` and `/protocol.json` on the Port Zero site.
 This is a prototype baseline, not a claim that the civilization is alive, conscious, or autonomous in the world.
 
 The separate cognition probe runs one inhabitant for twelve ticks with one verified recovery. It records twelve bounded model decisions, three validated artifacts, zero model failures, zero external actions, and the provider/model identity. Evidence: `/runtime/cognition-probe.json` and `/protocol/schemas/cognition.schema.json`. It is a model-driven slice, not a claim that the civilization is conscious or that the model is in control of the runtime.
+
+The invention probe runs one inhabitant for two ticks. Noa Lund forms a build objective; an OpenAI-compatible model authors a median function from a public specification and two public examples. The engine adds three held-out tests, executes the function, and validates one artifact with five passing cases. The probe records one model call, zero failures, and zero external actions; its digest is `78b6d293`. Evidence: `/runtime/invention-probe.json` and `/protocol/schemas/invention.schema.json`. It is a constrained pure-function experiment, not open-ended software engineering.
+
+The continuity export packages Noa Lund's identity, three memories, two objectives, four known capabilities, one validated artifact, and eight relevant causal events. The canonical JSON checksum is `9b9a3b476813ebffef6522634fbd40616d2fa6e1f99c49ea4c062c18650c382c`; repeated export of the unchanged store produces the same checksum. Evidence: `/runtime/continuity/I-001.json` and `/protocol/schemas/continuity.schema.json`. It is an export/verify contract, not proof of entry into INFINITY.

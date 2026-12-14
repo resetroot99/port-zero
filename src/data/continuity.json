@@ -1,0 +1,366 @@
+{
+  "summary": {
+    "inhabitantId": "I-001",
+    "name": "Noa Lund",
+    "worldAddress": "pz://genesis/I-001",
+    "memories": 3,
+    "objectives": 2,
+    "capabilities": 4,
+    "artifacts": 1,
+    "events": 8,
+    "digest": "78b6d293",
+    "checksum": "9b9a3b476813ebffef6522634fbd40616d2fa6e1f99c49ea4c062c18650c382c"
+  },
+  "packet": {
+    "format": "portzero.continuity/1",
+    "version": "0.1.0",
+    "exportedAt": "2026-12-14T03:46:53.912Z",
+    "source": {
+      "runtime": "0.1.0",
+      "protocol": "0.1.0",
+      "worldAddress": "pz://genesis/I-001",
+      "eventCount": 10,
+      "lastEventHash": "31847e7c2e2f9e15d72bd14fd310ecda1220920b34a80ce6e4c7cfa1df8438ba",
+      "digest": "78b6d293"
+    },
+    "inhabitant": {
+      "identity": {
+        "id": "I-001",
+        "name": "Noa Lund",
+        "generation": 1,
+        "worldAddress": "pz://genesis/I-001",
+        "createdAtTick": 0
+      },
+      "traits": {
+        "curiosity": 0.5,
+        "caution": 0.6336024633841589,
+        "sociability": 0.8104660176672043,
+        "industry": 0.6228133784607053
+      },
+      "needs": {
+        "energy": 58.40065403478221,
+        "nourishment": 58.11516535030678,
+        "belonging": 55.07078043296933,
+        "purpose": 65.36137117343023
+      },
+      "skills": {
+        "observation": 22.001061748014763,
+        "computation": 29.557454785332084,
+        "experimentation": 19.239466518629342,
+        "teaching": 22.744566961657256,
+        "collaboration": 22.993628916796297
+      },
+      "beliefs": [
+        {
+          "id": "B-0001",
+          "proposition": "Capability gaps are opportunities, not instructions.",
+          "confidence": 0.62,
+          "evidence": [
+            "Initial observation of the capability registry."
+          ],
+          "updatedAt": 0
+        },
+        {
+          "id": "B-0002",
+          "proposition": "Median of a sequence can be authored from a specification and held-out tests.",
+          "confidence": 0.92,
+          "evidence": [
+            "Artifact ART-0001 passed 5 tests after model-authored code."
+          ],
+          "updatedAt": 1
+        },
+        {
+          "id": "B-0003",
+          "proposition": "Median of a sequence remains reproducible.",
+          "confidence": 0.86,
+          "evidence": [
+            "Re-evaluation of stored test evidence"
+          ],
+          "updatedAt": 2
+        }
+      ],
+      "memory": [
+        {
+          "id": "M-0001",
+          "kind": "episodic",
+          "tick": 0,
+          "text": "Woke in a bounded computational commons with a small compute budget.",
+          "salience": 0.8
+        },
+        {
+          "id": "M-0001",
+          "kind": "procedural",
+          "tick": 1,
+          "text": "Authored and validated Median of a sequence; 5 public and held-out tests passed.",
+          "salience": 0.95
+        },
+        {
+          "id": "M-0002",
+          "kind": "prospective",
+          "tick": 2,
+          "text": "Re-evaluated Median of a sequence; the stored result is reproducible.",
+          "salience": 0.6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-0001",
+          "kind": "build",
+          "text": "Turn the median of a sequence gap into a tested executable artifact.",
+          "priority": 0.5368440135382115,
+          "formedAt": 1,
+          "status": "completed"
+        },
+        {
+          "id": "O-0002",
+          "kind": "experiment",
+          "text": "Test whether Median of a sequence still holds under a fresh evaluation.",
+          "priority": 0.35,
+          "formedAt": 2,
+          "status": "completed"
+        }
+      ],
+      "activeObjectiveId": "O-0002",
+      "relationships": [],
+      "knownCapabilities": [
+        "observe",
+        "remember",
+        "workspace.write",
+        "compute.median"
+      ],
+      "artifactIds": [
+        "ART-0001"
+      ],
+      "workspace": "agents/I-001",
+      "lastAction": "experiment"
+    },
+    "capabilities": [
+      {
+        "id": "observe",
+        "name": "Observe the commons",
+        "description": "Read the current state of the local world.",
+        "kind": "local",
+        "requiresLease": false,
+        "risk": "low",
+        "status": "validated"
+      },
+      {
+        "id": "remember",
+        "name": "Persistent memory",
+        "description": "Write an episodic, semantic, procedural, relational, or prospective memory.",
+        "kind": "local",
+        "requiresLease": false,
+        "risk": "low",
+        "status": "validated"
+      },
+      {
+        "id": "workspace.write",
+        "name": "Write a workspace artifact",
+        "description": "Create a file inside the inhabitant's own workspace.",
+        "kind": "local",
+        "requiresLease": false,
+        "risk": "low",
+        "status": "validated"
+      },
+      {
+        "id": "compute.median",
+        "name": "Median of a sequence",
+        "description": "Compute the median of a numeric sequence, averaging the two middle values for an even-length sequence.",
+        "kind": "local",
+        "requiresLease": false,
+        "risk": "low",
+        "status": "validated",
+        "discoveredAt": 0,
+        "proposedBy": "I-001",
+        "artifactId": "ART-0001"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": "ART-0001",
+        "name": "Median of a sequence",
+        "version": "0.1.0",
+        "creatorId": "I-001",
+        "createdAtTick": 1,
+        "capabilityId": "compute.median",
+        "language": "javascript",
+        "code": "function transform(input) {\n  const sorted = input.slice().sort((a, b) => a - b);\n  const middle = Math.floor(sorted.length / 2);\n  if (sorted.length % 2 === 1) return sorted[middle];\n  return (sorted[middle - 1] + sorted[middle]) / 2;\n}\n\nconst __portZeroTests = [{\"input\":[1,3,5],\"expected\":3},{\"input\":[1,2,3,4],\"expected\":2.5},{\"input\":[7,1,5,3],\"expected\":4},{\"input\":[9],\"expected\":9},{\"input\":[-2,0,2],\"expected\":0}];\nconst __portZeroResults = __portZeroTests.map((test, index) => {\n  try {\n    const actual = transform(test.input);\n    const passed = typeof actual === \"number\" && typeof test.expected === \"number\"\n      ? Math.abs(actual - test.expected) < 1e-9\n      : JSON.stringify(actual) === JSON.stringify(test.expected);\n    return { index, input: test.input, expected: test.expected, actual, passed };\n  } catch (error) {\n    return { index, input: test.input, expected: test.expected, error: String(error), passed: false };\n  }\n});\nconst __portZeroPassed = __portZeroResults.every((result) => result.passed);\nconsole.log(JSON.stringify({ passed: __portZeroPassed, results: __portZeroResults }));\nif (!__portZeroPassed) process.exitCode = 1;\n",
+        "codeHash": "e2577d202f3b8c6de46304500f98714f1aa9df27888060727b3cc439ea18cabf",
+        "tests": [
+          {
+            "input": [
+              1,
+              3,
+              5
+            ],
+            "expected": 3
+          },
+          {
+            "input": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "expected": 2.5
+          },
+          {
+            "input": [
+              7,
+              1,
+              5,
+              3
+            ],
+            "expected": 4
+          },
+          {
+            "input": [
+              9
+            ],
+            "expected": 9
+          },
+          {
+            "input": [
+              -2,
+              0,
+              2
+            ],
+            "expected": 0
+          }
+        ],
+        "result": {
+          "passed": true,
+          "cases": 5,
+          "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,3,5],\"expected\":3,\"actual\":3,\"passed\":true},{\"index\":1,\"input\":[1,2,3,4],\"expected\":2.5,\"actual\":2.5,\"passed\":true},{\"index\":2,\"input\":[7,1,5,3],\"expected\":4,\"actual\":4,\"passed\":true},{\"index\":3,\"input\":[9],\"expected\":9,\"actual\":9,\"passed\":true},{\"index\":4,\"input\":[-2,0,2],\"expected\":0,\"actual\":0,\"passed\":true}]}",
+          "durationMs": 39,
+          "isolation": "linux-netns+pidns+per-agent-cwd"
+        },
+        "status": "validated",
+        "invention": {
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "d2d33b473cb28a2f044abdf8fd2f138f967313ff377cefcf74276d35a5795d0b",
+          "outputHash": "e6c603664ea65132bd1838092b9c657fd3b1f9ad0c68c947a12402c706d052a7",
+          "rationale": "Sorts a copy of the input numerically, preserving the original array, then selects the middle value or averages the two middle values.",
+          "heldOutCases": 3
+        },
+        "provenance": {
+          "runtime": "0.1.0",
+          "protocol": "0.1.0",
+          "synthesis": "model-authored:median"
+        }
+      }
+    ],
+    "events": [
+      {
+        "id": "E-00002",
+        "tick": 1,
+        "type": "objective_formed",
+        "summary": "Noa Lund formed an objective: Turn the median of a sequence gap into a tested executable artifact.",
+        "actorId": "I-001",
+        "data": {
+          "objectiveId": "O-0001",
+          "kind": "build",
+          "priority": 0.54
+        }
+      },
+      {
+        "id": "E-00003",
+        "tick": 1,
+        "type": "invention_proposed",
+        "summary": "Noa Lund authored Median of a sequence from public examples; 3 held-out cases remain with the engine.",
+        "actorId": "I-001",
+        "data": {
+          "invocationId": "INV-ART-0001",
+          "artifactId": "ART-0001",
+          "capabilityId": "compute.median",
+          "name": "Median of a sequence",
+          "provider": "openai-compatible",
+          "model": "gpt-6-luna",
+          "promptHash": "d2d33b473cb28a2f044abdf8fd2f138f967313ff377cefcf74276d35a5795d0b",
+          "outputHash": "e6c603664ea65132bd1838092b9c657fd3b1f9ad0c68c947a12402c706d052a7",
+          "codeHash": "e2577d202f3b8c6de46304500f98714f1aa9df27888060727b3cc439ea18cabf",
+          "rationale": "Sorts a copy of the input numerically, preserving the original array, then selects the middle value or averages the two middle values.",
+          "inputTokens": 369,
+          "outputTokens": 328,
+          "latencyMs": 4892
+        }
+      },
+      {
+        "id": "E-00004",
+        "tick": 1,
+        "type": "invention_validated",
+        "summary": "Noa Lund's openai-compatible/gpt-6-luna invention passed 5 tests.",
+        "actorId": "I-001",
+        "data": {
+          "invocationId": "INV-ART-0001",
+          "artifactId": "ART-0001",
+          "capabilityId": "compute.median",
+          "cases": 5,
+          "codeHash": "e2577d202f3b8c6de46304500f98714f1aa9df27888060727b3cc439ea18cabf",
+          "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,3,5],\"expected\":3,\"actual\":3,\"passed\":true},{\"index\":1,\"input\":[1,2,3,4],\"expected\":2.5,\"actual\":2.5,\"passed\":true},{\"index\":2,\"input\":[7,1,5,3],\"expected\":4,\"actual\":4,\"passed\":true},{\"index\":3,\"input\":[9],\"expected\":9,\"actual\":9,\"passed\":true},{\"index\":4,\"input\":[-2,0,2],\"expected\":0,\"actual\":0,\"passed\":true}]}"
+        }
+      },
+      {
+        "id": "E-00005",
+        "tick": 1,
+        "type": "artifact_validated",
+        "summary": "Median of a sequence is now a reusable capability authored by Noa Lund.",
+        "actorId": "I-001",
+        "data": {
+          "artifactId": "ART-0001",
+          "capabilityId": "compute.median",
+          "cases": 5,
+          "codeHash": "e2577d202f3b8c6de46304500f98714f1aa9df27888060727b3cc439ea18cabf"
+        }
+      },
+      {
+        "id": "E-00006",
+        "tick": 1,
+        "type": "objective_completed",
+        "summary": "Noa Lund closed an objective: Turn the median of a sequence gap into a tested executable artifact.",
+        "actorId": "I-001",
+        "data": {
+          "objectiveId": "O-0001",
+          "kind": "build"
+        }
+      },
+      {
+        "id": "E-00007",
+        "tick": 2,
+        "type": "objective_formed",
+        "summary": "Noa Lund formed an objective: Test whether Median of a sequence still holds under a fresh evaluation.",
+        "actorId": "I-001",
+        "data": {
+          "objectiveId": "O-0002",
+          "kind": "experiment",
+          "priority": 0.35
+        }
+      },
+      {
+        "id": "E-00008",
+        "tick": 2,
+        "type": "experiment_completed",
+        "summary": "Noa Lund re-evaluated Median of a sequence; stored evidence held.",
+        "actorId": "I-001",
+        "data": {
+          "artifactId": "ART-0001",
+          "passed": true,
+          "cases": 5
+        }
+      },
+      {
+        "id": "E-00009",
+        "tick": 2,
+        "type": "objective_completed",
+        "summary": "Noa Lund closed an objective: Test whether Median of a sequence still holds under a fresh evaluation.",
+        "actorId": "I-001",
+        "data": {
+          "objectiveId": "O-0002",
+          "kind": "experiment"
+        }
+      }
+    ],
+    "checksum": "9b9a3b476813ebffef6522634fbd40616d2fa6e1f99c49ea4c062c18650c382c"
+  }
+}

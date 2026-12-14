@@ -4,12 +4,17 @@ import { resolve } from "node:path";
 import Ajv from "ajv";
 import { describe, expect, it } from "vitest";
 import cognitionData from "@/data/cognition.json";
+import continuityData from "@/data/continuity.json";
+import inventionData from "@/data/invention.json";
 import runtimeData from "@/data/runtime.json";
 import type { RuntimeExperiment } from "./types";
 import { buildProtocolManifest, EXAMPLE_FILES, SCHEMA_FILES } from "./protocol";
+import { verifyContinuityPacket, type ContinuityPacket } from "./continuity";
 
 const experiment = runtimeData as unknown as RuntimeExperiment;
 const cognition = cognitionData as unknown as RuntimeExperiment;
+const invention = inventionData as unknown as RuntimeExperiment;
+const continuity = continuityData.packet as unknown as ContinuityPacket;
 const schemaDir = resolve(process.cwd(), "protocol/schemas");
 const exampleDir = resolve(process.cwd(), "protocol/examples");
 const ajv = new Ajv({ allErrors: true, strict: false });
@@ -31,8 +36,8 @@ function validate(file: string, value: unknown): boolean {
 
 describe("Shared Reality Protocol schemas", () => {
   it("compiles every schema and validates every example", () => {
-    expect(SCHEMA_FILES.length).toBe(9);
-    expect(EXAMPLE_FILES.length).toBe(8);
+    expect(SCHEMA_FILES.length).toBe(11);
+    expect(EXAMPLE_FILES.length).toBe(10);
     for (const file of EXAMPLE_FILES) {
       const example = JSON.parse(readFileSync(resolve(exampleDir, file), "utf8")) as unknown;
       const schema = file.replace(".json", ".schema.json");
@@ -45,6 +50,8 @@ describe("Shared Reality Protocol schemas", () => {
     expect(validate("shared-reality.schema.json", manifest)).toBe(true);
     expect(manifest.status).toBe("proposed-for-review");
     expect(manifest.profiles.cognition).toBe("0.1.0");
+    expect(manifest.profiles.invention).toBe("0.1.0");
+    expect(manifest.profiles.continuity).toBe("0.1.0");
     expect(manifest.schemas).toHaveLength(SCHEMA_FILES.length);
     expect(manifest.examples).toHaveLength(EXAMPLE_FILES.length);
     expect(manifest.compatibility.tests).toBe(4);
@@ -73,6 +80,29 @@ describe("Shared Reality Protocol schemas", () => {
     for (const event of cognition.events) {
       expect(validate("event.schema.json", event)).toBe(true);
     }
+    expect(invention.invention.mode).toBe("model");
+    expect(invention.invention.validated).toBeGreaterThanOrEqual(1);
+    expect(invention.invention.failures).toBe(0);
+    for (const invocation of invention.invention.invocations) {
+      expect(validate("invention.schema.json", invocation)).toBe(true);
+    }
+    for (const artifact of invention.artifacts) {
+      expect(validate("artifact.schema.json", artifact)).toBe(true);
+      const hash = createHash("sha256").update(artifact.code).digest("hex");
+      expect(hash).toBe(artifact.codeHash);
+    }
+    for (const event of invention.events) {
+      expect(validate("event.schema.json", event)).toBe(true);
+    }
+    expect(validate("continuity.schema.json", continuity)).toBe(true);
+    expect(verifyContinuityPacket(continuity).ok).toBe(true);
+    const continuityExample = JSON.parse(
+      readFileSync(resolve(exampleDir, "continuity.json"), "utf8"),
+    ) as ContinuityPacket;
+    expect(continuityExample.checksum).toBe(continuity.checksum);
+    expect(continuity.inhabitant.identity.id).toBe("I-001");
+    expect(continuity.artifacts.some((artifact) => artifact.capabilityId === "compute.median")).toBe(true);
+    expect(continuity.capabilities.some((capability) => capability.id === "compute.median")).toBe(true);
   });
 
   it("keeps the external-action boundary closed", () => {
@@ -80,10 +110,14 @@ describe("Shared Reality Protocol schemas", () => {
     expect(experiment.boundaries.externalAuthorized).toBe(0);
     expect(experiment.boundaries.activeLeases).toBe(0);
     expect(experiment.model.modelCalls).toBe(0);
+    expect(experiment.invention.mode).toBe("none");
+    expect(experiment.invention.calls).toBe(0);
     expect(experiment.persistence.integrity).toBe("verified");
     expect(experiment.persistence.restarts).toBeGreaterThanOrEqual(2);
     expect(experiment.persistence.recoveries).toBeGreaterThanOrEqual(2);
     expect(experiment.summary.artifactsValidated).toBeGreaterThanOrEqual(1);
     expect(experiment.summary.digest).toMatch(/^[0-9a-f]{8}$/);
+    expect(invention.boundaries.externalActions).toBe(0);
+    expect(invention.boundaries.externalAuthorized).toBe(0);
   });
 });

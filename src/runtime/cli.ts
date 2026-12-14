@@ -1,18 +1,33 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import {
+  buildContinuityPacket,
+  continuitySummary,
+  verifyContinuityPacket,
+  type ContinuityPacket,
+} from "./continuity";
 import { runCognitionProbe } from "./cognition-probe";
 import { startRuntime, stepRuntime, summarizeRuntime } from "./engine";
 import { runControlledExperiment } from "./experiment";
+import { runInventionProbe } from "./invention-probe";
 import { WorkspaceExecutor } from "./prometheus";
 import { RuntimeScheduler } from "./scheduler";
 import { RuntimeStore } from "./store";
 import type { RuntimeEvent, RuntimeState } from "./types";
 
+const cliArgs = process.argv.slice(2).filter((argument) => argument !== "--");
+
 function numberArg(name: string, fallback: number): number {
-  const index = process.argv.indexOf(`--${name}`);
+  const index = cliArgs.indexOf(`--${name}`);
   if (index === -1) return fallback;
-  const parsed = Number.parseInt(process.argv[index + 1] ?? "", 10);
+  const parsed = Number.parseInt(cliArgs[index + 1] ?? "", 10);
   if (!Number.isFinite(parsed)) throw new Error(`--${name} requires an integer`);
   return parsed;
+}
+
+function stringArg(name: string, fallback: string): string {
+  const index = cliArgs.indexOf(`--${name}`);
+  return index === -1 ? fallback : cliArgs[index + 1] ?? fallback;
 }
 
 function printSummary(state: RuntimeState): void {
@@ -33,9 +48,9 @@ function printSummary(state: RuntimeState): void {
 }
 
 async function main(): Promise<void> {
-  const command = process.argv[2] ?? "status";
-  const rootIndex = process.argv.indexOf("--root");
-  const root = resolve(rootIndex === -1 ? ".portzero-runtime" : process.argv[rootIndex + 1] ?? ".portzero-runtime");
+  const command = cliArgs[0] ?? "status";
+  const rootIndex = cliArgs.indexOf("--root");
+  const root = resolve(rootIndex === -1 ? ".portzero-runtime" : cliArgs[rootIndex + 1] ?? ".portzero-runtime");
   const workspaceRoot = resolve(root, "workspaces");
   const executor = new WorkspaceExecutor(workspaceRoot);
   const store = new RuntimeStore(root);
@@ -71,6 +86,52 @@ async function main(): Promise<void> {
     console.log(`  isolation:        ${result.experiment.isolation.mode}`);
     console.log(`  persistence:      ${result.experiment.persistence.snapshots} snapshots, ${result.experiment.persistence.recoveries} recoveries`);
     return;
+  }
+
+  if (command === "invention") {
+    const result = await runInventionProbe({
+      root: resolve(".portzero-runtime-invention"),
+      seed: numberArg("seed", 11),
+      ticks: numberArg("ticks", 2),
+    });
+    console.log("Model-authored invention probe complete");
+    printSummary(result.state);
+    console.log(`  model author:     ${result.experiment.invention.provider}/${result.experiment.invention.model}`);
+    console.log(`  invention calls:  ${result.experiment.invention.calls}`);
+    console.log(`  validated:        ${result.experiment.invention.validated}`);
+    console.log(`  failures:         ${result.experiment.invention.failures}`);
+    console.log(`  evidence:         public/runtime/invention-probe.json`);
+    console.log(`  page record:      src/data/invention.json`);
+    console.log(`  persistence:      ${result.experiment.persistence.snapshots} snapshots`);
+    return;
+  }
+
+  if (command === "continuity") {
+    const action = cliArgs[1] ?? "summary";
+    const agentId = stringArg("agent", "I-001");
+    const evidencePath = resolve("public/runtime/continuity", `${agentId}.json`);
+    if (action === "export") {
+      const state = store.load();
+      const packet = buildContinuityPacket(state, store.events(), agentId);
+      const summary = continuitySummary(packet);
+      mkdirSync(resolve("public/runtime/continuity"), { recursive: true });
+      writeFileSync(evidencePath, `${JSON.stringify(packet, null, 2)}\n`);
+      writeFileSync(resolve("src/data/continuity.json"), `${JSON.stringify({ summary, packet }, null, 2)}\n`);
+      console.log("Continuity packet exported");
+      console.log(JSON.stringify(summary, null, 2));
+      console.log(`  evidence:         public/runtime/continuity/${agentId}.json`);
+      console.log(`  page record:      src/data/continuity.json`);
+      return;
+    }
+    if (action === "verify") {
+      const file = resolve(stringArg("file", evidencePath));
+      const packet = JSON.parse(readFileSync(file, "utf8")) as ContinuityPacket;
+      const result = verifyContinuityPacket(packet);
+      console.log(JSON.stringify({ file, ...result }, null, 2));
+      if (!result.ok) process.exitCode = 1;
+      return;
+    }
+    throw new Error("continuity action must be export or verify");
   }
 
   if (command === "segment") {
@@ -158,7 +219,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log(`Usage: pnpm runtime <init|run|serve|status|recover|experiment|cognition> [--seed N] [--ticks N] [--population N] [--interval MS]`);
+  console.log(`Usage: pnpm runtime <init|run|serve|status|recover|experiment|cognition|invention|continuity> [--seed N] [--ticks N] [--population N] [--interval MS]`);
 }
 
 main().catch((error: unknown) => {

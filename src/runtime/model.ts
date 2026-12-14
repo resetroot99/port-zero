@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import type {
   CognitionChoice,
   CognitionDecision,
@@ -7,6 +6,10 @@ import type {
   NousAgent,
   ObjectiveKind,
 } from "./types";
+import {
+  OpenAICompatibleChat,
+  type OpenAICompatibleChatOptions,
+} from "./openai-chat";
 
 const OBJECTIVE_LABELS: Record<ObjectiveKind, string> = {
   secure_resources: "Restore energy and nourishment before continuing.",
@@ -25,38 +28,12 @@ const DEFAULT_SYSTEM = [
   "Return only the JSON object required by the response schema.",
 ].join(" ");
 
-const DECISION_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["objective", "reason", "confidence"],
-  properties: {
-    objective: { type: "string", enum: [] as string[] },
-    reason: { type: "string", minLength: 1, maxLength: 240 },
-    confidence: { type: "number", minimum: 0, maximum: 1 },
-  },
-} as const;
+export type OpenAICompatibleCognitionOptions = OpenAICompatibleChatOptions;
 
-export interface OpenAICompatibleCognitionOptions {
-  baseUrl: string;
-  apiKey?: string;
-  model: string;
-  provider?: string;
-  timeoutMs?: number;
-  maxOutputTokens?: number;
-  maxResponseBytes?: number;
-  maxContentChars?: number;
-  reasoningEffort?: string;
-  fetchImpl?: typeof fetch;
-}
-
-interface ChatCompletionResponse {
-  choices?: { message?: { content?: unknown } }[];
-  usage?: { prompt_tokens?: number; completion_tokens?: number };
-  error?: { message?: unknown };
-}
-
-function sha256(value: string): string {
-  return createHash("sha256").update(value).digest("hex");
+interface DecisionValue {
+  objective: ObjectiveKind;
+  reason: string;
+  confidence: number;
 }
 
 function round3(value: number): number {
@@ -92,18 +69,21 @@ function compactAgent(agent: NousAgent) {
 function buildPrompt(input: CognitionInput): {
   system: string;
   user: string;
-  schema: typeof DECISION_SCHEMA;
+  schema: Record<string, unknown>;
 } {
   const schema = {
-    ...DECISION_SCHEMA,
+    type: "object",
+    additionalProperties: false,
+    required: ["objective", "reason", "confidence"],
     properties: {
-      ...DECISION_SCHEMA.properties,
       objective: {
-        ...DECISION_SCHEMA.properties.objective,
+        type: "string",
         enum: input.choices.map((choice) => choice.objective),
       },
+      reason: { type: "string", minLength: 1, maxLength: 240 },
+      confidence: { type: "number", minimum: 0, maximum: 1 },
     },
-  } as typeof DECISION_SCHEMA;
+  };
   const user = JSON.stringify({
     protocol: "portzero.cognition/1",
     tick: input.tick,
@@ -123,10 +103,7 @@ function buildPrompt(input: CognitionInput): {
   return { system: DEFAULT_SYSTEM, user, schema };
 }
 
-function validateDecision(
-  value: unknown,
-  choices: CognitionChoice[],
-): { objective: ObjectiveKind; reason: string; confidence: number } {
+function validateDecision(value: unknown, choices: CognitionChoice[]): DecisionValue {
   if (!value || typeof value !== "object") throw new Error("Model output is not a JSON object.");
   const output = value as Record<string, unknown>;
   if (typeof output.objective !== "string" || !choices.some((choice) => choice.objective === output.objective)) {
@@ -145,11 +122,6 @@ function validateDecision(
   };
 }
 
-function sanitize(value: string, secret: string): string {
-  const redacted = secret ? value.split(secret).join("[redacted]") : value;
-  return redacted.replace(/\s+/g, " ").trim().slice(0, 300);
-}
-
 /**
  * A model-independent runtime can attach any provider that speaks the
  * OpenAI-compatible chat-completions shape. This adapter has no tools, no
@@ -160,110 +132,40 @@ function sanitize(value: string, secret: string): string {
 export class OpenAICompatibleCognition implements CognitionProvider {
   readonly provider: string;
   readonly model: string;
-  private readonly endpoint: string;
-  private readonly apiKey: string;
-  private readonly timeoutMs: number;
-  private readonly maxOutputTokens: number;
-  private readonly maxResponseBytes: number;
-  private readonly maxContentChars: number;
-  private readonly reasoningEffort: string;
-  private readonly fetchImpl: typeof fetch;
+  private readonly chat: OpenAICompatibleChat;
 
   constructor(options: OpenAICompatibleCognitionOptions) {
-    if (!options.baseUrl.trim()) throw new Error("Model base URL is required.");
-    if (!options.model.trim()) throw new Error("Model ID is required.");
-    const base = options.baseUrl.replace(/\/+$/, "");
-    this.endpoint = base.endsWith("/chat/completions") ? base : `${base}/chat/completions`;
-    this.apiKey = options.apiKey ?? "";
-    this.provider = options.provider ?? "openai-compatible";
-    this.model = options.model;
-    this.timeoutMs = options.timeoutMs ?? 30_000;
-    this.maxOutputTokens = options.maxOutputTokens ?? 800;
-    this.maxResponseBytes = options.maxResponseBytes ?? 65_536;
-    this.maxContentChars = options.maxContentChars ?? 4_096;
-    this.reasoningEffort = options.reasoningEffort ?? "low";
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.chat = new OpenAICompatibleChat(options);
+    this.provider = this.chat.provider;
+    this.model = this.chat.model;
   }
 
   async decide(input: CognitionInput): Promise<CognitionDecision> {
     if (input.choices.length === 0) throw new Error("No objective choices are available.");
     const { system, user, schema } = buildPrompt(input);
-    const body = {
-      model: this.model,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "portzero_objective",
-          strict: true,
-          schema,
-        },
-      },
-      max_completion_tokens: this.maxOutputTokens,
-      reasoning: { effort: this.reasoningEffort },
-    };
-    const promptHash = sha256(`${system}\n${user}`);
-    const started = Date.now();
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const result = await this.chat.complete({
+      schemaName: "portzero_objective",
+      schema,
+      system,
+      user,
+    });
+    let value: unknown;
     try {
-      const response = await this.fetchImpl(this.endpoint, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          ...(this.apiKey ? { authorization: `Bearer ${this.apiKey}` } : {}),
-          "user-agent": "PortZero-Cognition/0.1",
-        },
-        body: JSON.stringify(body),
-        signal: controller.signal,
-      });
-      const raw = await response.text();
-      if (raw.length > this.maxResponseBytes) throw new Error("Model response exceeded the byte cap.");
-      if (!response.ok) {
-        throw new Error(`Model provider returned HTTP ${response.status}: ${sanitize(raw, this.apiKey)}`);
-      }
-      let parsed: ChatCompletionResponse;
-      try {
-        parsed = JSON.parse(raw) as ChatCompletionResponse;
-      } catch {
-        throw new Error("Model provider returned non-JSON output.");
-      }
-      if (parsed.error) {
-        throw new Error(`Model provider error: ${sanitize(String(parsed.error.message ?? "unknown error"), this.apiKey)}`);
-      }
-      const content = parsed.choices?.[0]?.message?.content;
-      if (typeof content !== "string" || content.trim().length === 0) {
-        throw new Error("Model response contained no text decision.");
-      }
-      if (content.length > this.maxContentChars) throw new Error("Model decision exceeded the content cap.");
-      let value: unknown;
-      try {
-        value = JSON.parse(content);
-      } catch {
-        throw new Error("Model decision was not valid JSON.");
-      }
-      const decision = validateDecision(value, input.choices);
-      return {
-        ...decision,
-        provider: this.provider,
-        model: this.model,
-        promptHash,
-        outputHash: sha256(content),
-        inputTokens: parsed.usage?.prompt_tokens ?? 0,
-        outputTokens: parsed.usage?.completion_tokens ?? 0,
-        latencyMs: Math.max(0, Date.now() - started),
-      };
-    } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") {
-        throw new Error(`Model request exceeded the ${this.timeoutMs} ms deadline.`);
-      }
-      throw error;
-    } finally {
-      clearTimeout(timer);
+      value = JSON.parse(result.content);
+    } catch {
+      throw new Error("Model decision was not valid JSON.");
     }
+    const decision = validateDecision(value, input.choices);
+    return {
+      ...decision,
+      provider: this.provider,
+      model: this.model,
+      promptHash: result.promptHash,
+      outputHash: result.outputHash,
+      inputTokens: result.inputTokens,
+      outputTokens: result.outputTokens,
+      latencyMs: result.latencyMs,
+    };
   }
 }
 
@@ -272,13 +174,13 @@ export class OpenAICompatibleCognition implements CognitionProvider {
  * import a provider SDK and does not care whether the endpoint is Manus,
  * OpenAI, a local vLLM server, or another compatible implementation.
  */
-export function cognitionFromEnv(env: NodeJS.ProcessEnv = process.env): OpenAICompatibleCognition {
+export function modelOptionsFromEnv(env: NodeJS.ProcessEnv = process.env): OpenAICompatibleChatOptions {
   const baseUrl = env.PORTZERO_MODEL_BASE_URL ?? env.OPENAI_API_BASE;
   const apiKey = env.PORTZERO_MODEL_API_KEY ?? env.OPENAI_API_KEY ?? "";
   const model = env.PORTZERO_MODEL_ID;
-  if (!baseUrl) throw new Error("Set PORTZERO_MODEL_BASE_URL (or OPENAI_API_BASE) before running the cognition probe.");
-  if (!model) throw new Error("Set PORTZERO_MODEL_ID before running the cognition probe.");
-  return new OpenAICompatibleCognition({
+  if (!baseUrl) throw new Error("Set PORTZERO_MODEL_BASE_URL (or OPENAI_API_BASE) before running a model probe.");
+  if (!model) throw new Error("Set PORTZERO_MODEL_ID before running a model probe.");
+  return {
     baseUrl,
     apiKey,
     model,
@@ -286,5 +188,9 @@ export function cognitionFromEnv(env: NodeJS.ProcessEnv = process.env): OpenAICo
     timeoutMs: Number.parseInt(env.PORTZERO_MODEL_TIMEOUT_MS ?? "30000", 10) || 30_000,
     maxOutputTokens: Number.parseInt(env.PORTZERO_MODEL_MAX_TOKENS ?? "800", 10) || 800,
     reasoningEffort: env.PORTZERO_MODEL_EFFORT ?? "low",
-  });
+  };
+}
+
+export function cognitionFromEnv(env: NodeJS.ProcessEnv = process.env): OpenAICompatibleCognition {
+  return new OpenAICompatibleCognition(modelOptionsFromEnv(env));
 }

@@ -1679,5 +1679,15 @@
       "externalDenied": 0,
       "modelCalls": 12
     }
-  ]
+  ],
+  "invention": {
+    "mode": "none",
+    "provider": null,
+    "model": null,
+    "calls": 0,
+    "failures": 0,
+    "validated": 0,
+    "invocations": [],
+    "note": "The cognition probe used model objective selection; no model-authored artifact was attempted."
+  }
 }

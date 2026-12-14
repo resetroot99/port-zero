@@ -13,7 +13,7 @@ const documentsJsonLd = {
   "@id": `${libraryUrl}#documents`,
   name: "Port Zero founding documents",
   description:
-    "The blueprints, diagrams, research brief template, Seed Lab exhibit, persistent runtime record, and Shared Reality Protocol package.",
+    "The blueprints, diagrams, research brief template, Seed Lab exhibit, persistent runtime record, model-authored invention, continuity packet, and Shared Reality Protocol package.",
   numberOfItems: DOCUMENTS.length,
   itemListOrder: "https://schema.org/ItemListOrderAscending",
   itemListElement: DOCUMENTS.map((document, index) => ({
@@ -28,7 +28,7 @@ const documentsJsonLd = {
 
 <BaseLayout
   title="The Library — Port Zero"
-  description="The Port Zero founding documents: the blueprints, diagrams, research brief template, Seed Lab archive, persistent runtime experiment, model-cognition probe, and proposed Shared Reality Protocol."
+  description="The Port Zero founding documents: the blueprints, diagrams, research brief template, Seed Lab archive, persistent runtime experiment, model-cognition probe, model-authored invention, continuity packet, and proposed Shared Reality Protocol."
   image={SITE.ledgerImage}
   imageAlt="A dark civic records room with ledgers and amber lamps."
   jsonLd={documentsJsonLd}
@@ -50,7 +50,7 @@ const documentsJsonLd = {
       <SectionHeader
         file="LIB 01 / DOCUMENTS"
         title="Founding documents, in reading order."
-        intro="Start with the refined Port Zero blueprint. Then read The Door for the consent and exit architecture, and The AI-Led Reality for the inversion. The diagrams, Seed Lab, runtime experiment, cognition probe, and protocol package are the evidence."
+        intro="Start with the refined Port Zero blueprint. Then read The Door for the consent and exit architecture, and The AI-Led Reality for the inversion. The diagrams, Seed Lab, runtime experiment, cognition probe, model-authored invention, continuity packet, and protocol package are the evidence."
       />
       <div class="library-grid" data-reveal>
         {DOCUMENTS.map((document) => (
@@ -70,8 +70,10 @@ const documentsJsonLd = {
       <p class="library-note">
         The PDFs and diagrams are the founding blueprints. The Seed Lab is an interactive test
         rig, not the game. The runtime record is a deterministic heuristic experiment, not a
-        model-driven population. The protocol is proposed for Codex review, not validated. The
-        research brief template is a public artifact; it is not legal, medical, or financial advice.
+        model-driven population. The invention probe is a constrained pure function, not
+        open-ended software engineering. The continuity packet is evidence, not authority. The
+        protocol is proposed for Codex review, not validated. The research brief template is a
+        public artifact; it is not legal, medical, or financial advice.
       </p>
     </div>
   </section>
@@ -126,10 +128,22 @@ const documentsJsonLd = {
           <p>The model-driven slice: bounded objective decisions, prompt and output hashes, model failures, recovery evidence, and the unchanged external boundary.</p>
           <p class="machine-card__meta">OPEN PROBE ↗</p>
         </a>
+        <a class="machine-card" href="/runtime/invention-probe.json">
+          <p class="machine-card__kind">JSON / INVENTION</p>
+          <h3>Invention probe</h3>
+          <p>The model-authored median function, public and held-out tests, code and prompt hashes, execution result, and the unchanged external boundary.</p>
+          <p class="machine-card__meta">OPEN PROBE ↗</p>
+        </a>
+        <a class="machine-card" href="/runtime/continuity/I-001.json">
+          <p class="machine-card__kind">JSON / CONTINUITY</p>
+          <h3>Noa Lund packet</h3>
+          <p>A checksummed identity, memory, capability, artifact, and causal-event packet for inhabitant I-001.</p>
+          <p class="machine-card__meta">OPEN PACKET ↗</p>
+        </a>
         <a class="machine-card" href="/protocol.json">
           <p class="machine-card__kind">JSON / CONTRACT</p>
           <h3>Protocol manifest</h3>
-          <p>The proposed Shared Reality Protocol: nine schemas, eight examples, compatibility command, and explicit boundaries.</p>
+          <p>The proposed Shared Reality Protocol: eleven schemas, ten examples, compatibility command, and explicit boundaries.</p>
           <p class="machine-card__meta">OPEN MANIFEST ↗</p>
         </a>
       </div>
@@ -138,7 +152,7 @@ const documentsJsonLd = {
         the records move together. The records restate the same honesty rules: Port Zero is a
         founding proposal, the Gate is simulated, the calculator is a model, Genesis is a
         deterministic prototype, and the runtime distinguishes its heuristic baseline from the
-        bounded model-cognition probe.
+        bounded model-cognition and invention probes.
       </p>
     </div>
   </section>

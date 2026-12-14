@@ -3,7 +3,9 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageHero from "@/components/PageHero.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import cognitionData from "@/data/cognition.json";
+import continuityData from "@/data/continuity.json";
 import genesisData from "@/data/genesis.json";
+import inventionData from "@/data/invention.json";
 import runtimeData from "@/data/runtime.json";
 import { SITE } from "@/data/site";
 import { absoluteUrl } from "@/lib/machine";
@@ -12,13 +14,19 @@ import type { RuntimeExperiment, RuntimeEventType } from "@/runtime/types";
 
 const run = genesisData as unknown as GenesisRun;
 const cognition = cognitionData as unknown as RuntimeExperiment;
+const invention = inventionData as unknown as RuntimeExperiment;
 const runtime = runtimeData as unknown as RuntimeExperiment;
+const continuity = continuityData.packet;
 const site = Astro.site ?? new URL("https://portzero-qf6zfs77.manus.space");
 const pageUrl = absoluteUrl(site, "/observatory/");
 const runUrl = absoluteUrl(site, "/genesis/run.json");
 const runtimeUrl = absoluteUrl(site, "/runtime/experiment.json");
 const cognitionUrl = absoluteUrl(site, "/runtime/cognition-probe.json");
+const inventionUrl = absoluteUrl(site, "/runtime/invention-probe.json");
+const continuityUrl = absoluteUrl(site, "/runtime/continuity/I-001.json");
 const protocolUrl = absoluteUrl(site, "/protocol.json");
+const modelInvention = invention.invention.invocations[0];
+const continuityArtifact = continuity.artifacts[0];
 
 const eventLabels: Record<RealityEventType, string> = {
   world_started: "WORLD STARTED",
@@ -60,6 +68,10 @@ const runtimeEventLabels: Record<RuntimeEventType, string> = {
   artifact_proposed: "ARTIFACT PROPOSED",
   artifact_validated: "ARTIFACT VALIDATED",
   artifact_failed: "ARTIFACT FAILED",
+  invention_proposed: "INVENTION PROPOSED",
+  invention_validated: "INVENTION VALIDATED",
+  invention_failed: "INVENTION FAILED",
+  invention_error: "INVENTION FALLBACK",
   experiment_completed: "EXPERIMENT",
   knowledge_shared: "KNOWLEDGE SHARED",
   teaching: "TEACHING",
@@ -142,14 +154,62 @@ const cognitionJsonLd = {
     encodingFormat: "application/json",
   },
 };
+
+const inventionJsonLd = {
+  "@type": "Dataset",
+  "@id": `${pageUrl}#model-invention`,
+  name: "Port Zero Model-Authored Invention — One Validated Artifact",
+  description:
+    "A controlled two-tick probe in which an OpenAI-compatible model authored a pure JavaScript function from a public specification. The engine added three held-out tests, executed the function in an isolated workspace, and recorded one validated artifact and zero external actions.",
+  url: pageUrl,
+  creator: { "@type": "Organization", name: "Port Zero" },
+  isAccessibleForFree: true,
+  measurementTechnique: "Structured model completion, public example tests, engine-owned held-out tests, static source checks, namespace-isolated Node.js execution, and SHA-256 provenance hashes.",
+  variableMeasured: [
+    "Model-authored artifacts",
+    "Passing public tests",
+    "Passing held-out tests",
+    "Invention failures",
+    "External actions",
+  ],
+  distribution: {
+    "@type": "DataDownload",
+    contentUrl: inventionUrl,
+    encodingFormat: "application/json",
+  },
+};
+
+const continuityJsonLd = {
+  "@type": "Dataset",
+  "@id": `${pageUrl}#continuity-packet`,
+  name: "Port Zero Continuity Packet — Noa Lund (I-001)",
+  description:
+    "A checksummed transport packet containing one inhabitant's identity, memory, capabilities, validated artifact, and causal events. It is an export/verify contract, not bidirectional synchronization or a grant of authority.",
+  url: pageUrl,
+  creator: { "@type": "Organization", name: "Port Zero" },
+  isAccessibleForFree: true,
+  measurementTechnique: "Canonical JSON serialization and SHA-256 checksum over identity, capabilities, artifacts, and causal events.",
+  variableMeasured: [
+    "Inhabitant memories",
+    "Known capabilities",
+    "Validated artifacts",
+    "Causal events",
+    "Packet checksum",
+  ],
+  distribution: {
+    "@type": "DataDownload",
+    contentUrl: continuityUrl,
+    encodingFormat: "application/json",
+  },
+};
 ---
 
 <BaseLayout
   title="The Observatory — Port Zero"
-  description="The Port Zero Observatory: a reproducible Genesis record, a durable headless runtime, and a bounded model-cognition probe with executable artifacts and a closed external boundary."
+  description="The Port Zero Observatory: a reproducible Genesis record, a durable headless runtime, a bounded model-cognition probe, one model-authored validated artifact, and a portable continuity packet with a closed external boundary."
   image={SITE.ledgerImage}
   imageAlt="A dark civic records room with ledgers and amber lamps."
-  jsonLd={[datasetJsonLd, runtimeJsonLd, cognitionJsonLd]}
+  jsonLd={[datasetJsonLd, runtimeJsonLd, cognitionJsonLd, inventionJsonLd, continuityJsonLd]}
 >
   <div class="container">
     <PageHero
@@ -278,14 +338,14 @@ const cognitionJsonLd = {
         </article>
         <article class="genesis-card">
           <p class="genesis-card__label">PROTOCOL / PROPOSED</p>
-          <h3>Nine schemas for Codex to review.</h3>
+          <h3>Eleven schemas for Codex to review.</h3>
           <p>
             The Shared Reality Protocol defines identity, observations, actions, resources,
-            capabilities, artifacts, events, model-cognition records, and civilization snapshots.
+            capabilities, artifacts, events, model-cognition records, invention provenance, continuity packets, and civilization snapshots.
             It is proposed, not validated by a second implementation.
           </p>
           <p class="runtime-card__meta">
-            Protocol 0.1.0 · nine schemas · eight examples · four reference test groups
+            Protocol 0.1.0 · eleven schemas · ten examples · four reference test groups
           </p>
         </article>
       </div>
@@ -478,6 +538,168 @@ const cognitionJsonLd = {
       <div class="runtime-links" data-reveal>
         <a class="button button--amber" href={cognitionUrl}>Open the cognition probe <span aria-hidden="true">↗</span></a>
         <a class="button" href="/protocol/schemas/cognition.schema.json">Cognition schema</a>
+        <a class="button" href={protocolUrl}>Protocol manifest</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line" id="invention">
+    <div class="container">
+      <SectionHeader
+        file="OBS 00C / MODEL-AUTHORED INVENTION"
+        title="The first artifact was written, not selected."
+        intro="Noa Lund formed a build objective. The engine gave an OpenAI-compatible model a specification and two public examples, not the implementation. The model wrote a pure function. The engine added three held-out tests, rejected forbidden constructs, and executed the result in an isolated workspace. This is a constrained first step in executable invention, not open-ended software engineering."
+      />
+
+      <div class="genesis-metrics runtime-metrics" data-reveal>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{invention.invention.calls}</span>
+          <span class="genesis-metric__label">Invention calls</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{invention.invention.validated}</span>
+          <span class="genesis-metric__label">Artifact validated</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{invention.artifacts[0]?.result.cases ?? 0}</span>
+          <span class="genesis-metric__label">Tests passed</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{invention.artifacts[0]?.invention?.heldOutCases ?? 0}</span>
+          <span class="genesis-metric__label">Held-out tests</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{invention.boundaries.externalActions}</span>
+          <span class="genesis-metric__label">External actions</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{invention.summary.digest}</span>
+          <span class="genesis-metric__label">Civilization digest</span>
+        </div>
+      </div>
+
+      <div class="runtime-grid" data-reveal>
+        <article class="genesis-card">
+          <p class="genesis-card__label">MODEL AUTHOR / {invention.invention.provider}</p>
+          <h3>{invention.invention.model} wrote a median function.</h3>
+          <p>
+            The prompt carried the capability specification and two public examples. The model did
+            not receive the three held-out cases, the test harness, or the filesystem. It returned
+            source and a rationale; the engine hashed both.
+          </p>
+          <p class="runtime-card__meta">
+            {modelInvention?.inputTokens ?? 0} input / {modelInvention?.outputTokens ?? 0} output tokens · {modelInvention?.latencyMs ?? 0} ms · {invention.invention.failures} failures
+          </p>
+        </article>
+        <article class="genesis-card">
+          <p class="genesis-card__label">PROMETHEUS / EXECUTED</p>
+          <h3>{invention.artifacts[0]?.name ?? "No artifact"}. {invention.artifacts[0]?.result.cases ?? 0} / {invention.artifacts[0]?.result.cases ?? 0} cases.</h3>
+          <p>
+            The engine appended held-out inputs, executed the source as Node.js in a per-inhabitant
+            workspace, and accepted the artifact only after every case passed. The code is stored
+            with its hash and the model's provenance.
+          </p>
+          <p class="runtime-card__meta">
+            {invention.artifacts[0]?.capabilityId ?? "unknown"} · code {invention.artifacts[0]?.codeHash.slice(0, 12) ?? "unknown"} · {invention.artifacts[0]?.result.isolation ?? "unknown"}
+          </p>
+        </article>
+        <article class="genesis-card">
+          <p class="genesis-card__label">BOUNDARY / UNCHANGED</p>
+          <h3>{invention.boundaries.externalActions} external actions.</h3>
+          <p>
+            The model cannot execute, publish, or authorize anything. The engine owns the tests,
+            the workspace, the event log, and the acceptance decision. No network, financial, or
+            physical authority was active.
+          </p>
+          <p class="runtime-card__meta">
+            {invention.boundaries.activeLeases} active leases · {invention.boundaries.externalDenied} denied · {invention.boundaries.externalAuthorized} authorized
+          </p>
+        </article>
+      </div>
+
+      <div class="runtime-artifacts" data-reveal>
+        <div class="runtime-artifacts__head">
+          <h3>Recorded invention</h3>
+          <a class="text-link" href={inventionUrl}>Invention evidence ↗</a>
+        </div>
+        <div class="genesis-table-wrap">
+          <table class="genesis-table">
+            <caption>One model-authored, engine-tested artifact</caption>
+            <thead>
+              <tr>
+                <th scope="col">Artifact</th>
+                <th scope="col">Inhabitant</th>
+                <th scope="col">Capability</th>
+                <th scope="col">Code hash</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                invention.artifacts.map((artifact) => (
+                  <tr>
+                    <th scope="row" data-label="Artifact">{artifact.name}</th>
+                    <td data-label="Inhabitant">{invention.inhabitants.find((agent) => agent.identity.id === artifact.creatorId)?.identity.name ?? artifact.creatorId}</td>
+                    <td data-label="Capability">{artifact.capabilityId}</td>
+                    <td data-label="Code hash"><span class="runtime-hash">{artifact.codeHash.slice(0, 16)}</span></td>
+                    <td data-label="Status">{artifact.status}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="runtime-artifacts" data-reveal>
+        <div class="runtime-artifacts__head">
+          <h3>Portable continuity packet</h3>
+          <a class="text-link" href={continuityUrl}>Open packet ↗</a>
+        </div>
+        <div class="runtime-grid">
+          <article class="genesis-card">
+            <p class="genesis-card__label">CONTINUITY / EXPORTED</p>
+            <h3>{continuity.inhabitant.identity.name} / {continuity.inhabitant.identity.id}</h3>
+            <p>
+              The packet carries the inhabitant's identity, three memories, two objectives, four
+              known capabilities, one validated artifact, and the causal events that touched it.
+              A receiving world must verify the checksum and enforce its own permissions.
+            </p>
+            <p class="runtime-card__meta">
+              {continuity.capabilities.length} capabilities · {continuity.artifacts.length} artifact · {continuity.events.length} events · digest {continuity.source.digest}
+            </p>
+          </article>
+          <article class="genesis-card">
+            <p class="genesis-card__label">CHECKSUM / VERIFIED</p>
+            <h3>{continuity.checksum.slice(0, 16)}…</h3>
+            <p>
+              Canonical JSON serialization plus SHA-256 detects a changed identity, capability,
+              artifact, or event. This is an export/verify contract, not bidirectional
+              synchronization and not a transfer of authority.
+            </p>
+            <p class="runtime-card__meta">
+              {continuity.artifacts[0]?.name ?? "No artifact"} · {continuityArtifact?.codeHash.slice(0, 12) ?? "unknown"} · format {continuity.format}
+            </p>
+          </article>
+          <article class="genesis-card">
+            <p class="genesis-card__label">EVENTS / CAUSAL</p>
+            <h3>{continuity.events.length} events travel with the packet.</h3>
+            <p>
+              The packet preserves the causal events that touched this inhabitant: two objective
+              formations, the invention proposal, model validation, artifact validation, the
+              experiment, and both objective closures.
+            </p>
+            <p class="runtime-card__meta">
+              {continuity.source.eventCount} events in source · head {continuity.source.lastEventHash.slice(0, 12)} · {continuity.events.length} selected
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <div class="runtime-links" data-reveal>
+        <a class="button button--amber" href={inventionUrl}>Open the invention probe <span aria-hidden="true">↗</span></a>
+        <a class="button" href={continuityUrl}>Read the continuity packet</a>
+        <a class="button" href="/protocol/schemas/continuity.schema.json">Continuity schema</a>
         <a class="button" href={protocolUrl}>Protocol manifest</a>
       </div>
     </div>

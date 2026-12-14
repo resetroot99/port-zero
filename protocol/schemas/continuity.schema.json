@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/continuity.schema.json",
+  "title": "Portable Continuity Packet",
+  "description": "A hash-addressed transport of one inhabitant's identity, memory, capabilities, artifacts, and causal events. A packet carries evidence, not authority: the receiving world must enforce its own permissions.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "exportedAt",
+    "source",
+    "inhabitant",
+    "capabilities",
+    "artifacts",
+    "events",
+    "checksum"
+  ],
+  "properties": {
+    "format": { "const": "portzero.continuity/1" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "exportedAt": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "required": ["runtime", "protocol", "worldAddress", "eventCount", "lastEventHash", "digest"],
+      "properties": {
+        "runtime": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "protocol": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "worldAddress": { "type": "string", "minLength": 1 },
+        "eventCount": { "type": "integer", "minimum": 0 },
+        "lastEventHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "digest": { "type": "string", "pattern": "^[a-f0-9]{8}$" }
+      },
+      "additionalProperties": false
+    },
+    "inhabitant": {
+      "type": "object",
+      "required": ["identity"],
+      "properties": {
+        "identity": { "$ref": "identity.schema.json" }
+      },
+      "additionalProperties": true
+    },
+    "capabilities": {
+      "type": "array",
+      "items": { "$ref": "capability.schema.json" }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "artifact.schema.json" }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "event.schema.json" }
+    },
+    "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  },
+  "additionalProperties": false
+}

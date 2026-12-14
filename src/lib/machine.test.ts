@@ -54,6 +54,17 @@ describe("buildContentPayload", () => {
     expect(payload.cognition.model.modelCalls).toBe(12);
     expect(payload.cognition.model.invocations).toHaveLength(12);
     expect(payload.cognition.boundaries.externalActions).toBe(0);
+    expect(payload.invention.summary.ticks).toBe(2);
+    expect(payload.invention.invention.calls).toBe(1);
+    expect(payload.invention.invention.validated).toBe(1);
+    expect(payload.invention.artifacts).toHaveLength(1);
+    expect(payload.invention.artifacts[0]?.result.cases).toBe(5);
+    expect(payload.invention.boundaries.externalActions).toBe(0);
+    expect(payload.continuity.identity.id).toBe("I-001");
+    expect(payload.continuity.format).toBe("portzero.continuity/1");
+    expect(payload.continuity.capabilities).toHaveLength(4);
+    expect(payload.continuity.artifacts).toHaveLength(1);
+    expect(payload.continuity.checksum).toMatch(/^[a-f0-9]{64}$/);
     expect(payload.protocol.status).toBe("proposed-for-review");
   });
 
@@ -65,6 +76,8 @@ describe("buildContentPayload", () => {
     expect(payload.machine.genesisRun).toBe(`${site}/genesis/run.json`);
     expect(payload.machine.runtimeExperiment).toBe(`${site}/runtime/experiment.json`);
     expect(payload.machine.cognitionProbe).toBe(`${site}/runtime/cognition-probe.json`);
+    expect(payload.machine.inventionProbe).toBe(`${site}/runtime/invention-probe.json`);
+    expect(payload.machine.continuityPacket).toBe(`${site}/runtime/continuity/I-001.json`);
     expect(payload.machine.runtimeArtifacts).toBe(`${site}/runtime/artifacts/manifest.json`);
     expect(payload.machine.protocolManifest).toBe(`${site}/protocol.json`);
     expect(payload.machine.protocolPackage).toBe(`${site}/protocol/README.md`);
@@ -97,6 +110,8 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain(`${site}/genesis/run.json`);
     expect(text).toContain(`${site}/runtime/experiment.json`);
     expect(text).toContain(`${site}/runtime/cognition-probe.json`);
+    expect(text).toContain(`${site}/runtime/invention-probe.json`);
+    expect(text).toContain(`${site}/runtime/continuity/I-001.json`);
     expect(text).toContain(`${site}/protocol.json`);
     expect(text).toContain("https://github.com/resetroot99/port-zero");
   });
@@ -108,6 +123,8 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain("design fiction");
     expect(text).toContain("durable headless prototype");
     expect(text).toContain("model-driven at objective selection only");
+    expect(text).toContain("one model-authored pure function");
+    expect(text).toContain("checksummed export/verify contract");
     expect(text).toContain("proposed for Codex review");
   });
 
@@ -139,7 +156,11 @@ describe("buildLlmsFullTxt", () => {
     expect(text).toContain("### Model cognition probe");
     expect(text).toContain(`${site}/runtime/cognition-probe.json`);
     expect(text).toContain("#### Recorded model decisions");
-    expect(text).toContain("## 13. Citation and contact");
+    expect(text).toContain("### Model-authored invention probe");
+    expect(text).toContain("### Portable continuity packet");
+    expect(text).toContain(`${site}/runtime/invention-probe.json`);
+    expect(text).toContain(`${site}/runtime/continuity/I-001.json`);
+    expect(text).toContain("## 14. Citation and contact");
   });
 
   it("contains every dispatch, including its body", () => {

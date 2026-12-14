@@ -10,3 +10,4 @@ dist/
 # Local runtime state and execution workspaces
 .portzero-runtime/
 .portzero-runtime-cognition/
+.portzero-runtime-invention/

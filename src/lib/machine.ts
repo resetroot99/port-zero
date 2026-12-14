@@ -6,7 +6,9 @@ import { ROLES } from "@/data/roles";
 import { FOUNDING, SEASONS } from "@/data/seasons";
 import { CONTACT, DISCLAIMER, METRICS, NAV, SITE, TICKER } from "@/data/site";
 import cognitionData from "@/data/cognition.json";
+import continuityData from "@/data/continuity.json";
 import genesisData from "@/data/genesis.json";
+import inventionData from "@/data/invention.json";
 import runtimeData from "@/data/runtime.json";
 import type { GenesisRun } from "@/lib/reality/types";
 import { buildProtocolManifest } from "@/runtime/protocol";
@@ -26,7 +28,9 @@ export type SiteOrigin = URL | string;
 
 const GENESIS = genesisData as unknown as GenesisRun;
 const COGNITION = cognitionData as unknown as RuntimeExperiment;
+const INVENTION = inventionData as unknown as RuntimeExperiment;
 const RUNTIME = runtimeData as unknown as RuntimeExperiment;
+const CONTINUITY = continuityData;
 
 export type PageIndexEntry = {
   path: string;
@@ -88,9 +92,9 @@ export const PAGE_INDEX: PageIndexEntry[] = [
     path: "/observatory/",
     title: "The Observatory — Port Zero",
     description:
-      "The Port Zero Observatory: a reproducible 168-tick Genesis record, a durable 18-tick runtime experiment, and a twelve-decision model-cognition probe with executable artifacts and a closed external-action boundary.",
+      "The Port Zero Observatory: a reproducible 168-tick Genesis record, a durable 18-tick runtime experiment, a twelve-decision model-cognition probe, one model-authored validated artifact, and a checksummed continuity packet with a closed external-action boundary.",
     summary:
-      "Three records: a deterministic Genesis baseline, a persistent NOUS runtime with bounded executable workspaces, and a model-cognition probe that records model outputs as historical inputs. None is evidence of consciousness.",
+      "Five records: a deterministic Genesis baseline, a persistent NOUS runtime with bounded executable workspaces, a model-cognition probe, a model-authored invention probe, and a portable continuity packet. None is evidence of consciousness.",
   },
   {
     path: "/herald/",
@@ -112,9 +116,9 @@ export const PAGE_INDEX: PageIndexEntry[] = [
     path: "/library/",
     title: "The Library — Port Zero",
     description:
-      "The Port Zero founding documents: blueprints, diagrams, the research brief template, the Seed Lab archive, the persistent runtime record, the model-cognition probe, and the proposed Shared Reality Protocol.",
+      "The Port Zero founding documents: blueprints, diagrams, the research brief template, the Seed Lab archive, the persistent runtime record, the model-cognition probe, the first model-authored invention, the continuity packet, and the proposed Shared Reality Protocol.",
     summary:
-      "The founding record: three blueprints, three diagrams, a research brief template, the INFINITY Seed Lab exhibit, the runtime experiment, the cognition probe, and the protocol package.",
+      "The founding record: three blueprints, three diagrams, a research brief template, the INFINITY Seed Lab exhibit, the runtime experiment, the cognition probe, the invention probe, the continuity packet, and the protocol package.",
   },
   {
     path: "/seed-lab/index.html",
@@ -282,6 +286,40 @@ export function buildContentPayload(site: SiteOrigin) {
         artifactIds: inhabitant.artifactIds,
       })),
     },
+    invention: {
+      url: absoluteUrl(site, "/observatory/#invention"),
+      experimentUrl: absoluteUrl(site, "/runtime/invention-probe.json"),
+      schemaUrl: absoluteUrl(site, "/protocol/schemas/invention.schema.json"),
+      note:
+        "The invention probe is a controlled two-tick experiment. One inhabitant formed a build objective; an OpenAI-compatible model authored a constrained pure function from a public specification; the engine added three held-out tests, scanned the source, executed it in an isolated workspace, and recorded the result. This is not open-ended software engineering, production deployment, or external authority.",
+      summary: INVENTION.summary,
+      invention: INVENTION.invention,
+      boundaries: INVENTION.boundaries,
+      artifacts: INVENTION.artifacts,
+      inhabitants: INVENTION.inhabitants.map((inhabitant) => ({
+        identity: inhabitant.identity,
+        objective: inhabitant.objectives.find((objective) => objective.id === inhabitant.activeObjectiveId),
+        knownCapabilities: inhabitant.knownCapabilities,
+        artifactIds: inhabitant.artifactIds,
+      })),
+    },
+    continuity: {
+      url: absoluteUrl(site, "/observatory/#invention"),
+      packetUrl: absoluteUrl(site, "/runtime/continuity/I-001.json"),
+      schemaUrl: absoluteUrl(site, "/protocol/schemas/continuity.schema.json"),
+      note:
+        "A continuity packet transports one inhabitant's identity, memory, capabilities, artifacts, and causal events. It carries evidence, not authority. The receiving runtime must verify the checksum and enforce its own permissions. This implementation supports export and verification, not bidirectional synchronization.",
+      format: CONTINUITY.packet.format,
+      version: CONTINUITY.packet.version,
+      exportedAt: CONTINUITY.packet.exportedAt,
+      summary: CONTINUITY.summary,
+      source: CONTINUITY.packet.source,
+      identity: CONTINUITY.packet.inhabitant.identity,
+      capabilities: CONTINUITY.packet.capabilities,
+      artifacts: CONTINUITY.packet.artifacts,
+      events: CONTINUITY.packet.events,
+      checksum: CONTINUITY.packet.checksum,
+    },
     protocol: buildProtocolManifest(site),
     herald: {
       note: "The Herald dispatches are design fiction for the founding edition. They are not reporting on a real city, client, or P&L.",
@@ -307,6 +345,8 @@ export function buildContentPayload(site: SiteOrigin) {
       genesisRun: absoluteUrl(site, "/genesis/run.json"),
       runtimeExperiment: absoluteUrl(site, "/runtime/experiment.json"),
       cognitionProbe: absoluteUrl(site, "/runtime/cognition-probe.json"),
+      inventionProbe: absoluteUrl(site, "/runtime/invention-probe.json"),
+      continuityPacket: absoluteUrl(site, "/runtime/continuity/I-001.json"),
       runtimeArtifacts: absoluteUrl(site, "/runtime/artifacts/manifest.json"),
       protocolManifest: absoluteUrl(site, "/protocol.json"),
       protocolPackage: absoluteUrl(site, "/protocol/README.md"),
@@ -343,8 +383,10 @@ Source repository: ${SITE.sourceRepository}
 - Genesis is a **deterministic prototype**, not a live AI population or evidence of consciousness.
 - The runtime experiment is a **durable headless prototype**. Its controlled baseline validates executable artifacts in bounded workspaces; it is not a production deployment.
 - The cognition probe is **model-driven at objective selection only**. It records model outputs as historical inputs; it is not autonomous external action or evidence of consciousness.
+- The invention probe records **one model-authored pure function** from a public specification, with three engine-owned held-out tests. It is not open-ended software engineering or a production deployment.
+- The continuity packet is a **checksummed export/verify contract**, not bidirectional synchronization or a transfer of authority.
 - The Shared Reality Protocol is **proposed for Codex review**, not validated by a second implementation.
-- External contact is impossible without an active **capability lease**. Neither the baseline nor the cognition probe performed an external action.
+- External contact is impossible without an active **capability lease**. The baseline, cognition probe, and invention probe performed zero external actions.
 - The city has **no real revenue yet**. Season 0 is a proposal.
 
 ## Core pages
@@ -363,8 +405,10 @@ ${documentLines}
 - [Genesis run](${absoluteUrl(site, "/genesis/run.json")}): the full deterministic 168-tick event log, technology lineage, institutions, and inhabitants.
 - [Runtime experiment](${absoluteUrl(site, "/runtime/experiment.json")}): the durable 18-tick NOUS runtime record with artifacts, recoveries, capabilities, and boundary evidence.
 - [Cognition probe](${absoluteUrl(site, "/runtime/cognition-probe.json")}): the twelve-decision model-driven slice, including prompt and output hashes, model failures, artifacts, and recovery evidence.
+- [Invention probe](${absoluteUrl(site, "/runtime/invention-probe.json")}): one model-authored median function, public and held-out tests, code and prompt hashes, execution result, and boundary evidence.
+- [Continuity packet](${absoluteUrl(site, "/runtime/continuity/I-001.json")}): Noa Lund's checksummed identity, memory, capabilities, validated artifact, and causal events.
 - [Runtime artifacts](${absoluteUrl(site, "/runtime/artifacts/manifest.json")}): validated artifact IDs, capabilities, code hashes, tests, and public code links.
-- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's nine schemas, eight examples, and compatibility command.
+- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's eleven schemas, ten examples, and compatibility command.
 - [Protocol package](${absoluteUrl(site, "/protocol/README.md")}): the Codex integration sequence, boundaries, and versioning rules.
 - [Source repository](${SITE.sourceRepository}): the complete Astro source, Genesis engine, tests, and audit guide.
 - [Sitemap](${absoluteUrl(site, "/sitemap.xml")}): the indexable page list.
@@ -376,7 +420,7 @@ ${documentLines}
 - The site is static HTML. The interactive map, calculator, Gate, and Seed Lab require JavaScript, but their content and rules are also present in the corpus.
 - Do not infer real clients, real revenue, real elections, or real immigration decisions. None exist.
 - The Observatory is a reproducible simulation record. Do not infer consciousness, real external actions, or operational autonomy from it.
-- The controlled runtime experiment used zero model calls and zero external actions. The separate cognition probe used a model provider for bounded objective selection and recorded every output; it still performed zero external actions.
+- The controlled runtime experiment used zero model calls and zero external actions. The separate cognition probe used a model provider for bounded objective selection; the invention probe used a model provider to author one pure function. Both recorded every output and performed zero external actions.
 - The protocol is an integration proposal. Do not claim Codex has accepted it.
 - When quoting the charter, identify it as a draft for ratification, not adopted law.
 `;
@@ -739,7 +783,43 @@ export function buildLlmsFullTxt(site: SiteOrigin): string {
     );
   }
   addBlank();
-  add(`### Executable inventions`);
+  add(`### Model-authored invention probe`);
+  addBlank();
+  add(
+    `A controlled two-tick probe with one inhabitant. Noa Lund formed a build objective; the engine pre-discovered ${INVENTION.invention.invocations[0]?.capabilityId ?? "one capability"} and gave an OpenAI-compatible model a specification plus two public examples. The model wrote a pure JavaScript function. The engine added three held-out tests, rejected forbidden constructs, executed the source in a bounded workspace, and accepted the artifact only after five cases passed.`,
+  );
+  addBlank();
+  add(`URL: ${absoluteUrl(site, "/observatory/#invention")}`);
+  add(`Full probe record: ${absoluteUrl(site, "/runtime/invention-probe.json")}`);
+  add(`Invention schema: ${absoluteUrl(site, "/protocol/schemas/invention.schema.json")}`);
+  add(`Digest: ${INVENTION.summary.digest}`);
+  add(
+    `Provider: ${INVENTION.invention.provider}; model: ${INVENTION.invention.model ?? "none"}; calls: ${INVENTION.invention.calls}; validated: ${INVENTION.invention.validated}; failures: ${INVENTION.invention.failures}.`,
+  );
+  add(
+    `External boundary: ${INVENTION.boundaries.externalActions} external actions; ${INVENTION.boundaries.externalAttempts} attempts; ${INVENTION.boundaries.externalDenied} denied; ${INVENTION.boundaries.externalAuthorized} authorized.`,
+  );
+  for (const invocation of INVENTION.invention.invocations) {
+    add(
+      `- ${invocation.id} at T+${invocation.tick} — ${invocation.name}; capability ${invocation.capabilityId}; ${invocation.cases} tests; code ${invocation.codeHash}; prompt ${invocation.promptHash.slice(0, 12)}; output ${invocation.outputHash.slice(0, 12)}; ${invocation.inputTokens}/${invocation.outputTokens} tokens; rationale: ${invocation.rationale}`,
+    );
+  }
+  addBlank();
+  add(`### Portable continuity packet`);
+  addBlank();
+  add(
+    `The runtime exported a ${CONTINUITY.packet.format} packet for ${CONTINUITY.packet.inhabitant.identity.name} (${CONTINUITY.packet.inhabitant.identity.id}). It contains ${CONTINUITY.packet.inhabitant.memory.length} memories, ${CONTINUITY.packet.inhabitant.objectives.length} objectives, ${CONTINUITY.packet.capabilities.length} capabilities, ${CONTINUITY.packet.artifacts.length} validated artifact, and ${CONTINUITY.packet.events.length} causal events that touched the inhabitant. A canonical JSON SHA-256 checksum covers the payload.`,
+  );
+  addBlank();
+  add(`URL: ${absoluteUrl(site, "/observatory/#invention")}`);
+  add(`Full packet: ${absoluteUrl(site, "/runtime/continuity/I-001.json")}`);
+  add(`Continuity schema: ${absoluteUrl(site, "/protocol/schemas/continuity.schema.json")}`);
+  add(`Checksum: ${CONTINUITY.packet.checksum}`);
+  add(
+    `Source digest: ${CONTINUITY.packet.source.digest}; runtime ${CONTINUITY.packet.source.runtime}; protocol ${CONTINUITY.packet.source.protocol}; world address ${CONTINUITY.packet.source.worldAddress}. The packet carries evidence, not authority; a receiving world must verify the checksum and enforce its own permissions. This implementation supports export and verification, not bidirectional synchronization.`,
+  );
+  addBlank();
+  add(`### Executable inventions from the deterministic baseline`);
   addBlank();
   for (const artifact of RUNTIME.artifacts) {
     add(
@@ -750,11 +830,11 @@ export function buildLlmsFullTxt(site: SiteOrigin): string {
   add(`### Proposed Shared Reality Protocol`);
   addBlank();
   add(
-    `The protocol package is ${absoluteUrl(site, "/protocol.json")}. It defines identity, event, observation, action, capability, artifact, cognition, civilization, and integration-manifest schemas. It is proposed for review by Codex and is not validated by a second implementation. The source package lives in the public repository at protocol/.`,
+    `The protocol package is ${absoluteUrl(site, "/protocol.json")}. It defines identity, event, observation, action, capability, artifact, cognition, invention, continuity, civilization, and integration-manifest schemas. It is proposed for review by Codex and is not validated by a second implementation. The source package lives in the public repository at protocol/.`,
   );
   addBlank();
 
-  add(`## 13. Citation and contact`);
+  add(`## 14. Citation and contact`);
   addBlank();
   add(`Canonical site: ${absoluteUrl(site, "/")}`);
   add(`Source repository: ${SITE.sourceRepository}`);

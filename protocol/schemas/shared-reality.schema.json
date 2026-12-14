@@ -11,7 +11,9 @@
     "profiles": {
       "type": "object",
       "properties": {
-        "cognition": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }
+        "cognition": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "invention": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "continuity": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }
       },
       "additionalProperties": false
     },

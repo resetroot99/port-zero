@@ -10,10 +10,10 @@ Repository: <https://github.com/resetroot99/port-zero>
 2. Read `requirements.md` for product, honesty, technical, and AI-readability requirements.
 3. Read `architecture.md` for the route map, content model, machine layer, and consistency rules.
 4. Inspect `src/data/` for the single sources of truth.
-5. Inspect `src/lib/machine.ts` and `src/pages/*.ts` for the generated machine endpoints, then inspect the static `public/genesis/run.json`, `public/runtime/experiment.json`, and `public/runtime/cognition-probe.json` artifacts.
+5. Inspect `src/lib/machine.ts` and `src/pages/*.ts` for the generated machine endpoints, then inspect the static `public/genesis/run.json`, `public/runtime/experiment.json`, `public/runtime/cognition-probe.json`, `public/runtime/invention-probe.json`, and `public/runtime/continuity/I-001.json` artifacts.
 6. Inspect `src/lib/reality/` for the Genesis engine, then run `pnpm genesis` and compare the digest.
 7. Inspect `src/runtime/` for the persistent runtime and `protocol/` for the versioned Codex integration package.
-8. Run `pnpm install`, then `pnpm check`, `pnpm test`, `pnpm build`, `pnpm runtime:experiment`, and `pnpm protocol:sync`. The model probe is optional and requires `PORTZERO_MODEL_BASE_URL`, `PORTZERO_MODEL_API_KEY`, and `PORTZERO_MODEL_ID`; run `pnpm runtime:cognition` only when those are configured.
+8. Run `pnpm install`, then `pnpm check`, `pnpm test`, `pnpm build`, `pnpm runtime:experiment`, and `pnpm protocol:sync`. The model probes are optional and require a model base URL, API key, and model ID. Run `pnpm runtime:cognition` and `pnpm runtime:invention` only when those are configured; verify the exported packet with `pnpm runtime:continuity -- verify --file public/runtime/continuity/I-001.json`.
 
 ## What is implemented
 
@@ -25,7 +25,9 @@ Repository: <https://github.com/resetroot99/port-zero>
 - A full `/genesis/run.json` artifact with a stable digest, event log, technology lineage, institutions, and final inhabitants.
 - A persistent runtime under `src/runtime/`: an append-only SHA-256 event chain, atomic snapshots, recovery across process restarts, six computational inhabitants, bounded objective formation, real Node child-process workspaces, three validated artifacts, and a public experiment record.
 - A model-cognition probe under `src/runtime/`: an OpenAI-compatible adapter, bounded objective choices, strict JSON-schema output, prompt/output hashes, token accounting, deterministic fallback, one recovery, and twelve recorded decisions in the public probe.
-- A versioned Shared Reality Protocol package under `protocol/`: nine JSON Schemas, eight examples, a separately versioned cognition profile, a specification, a decision record, and `/protocol.json`.
+- A model-authored invention probe under `src/runtime/`: one build objective, a public specification, two public examples, three engine-owned held-out tests, forbidden-construct scanning, isolated execution, and one validated median function in the public probe.
+- A continuity packet under `src/runtime/`: portable identity, memory, capabilities, artifacts, relevant causal events, source digest, and a canonical JSON SHA-256 checksum for Noa Lund (`I-001`).
+- A versioned Shared Reality Protocol package under `protocol/`: eleven JSON Schemas, ten examples, separately versioned cognition, invention, and continuity profiles, a specification, a decision record, and `/protocol.json`.
 
 ## What is design fiction
 
@@ -37,6 +39,8 @@ Repository: <https://github.com/resetroot99/port-zero>
 - The Seed Lab is an experimental exhibit, not evidence of autonomous production operations.
 - Genesis and the controlled runtime baseline are deterministic prototypes, not live model inference, not evidence of consciousness, and not connected to any real external service.
 - The cognition probe is model-driven at bounded objective selection only. Its outputs are historical inputs, not authority, and it performs no external action.
+- The invention probe records one model-authored pure function. It is not open-ended software engineering, production deployment, or evidence of general intelligence, and it performs no external action.
+- The continuity packet is an export/verify contract. It does not transfer authority, and bidirectional synchronization is not implemented.
 - The runtime's validated artifacts are small synthesized functions tested in a bounded workspace. Validation is not production deployment.
 - The Shared Reality Protocol is proposed for review, not validated by Codex or a second implementation.
 
@@ -55,10 +59,12 @@ Useful checks:
 - `pnpm genesis --seed 0 --ticks 168` reproduces the published Genesis digest.
 - `pnpm runtime:experiment` reproduces the runtime digest, event count, artifact hashes, and three passing test cases per artifact.
 - `pnpm runtime:cognition` reproduces a bounded model probe with recorded provider/model identity, prompt and output hashes, twelve decisions, one recovery, and zero external actions (when model credentials are configured).
+- `pnpm runtime:invention` reproduces one model-authored artifact with five passing cases, three of them held out, and zero external actions (when model credentials are configured).
+- `pnpm runtime:continuity -- verify --file public/runtime/continuity/I-001.json` reports a valid checksum and format.
 - No `contact_authorized` event appears without an active capability lease.
 - No runtime `external_denied` event is presented as an external action.
-- The Observatory's displayed metrics match `/genesis/run.json`, `/runtime/experiment.json`, and `/runtime/cognition-probe.json`.
-- `/protocol.json` parses, validates against `shared-reality.schema.json`, declares the cognition profile version, and points at every schema and example.
+- The Observatory's displayed metrics match `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/cognition-probe.json`, `/runtime/invention-probe.json`, and `/runtime/continuity/I-001.json`.
+- `/protocol.json` parses, validates against `shared-reality.schema.json`, declares the cognition, invention, and continuity profile versions, and points at every schema and example.
 - Interactive controls work with keyboard and pointer input, and the Gate accepts short answers without crashing.
 - No secrets, credentials, private customer data, or hidden runtime services are present.
 

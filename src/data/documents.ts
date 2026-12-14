@@ -111,13 +111,33 @@ export const DOCUMENTS: DocumentEntry[] = [
     accent: "cyan",
   },
   {
+    id: "invention-probe",
+    title: "The First Model-Authored Invention",
+    description:
+      "A controlled two-tick probe: one inhabitant, one build objective, one model-authored median function, three engine-owned held-out tests, five passing cases, and no external authority.",
+    href: "/observatory#invention",
+    kind: "DATASET",
+    meta: "1 validated artifact · 5 tests · digest 78b6d293",
+    accent: "amber",
+  },
+  {
+    id: "continuity-packet",
+    title: "Noa Lund — Continuity Packet",
+    description:
+      "A checksummed transport packet carrying one inhabitant's identity, memory, four known capabilities, one validated artifact, and the causal events that touched it. Evidence, not authority.",
+    href: "/runtime/continuity/I-001.json",
+    kind: "CONTRACT",
+    meta: "I-001 · 8 causal events · checksum verified",
+    accent: "cyan",
+  },
+  {
     id: "shared-reality-protocol",
     title: "The Shared Reality Protocol",
     description:
-      "The proposed integration contract for Codex and INFINITY: identity, observations, actions, resources, capabilities, artifacts, events, model-cognition records, and civilization snapshots, with explicit boundaries.",
+      "The proposed integration contract for Codex and INFINITY: identity, observations, actions, resources, capabilities, artifacts, events, model-cognition records, invention provenance, continuity packets, and civilization snapshots, with explicit boundaries.",
     href: "/protocol/README.md",
     kind: "CONTRACT",
-    meta: "Protocol 0.1.0 · 9 schemas · 8 examples",
+    meta: "Protocol 0.1.0 · 11 schemas · 10 examples",
     accent: "cyan",
   },
 ];

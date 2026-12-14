@@ -13,6 +13,8 @@
     "runtime": "tsx src/runtime/cli.ts",
     "runtime:experiment": "tsx src/runtime/cli.ts experiment",
     "runtime:cognition": "tsx src/runtime/cli.ts cognition",
+    "runtime:invention": "tsx src/runtime/cli.ts invention",
+    "runtime:continuity": "tsx src/runtime/cli.ts continuity",
     "protocol:sync": "tsx protocol/sync.ts"
   },
   "dependencies": {

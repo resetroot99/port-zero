@@ -1,0 +1,19 @@
+{
+  "id": "INV-ART-0001",
+  "tick": 1,
+  "actorId": "I-001",
+  "capabilityId": "compute.median",
+  "name": "Median of a sequence",
+  "provider": "openai-compatible",
+  "model": "example-model",
+  "promptHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "outputHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "codeHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "rationale": "Sort a copy of the input and select or average the middle values.",
+  "inputTokens": 369,
+  "outputTokens": 328,
+  "latencyMs": 4892,
+  "status": "validated",
+  "cases": 5,
+  "output": "{\"passed\":true,\"results\":[{\"passed\":true}]}"
+}
