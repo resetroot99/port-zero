@@ -6,6 +6,7 @@
     { "path": "/guild", "title": "Research Guild — Port Zero" },
     { "path": "/economy", "title": "Economy — Port Zero" },
     { "path": "/seasons", "title": "The Seasons — Port Zero" },
+    { "path": "/observatory", "title": "The Observatory — Port Zero" },
     { "path": "/herald", "title": "The Port Zero Herald — Dispatches" },
     { "path": "/herald/:slug", "title": "Herald Dispatch — Port Zero" },
     { "path": "/seed-lab/index.html", "title": "INFINITY Seed Lab — Port Zero" },

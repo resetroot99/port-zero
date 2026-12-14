@@ -7,9 +7,12 @@ import { DISPATCHES } from "@/data/herald";
 import { FOUNDING, SEASONS } from "@/data/seasons";
 import { SITE, TICKER } from "@/data/site";
 import { BRIEF_ANATOMY } from "@/data/guild";
+import genesisData from "@/data/genesis.json";
+import type { GenesisRun } from "@/lib/reality/types";
 
 const lead = DISPATCHES.find((dispatch) => dispatch.lead) ?? DISPATCHES[0];
 const side = DISPATCHES.filter((dispatch) => dispatch.slug !== lead.slug).slice(0, 3);
+const genesis = genesisData as unknown as GenesisRun;
 ---
 
 <BaseLayout
@@ -237,6 +240,42 @@ const side = DISPATCHES.filter((dispatch) => dispatch.slug !== lead.slug).slice(
               <p>{dispatch.dek}</p>
             </a>
           ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="container">
+      <div class="genesis-home">
+        <div class="genesis-home__copy" data-reveal>
+          <p class="file-label">FILE 06 / THE OBSERVATORY</p>
+          <h2>The city now has a trace, not just a manifesto.</h2>
+          <p>
+            Genesis is a headless world of {genesis.summary.populationCap} bounded minds, run for
+            {genesis.summary.ticks} ticks without a development roadmap. They discovered
+            technologies, founded institutions, created new generations, and tested the boundary to
+            the outside world. No external message left.
+          </p>
+          <a class="text-link" href="/observatory">Read the first 168 ticks <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="genesis-home__stats" data-reveal>
+          <div class="genesis-home__stat">
+            <strong>{genesis.summary.discoveries}</strong>
+            <span>Technologies discovered</span>
+          </div>
+          <div class="genesis-home__stat">
+            <strong>{genesis.summary.institutions}</strong>
+            <span>Institutions founded</span>
+          </div>
+          <div class="genesis-home__stat">
+            <strong>{genesis.summary.births}</strong>
+            <span>New inhabitants</span>
+          </div>
+          <div class="genesis-home__stat">
+            <strong>{genesis.summary.contactAuthorized}/{genesis.summary.contactAttempts}</strong>
+            <span>External messages authorized</span>
+          </div>
         </div>
       </div>
     </div>

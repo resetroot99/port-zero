@@ -44,6 +44,9 @@ describe("buildContentPayload", () => {
     expect(payload.herald.dispatches).toHaveLength(DISPATCHES.length);
     expect(payload.roles).toHaveLength(ROLES.length);
     expect(payload.documents).toHaveLength(DOCUMENTS.length);
+    expect(payload.observatory.summary.ticks).toBe(168);
+    expect(payload.observatory.technologies.length).toBeGreaterThan(0);
+    expect(payload.observatory.institutions.length).toBeGreaterThan(0);
   });
 
   it("uses absolute canonical URLs", () => {
@@ -51,6 +54,8 @@ describe("buildContentPayload", () => {
     expect(payload.pages.every((page) => page.url.startsWith(site))).toBe(true);
     expect(payload.herald.dispatches.every((dispatch) => dispatch.url.startsWith(site))).toBe(true);
     expect(payload.machine.contentJson).toBe(`${site}/content.json`);
+    expect(payload.machine.genesisRun).toBe(`${site}/genesis/run.json`);
+    expect(payload.machine.sourceRepository).toBe("https://github.com/resetroot99/port-zero");
   });
 
   it("carries ISO dates for every dispatch", () => {
@@ -75,6 +80,9 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain(`${site}/llms-full.txt`);
     expect(text).toContain(`${site}/content.json`);
     expect(text).toContain(`${site}/herald/feed.xml`);
+    expect(text).toContain(`${site}/observatory/`);
+    expect(text).toContain(`${site}/genesis/run.json`);
+    expect(text).toContain("https://github.com/resetroot99/port-zero");
   });
 
   it("keeps the honesty notes", () => {
@@ -107,6 +115,8 @@ describe("buildLlmsFullTxt", () => {
     expect(text).toContain("## 8. Human roles and the Gate");
     expect(text).toContain("## 9. The Library");
     expect(text).toContain("## 10. The Seed Lab");
+    expect(text).toContain("## 11. The Genesis Observatory");
+    expect(text).toContain("## 12. Citation and contact");
   });
 
   it("contains every dispatch, including its body", () => {

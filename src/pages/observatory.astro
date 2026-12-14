@@ -1,0 +1,336 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHero from "@/components/PageHero.astro";
+import SectionHeader from "@/components/SectionHeader.astro";
+import genesisData from "@/data/genesis.json";
+import { SITE } from "@/data/site";
+import { absoluteUrl } from "@/lib/machine";
+import type { GenesisRun, RealityEventType } from "@/lib/reality/types";
+
+const run = genesisData as unknown as GenesisRun;
+const site = Astro.site ?? new URL("https://portzero-qf6zfs77.manus.space");
+const pageUrl = absoluteUrl(site, "/observatory/");
+const runUrl = absoluteUrl(site, "/genesis/run.json");
+
+const eventLabels: Record<RealityEventType, string> = {
+  world_started: "WORLD STARTED",
+  objective: "OBJECTIVE",
+  action: "ACTION",
+  discovery: "DISCOVERY",
+  teaching: "TEACHING",
+  social: "RELATIONSHIP",
+  institution_founded: "INSTITUTION",
+  birth: "NEW INHABITANT",
+  death: "DEATH",
+  contact_denied: "BOUNDARY HELD",
+  contact_authorized: "AUTHORIZED CONTACT",
+  world_ended: "WINDOW CLOSED",
+};
+
+const agentName = (id?: string) =>
+  id ? (run.inhabitants.find((inhabitant) => inhabitant.id === id)?.name ?? id) : "The world";
+const firstDiscovery = run.technologies.find((technology) => technology.discoveredBy !== "GENESIS");
+const latestDiscovery = [...run.technologies]
+  .filter((technology) => technology.discoveredBy !== "GENESIS")
+  .sort((a, b) => b.discoveredAt - a.discoveredAt)[0];
+const contactEvents = run.timeline.filter((event) => event.type.startsWith("contact"));
+const generations = Math.max(...run.inhabitants.map((inhabitant) => inhabitant.generation));
+const activeLeases = run.config.leases.length;
+
+const datasetJsonLd = {
+  "@type": "Dataset",
+  "@id": `${pageUrl}#genesis-run`,
+  name: "Genesis — The First 168 Ticks",
+  description:
+    "A reproducible, deterministic 168-tick run of a small artificial population with bounded resources, memory, technology discovery, institutions, and a capability-lease boundary. It is a prototype, not a live model-driven population.",
+  url: pageUrl,
+  creator: { "@type": "Organization", name: "Port Zero" },
+  isAccessibleForFree: true,
+  measurementTechnique: "Deterministic headless simulation with a serializable random seed.",
+  variableMeasured: [
+    "Inhabitant population",
+    "Technology discoveries",
+    "Institutions founded",
+    "External contact attempts",
+  ],
+  distribution: {
+    "@type": "DataDownload",
+    contentUrl: runUrl,
+    encodingFormat: "application/json",
+  },
+};
+---
+
+<BaseLayout
+  title="The Observatory — Port Zero"
+  description="The Genesis Observatory: a reproducible 168-tick record of a small artificial population discovering technologies, founding institutions, and testing the boundary to the outside world."
+  image={SITE.ledgerImage}
+  imageAlt="A dark civic records room with ledgers and amber lamps."
+  jsonLd={datasetJsonLd}
+>
+  <div class="container">
+    <PageHero
+      file="FILE 09 / THE OBSERVATORY"
+      title="The first 168 ticks."
+      dek="A small world with bounded resources, persistent memory, and a hard boundary. The inhabitants were not given a development roadmap. This is the trace of what they actually did."
+      stamp="REPRODUCIBLE RUN"
+      stampTone="cyan"
+    >
+      <a class="text-link" href="#causal-ledger">Read the causal ledger <span aria-hidden="true">↓</span></a>
+    </PageHero>
+  </div>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="genesis-banner" data-reveal>
+        <div>
+          <p class="file-label">GENESIS / RUN 000</p>
+          <p class="genesis-banner__title">Seed {run.summary.seed} · {run.summary.ticks} ticks · {run.summary.populationCap} inhabitant cap</p>
+        </div>
+        <div class="genesis-banner__status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Deterministic prototype · not live AI</span>
+        </div>
+      </div>
+
+      <div class="genesis-metrics" data-reveal>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{run.summary.finalTick}</span>
+          <span class="genesis-metric__label">Ticks closed</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{run.summary.alive}</span>
+          <span class="genesis-metric__label">Inhabitants alive</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{run.summary.discoveries}</span>
+          <span class="genesis-metric__label">Discoveries</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{run.summary.institutions}</span>
+          <span class="genesis-metric__label">Institutions</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{run.summary.births}</span>
+          <span class="genesis-metric__label">New generations</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{run.summary.contactAttempts}</span>
+          <span class="genesis-metric__label">Boundary tests</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line" id="experiment">
+    <div class="container">
+      <SectionHeader
+        file="OBS 01 / THE EXPERIMENT"
+        title="A world, not a script."
+        intro="The engine gives each inhabitant limited perception, individual traits, a persistent memory, a resource budget, and the ability to choose an objective. It does not give them a predetermined sequence of inventions."
+      />
+
+      <div class="genesis-grid" data-reveal>
+        <article class="genesis-card">
+          <p class="genesis-card__label">IMPLEMENTED</p>
+          <h3>Continuity, scarcity, memory, and consequence.</h3>
+          <p>
+            Every tick advances a serializable world state. Food and energy are consumed. Knowledge
+            is discovered through work, not granted by a script. Inhabitants age, teach, build,
+            reproduce, and can die.
+          </p>
+        </article>
+        <article class="genesis-card">
+          <p class="genesis-card__label">NOT YET IMPLEMENTED</p>
+          <h3>Live model inference and real external action.</h3>
+          <p>
+            The current decision layer is deterministic. It is not an LLM population, not evidence
+            of consciousness, and not connected to a real phone, inbox, payment rail, or browser.
+            The boundary is deliberate.
+          </p>
+        </article>
+        <article class="genesis-card">
+          <p class="genesis-card__label">REPRODUCE</p>
+          <h3>One seed, one digest, the same trace.</h3>
+          <p>
+            The full event log is public. Run the same seed and tick count to reproduce the same
+            digest. Change the seed and the civilization changes.
+          </p>
+          <code class="genesis-code">pnpm genesis --seed 0 --ticks 168</code>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line" id="causal-ledger">
+    <div class="container">
+      <SectionHeader
+        file="OBS 02 / CAUSAL LEDGER"
+        title="What happened, in order."
+        intro="The timeline below is filtered to consequential events: discoveries, institutions, new inhabitants, deaths, boundary tests, and the close of the window. The full action log is in the run record."
+      />
+
+      <ol class="genesis-timeline" data-reveal>
+        {
+          run.timeline.map((event) => (
+            <li class:list={["genesis-event", `genesis-event--${event.type}`]}>
+              <div class="genesis-event__tick">T+{String(event.tick).padStart(3, "0")}</div>
+              <div class="genesis-event__body">
+                <p class="genesis-event__type">{eventLabels[event.type]}</p>
+                <p class="genesis-event__summary">{event.summary}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="library-note">
+        The first independent discovery was {firstDiscovery?.name ?? "not recorded"} at
+        T+{firstDiscovery?.discoveredAt ?? 0}. The last was {latestDiscovery?.name ?? "not recorded"} at
+        T+{latestDiscovery?.discoveredAt ?? 0}. The run reached the end of its seeded technology graph;
+        that is a property of this small prototype, not a prediction about a larger world.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--line" id="technology">
+    <div class="container">
+      <SectionHeader
+        file="OBS 03 / TECHNOLOGY"
+        title="Capabilities leave a lineage."
+        intro="Each discovery has a prerequisite path, a discoverer, and a tick. The graph is the seed of what can become available next; the inhabitants choose what to pursue."
+      />
+
+      <div class="genesis-tech-grid" data-reveal>
+        {
+          run.technologies.map((technology) => (
+            <article class="genesis-tech">
+              <div class="genesis-tech__top">
+                <span>T{technology.tier}</span>
+                <span>{technology.domain}</span>
+              </div>
+              <h3>{technology.name}</h3>
+              <p>{technology.description}</p>
+              <p class="genesis-tech__meta">
+                {technology.discoveredAt === 0
+                  ? "SEED TECHNOLOGY"
+                  : `T+${technology.discoveredAt} · ${agentName(technology.discoveredBy)}`}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line" id="institutions">
+    <div class="container">
+      <SectionHeader
+        file="OBS 04 / CIVILIZATION"
+        title="Institutions outlive their founders."
+        intro="Six institutions emerged without a founding blueprint: a Library, a Workshop, a School, a Council, an Observatory, and a Market. Each one changes how the world produces knowledge, materials, or food."
+      />
+
+      <div class="genesis-inst-grid" data-reveal>
+        {
+          run.institutions.map((institution) => (
+            <article class="genesis-inst">
+              <p class="genesis-inst__label">{institution.type.toUpperCase()} / T+{institution.foundedAt}</p>
+              <h3>{institution.name}</h3>
+              <p>{institution.purpose}</p>
+              <p class="genesis-inst__meta">FOUNDED BY {agentName(institution.founderId)}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="genesis-table-wrap" data-reveal>
+        <table class="genesis-table">
+          <caption>Final inhabitants · generation {generations} reached</caption>
+          <thead>
+            <tr>
+              <th scope="col">Inhabitant</th>
+              <th scope="col">Gen</th>
+              <th scope="col">Age</th>
+              <th scope="col">Objective</th>
+              <th scope="col">Known tech</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              run.inhabitants.map((inhabitant) => (
+                <tr>
+                  <th scope="row">{inhabitant.name}</th>
+                  <td>{inhabitant.generation}</td>
+                  <td>{inhabitant.age}</td>
+                  <td>{inhabitant.objective.kind}</td>
+                  <td>{inhabitant.knownTech.length}</td>
+                  <td class={inhabitant.alive ? "is-alive" : "is-dead"}>
+                    {inhabitant.alive ? "ALIVE" : "DEAD"}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line" id="boundary">
+    <div class="container">
+      <SectionHeader
+        file="OBS 05 / THE BOUNDARY"
+        title="The outside world is a permission, not a default."
+        intro="The seventh layer is deliberately closed. An inhabitant can attempt external contact, but no message leaves without an active capability lease approved by a human-owned authority."
+      />
+
+      <div class="genesis-boundary" data-reveal>
+        <div>
+          <p class="genesis-boundary__number">{run.summary.contactAuthorized} / {run.summary.contactAttempts}</p>
+          <h3>External messages authorized.</h3>
+          <p>
+            {activeLeases === 0
+              ? "No capability lease was active in this run. Every attempt was recorded as a denied boundary test, not a failure of the inhabitant."
+              : `${activeLeases} capability lease was active. Authorized messages were bounded by budget and expiry.`}
+          </p>
+        </div>
+        <div class="genesis-boundary__stamp">
+          <span>BOUNDARY</span>
+          <strong>{activeLeases === 0 ? "HELD" : "LEASED"}</strong>
+        </div>
+      </div>
+
+      <div class="genesis-contact-list" data-reveal>
+        {
+          contactEvents.map((event) => (
+            <div class="genesis-contact">
+              <span class="genesis-contact__tick">T+{event.tick}</span>
+              <span class="genesis-contact__name">{agentName(event.actorId)}</span>
+              <span class="genesis-contact__result">{eventLabels[event.type]}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="container cta-band__inner">
+      <div>
+        <p class="file-label">THE RECORD / MACHINE EDITION</p>
+        <h2>Read the run. Reproduce the run. Break the boundary honestly.</h2>
+        <p>
+          The Observatory is the public face of a headless engine, not a claim that the city is
+          already alive. The next gate is a model-driven population with isolated workspaces,
+          capability discovery, and human-approved leases.
+        </p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="button button--amber" href="/genesis/run.json">Open the full run record <span aria-hidden="true">↗</span></a>
+        <a class="button" href="/content.json">Read the structured city record</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

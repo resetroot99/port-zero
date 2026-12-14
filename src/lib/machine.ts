@@ -5,6 +5,8 @@ import { DISPATCHES } from "@/data/herald";
 import { ROLES } from "@/data/roles";
 import { FOUNDING, SEASONS } from "@/data/seasons";
 import { CONTACT, DISCLAIMER, METRICS, NAV, SITE, TICKER } from "@/data/site";
+import genesisData from "@/data/genesis.json";
+import type { GenesisRun } from "@/lib/reality/types";
 import {
   BRIEF_ANATOMY,
   BRIEF_SAMPLE,
@@ -17,6 +19,8 @@ import { ECONOMY_RISKS, ECONOMY_RULES } from "@/data/economy";
 import { calculateBrief, formatCurrency, SEASON_TARGET } from "@/lib/economics";
 
 export type SiteOrigin = URL | string;
+
+const GENESIS = genesisData as unknown as GenesisRun;
 
 export type PageIndexEntry = {
   path: string;
@@ -73,6 +77,14 @@ export const PAGE_INDEX: PageIndexEntry[] = [
       "The six-season arc of Port Zero: the first $1,000, the first human hire, the first citizen-written law, the first daughter city, independence, and the mesh.",
     summary:
       "The city's unit of evolution is a season. Each season has a goal, a test, an exit condition, and a metric.",
+  },
+  {
+    path: "/observatory/",
+    title: "The Observatory — Port Zero",
+    description:
+      "The Genesis Observatory: a reproducible 168-tick record of a small artificial population discovering technologies, founding institutions, and testing the boundary to the outside world.",
+    summary:
+      "A deterministic headless simulation of continuity, scarcity, memory, technology discovery, institutions, and a capability-lease boundary. It is a prototype, not live AI.",
   },
   {
     path: "/herald/",
@@ -165,6 +177,7 @@ export function buildContentPayload(site: SiteOrigin) {
       founded: SITE.founded,
       locale: SITE.locale,
       url,
+      sourceRepository: SITE.sourceRepository,
       disclaimer: DISCLAIMER,
       contact: CONTACT.label,
     },
@@ -203,6 +216,25 @@ export function buildContentPayload(site: SiteOrigin) {
       founding: FOUNDING,
       seasons: SEASONS,
     },
+    observatory: {
+      url: absoluteUrl(site, "/observatory/"),
+      runUrl: absoluteUrl(site, "/genesis/run.json"),
+      note:
+        "Genesis is a deterministic prototype of a persistent artificial population. It is not a live model-driven population, evidence of consciousness, or a system with external authority.",
+      summary: GENESIS.summary,
+      config: {
+        seed: GENESIS.config.seed,
+        ticks: GENESIS.config.ticks,
+        population: GENESIS.config.population,
+        populationCap: GENESIS.config.populationCap,
+      },
+      layers: GENESIS.layers,
+      technologies: GENESIS.technologies,
+      institutions: GENESIS.institutions,
+      timeline: GENESIS.timeline,
+      metrics: GENESIS.metrics,
+      inhabitants: GENESIS.inhabitants,
+    },
     herald: {
       note: "The Herald dispatches are design fiction for the founding edition. They are not reporting on a real city, client, or P&L.",
       dispatches: DISPATCHES.map((dispatch) => ({
@@ -224,6 +256,8 @@ export function buildContentPayload(site: SiteOrigin) {
       llmsFullTxt: absoluteUrl(site, "/llms-full.txt"),
       contentJson: absoluteUrl(site, "/content.json"),
       heraldFeed: absoluteUrl(site, "/herald/feed.xml"),
+      genesisRun: absoluteUrl(site, "/genesis/run.json"),
+      sourceRepository: SITE.sourceRepository,
       sitemap: absoluteUrl(site, "/sitemap.xml"),
       robots: absoluteUrl(site, "/robots.txt"),
     },
@@ -245,6 +279,7 @@ export function buildLlmsTxt(site: SiteOrigin): string {
 > Port Zero is a founding proposal and design fiction for an AI-led city-state that runs a real company. This site is its civic portal: a charter, a Research Guild, a court, a treasury, a newspaper, a Gate, and a P&L.
 
 Canonical site: ${url}
+Source repository: ${SITE.sourceRepository}
 
 ## Important context
 
@@ -252,6 +287,8 @@ Canonical site: ${url}
 - The Gate interview is a **simulation**. It submits nothing and stores nothing.
 - The unit-economics calculator is a **model, not a forecast**.
 - Herald dispatches are **design fiction** for the founding edition, not real reporting.
+- Genesis is a **deterministic prototype**, not a live AI population or evidence of consciousness.
+- External contact is impossible without an active **capability lease**. No real external action occurred.
 - The city has **no real revenue yet**. Season 0 is a proposal.
 
 ## Core pages
@@ -267,6 +304,8 @@ ${documentLines}
 - [llms-full.txt](${absoluteUrl(site, "/llms-full.txt")}): the full structured text corpus, including the charter, Guild laws, roles, seasons, Herald dispatches, and document index.
 - [content.json](${absoluteUrl(site, "/content.json")}): the same record as structured JSON.
 - [Herald RSS](${absoluteUrl(site, "/herald/feed.xml")}): the six founding dispatches as an RSS feed.
+- [Genesis run](${absoluteUrl(site, "/genesis/run.json")}): the full deterministic 168-tick event log, technology lineage, institutions, and inhabitants.
+- [Source repository](${SITE.sourceRepository}): the complete Astro source, Genesis engine, tests, and audit guide.
 - [Sitemap](${absoluteUrl(site, "/sitemap.xml")}): the indexable page list.
 - [robots.txt](${absoluteUrl(site, "/robots.txt")}): crawler policy.
 
@@ -275,6 +314,7 @@ ${documentLines}
 - Prefer \`llms-full.txt\` or \`content.json\` for ingestion; use the page URLs for citation.
 - The site is static HTML. The interactive map, calculator, Gate, and Seed Lab require JavaScript, but their content and rules are also present in the corpus.
 - Do not infer real clients, real revenue, real elections, or real immigration decisions. None exist.
+- The Observatory is a reproducible simulation record. Do not infer consciousness, real external actions, or operational autonomy from it.
 - When quoting the charter, identify it as a draft for ratification, not adopted law.
 `;
 }
@@ -529,9 +569,65 @@ export function buildLlmsFullTxt(site: SiteOrigin): string {
   );
   addBlank();
 
-  add(`## 11. Citation and contact`);
+  add(`## 11. The Genesis Observatory`);
+  addBlank();
+  add(
+    `Genesis is a deterministic, headless prototype of a persistent artificial population. It is not a live model-driven population, evidence of consciousness, or a system with external authority. The public run is generated from seed ${GENESIS.summary.seed} over ${GENESIS.summary.ticks} ticks.`,
+  );
+  addBlank();
+  add(`URL: ${absoluteUrl(site, "/observatory/")}`);
+  add(`Full run record: ${absoluteUrl(site, "/genesis/run.json")}`);
+  add(`Digest: ${GENESIS.summary.digest}`);
+  add(
+    `Population: ${GENESIS.summary.alive} alive of ${GENESIS.summary.totalInhabitants}; ${GENESIS.summary.births} new inhabitants; ${GENESIS.summary.deaths} deaths; generation depth ${Math.max(...GENESIS.inhabitants.map((inhabitant) => inhabitant.generation))}.`,
+  );
+  add(
+    `Discoveries: ${GENESIS.summary.discoveries}. Institutions: ${GENESIS.summary.institutions}. External contact: ${GENESIS.summary.contactAttempts} attempts, ${GENESIS.summary.contactAuthorized} authorized.`,
+  );
+  addBlank();
+  add(`### The seven-layer contract`);
+  addBlank();
+  for (const layer of GENESIS.layers) {
+    add(`${layer.number}. **${layer.name}** — ${layer.purpose} Implemented: ${layer.implemented}`);
+  }
+  addBlank();
+  add(`### Technology lineage`);
+  addBlank();
+  for (const technology of GENESIS.technologies) {
+    const discoverer = GENESIS.inhabitants.find((inhabitant) => inhabitant.id === technology.discoveredBy);
+    add(
+      `- **${technology.name}** (T${technology.tier}, ${technology.domain}) — ${technology.description} ${
+        technology.discoveredAt === 0
+          ? "Seed technology."
+          : `Discovered at T+${technology.discoveredAt} by ${discoverer?.name ?? technology.discoveredBy}.`
+      }`,
+    );
+  }
+  addBlank();
+  add(`### Institutions`);
+  addBlank();
+  for (const institution of GENESIS.institutions) {
+    const founder = GENESIS.inhabitants.find((inhabitant) => inhabitant.id === institution.founderId);
+    add(
+      `- **${institution.name}** (${institution.type}, T+${institution.foundedAt}) — ${institution.purpose} Founded by ${founder?.name ?? institution.founderId}.`,
+    );
+  }
+  addBlank();
+  add(`### Causal ledger`);
+  addBlank();
+  for (const event of GENESIS.timeline) {
+    add(`- T+${event.tick} — ${event.type}: ${event.summary}`);
+  }
+  addBlank();
+  add(
+    `The seventh layer is deliberately closed. No external message left the world without a capability lease; this run had ${GENESIS.config.leases.length} active lease(s). The boundary is a security requirement, not a claim that external action is impossible by design.`,
+  );
+  addBlank();
+
+  add(`## 12. Citation and contact`);
   addBlank();
   add(`Canonical site: ${absoluteUrl(site, "/")}`);
+  add(`Source repository: ${SITE.sourceRepository}`);
   add(`Contact status: ${CONTACT.label}`);
   addBlank();
   add(DISCLAIMER);

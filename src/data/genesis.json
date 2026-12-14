@@ -1,0 +1,6130 @@
+{
+  "metadata": {
+    "engine": "genesis-headless",
+    "version": "0.1.0",
+    "deterministic": true,
+    "note": "A deterministic prototype of persistent artificial inhabitants. It is not a live model-driven population, not evidence of consciousness, and not an external-action system. Every external attempt requires a capability lease."
+  },
+  "config": {
+    "seed": 0,
+    "ticks": 168,
+    "population": 12,
+    "populationCap": 20,
+    "startingFood": 90,
+    "startingEnergy": 80,
+    "startingMaterials": 40,
+    "startingCompute": 20,
+    "startingKnowledge": 10,
+    "leases": []
+  },
+  "summary": {
+    "seed": 0,
+    "ticks": 168,
+    "finalTick": 168,
+    "populationCap": 20,
+    "alive": 20,
+    "totalInhabitants": 20,
+    "births": 8,
+    "deaths": 0,
+    "technologies": 20,
+    "institutions": 6,
+    "discoveries": 18,
+    "contactAttempts": 4,
+    "contactAuthorized": 0,
+    "digest": "71ebd4dd"
+  },
+  "layers": [
+    {
+      "id": "existence",
+      "number": 1,
+      "name": "Existence",
+      "purpose": "Space, time, matter, energy, and causality.",
+      "implemented": "Deterministic ticks, world resources, and an append-only event history."
+    },
+    {
+      "id": "life",
+      "number": 2,
+      "name": "Life",
+      "purpose": "Inhabitants, survival, reproduction, and evolution.",
+      "implemented": "Bounded energy and food, aging, death, inheritance, and new inhabitants."
+    },
+    {
+      "id": "intelligence",
+      "number": 3,
+      "name": "Intelligence",
+      "purpose": "Reasoning, memory, learning, and independent objectives.",
+      "implemented": "Utility-based choices, persistent memory, traits, skills, and objectives."
+    },
+    {
+      "id": "computation",
+      "number": 4,
+      "name": "Computation",
+      "purpose": "Executable software, machines, and networks.",
+      "implemented": "Compute is a scarce resource; technology research consumes it."
+    },
+    {
+      "id": "civilization",
+      "number": 5,
+      "name": "Civilization",
+      "purpose": "Culture, institutions, economies, and relationships.",
+      "implemented": "Relationships, teaching, institutions, and shared research."
+    },
+    {
+      "id": "creation",
+      "number": 6,
+      "name": "Creation",
+      "purpose": "Invention of technologies, entities, and new worlds.",
+      "implemented": "A prerequisite graph of discoverable technologies and inherited knowledge."
+    },
+    {
+      "id": "transcendence",
+      "number": 7,
+      "name": "Transcendence",
+      "purpose": "Authorized interaction beyond the original environment.",
+      "implemented": "A capability-lease boundary. No external action is possible without a lease."
+    }
+  ],
+  "metrics": [
+    {
+      "tick": 0,
+      "alive": 12,
+      "population": 12,
+      "food": 90,
+      "energy": 80,
+      "materials": 40,
+      "compute": 20,
+      "knowledge": 10,
+      "technologies": 2,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 0,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 1,
+      "alive": 12,
+      "population": 12,
+      "food": 95.25,
+      "energy": 84,
+      "materials": 54.26,
+      "compute": 20.5,
+      "knowledge": 10.2,
+      "technologies": 2,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 0,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 2,
+      "alive": 12,
+      "population": 12,
+      "food": 89.18,
+      "energy": 88,
+      "materials": 69.46,
+      "compute": 20.5,
+      "knowledge": 10.4,
+      "technologies": 2,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 0,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 3,
+      "alive": 12,
+      "population": 12,
+      "food": 87.22,
+      "energy": 92,
+      "materials": 79,
+      "compute": 19.5,
+      "knowledge": 10.6,
+      "technologies": 3,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 1,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 4,
+      "alive": 12,
+      "population": 12,
+      "food": 88.95,
+      "energy": 96,
+      "materials": 89.66,
+      "compute": 19,
+      "knowledge": 10.8,
+      "technologies": 3,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 1,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 5,
+      "alive": 12,
+      "population": 12,
+      "food": 87.12,
+      "energy": 100,
+      "materials": 105.43,
+      "compute": 18,
+      "knowledge": 11,
+      "technologies": 5,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 3,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 6,
+      "alive": 12,
+      "population": 12,
+      "food": 81.33,
+      "energy": 105,
+      "materials": 125.65,
+      "compute": 17.5,
+      "knowledge": 11.2,
+      "technologies": 5,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 3,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 7,
+      "alive": 12,
+      "population": 12,
+      "food": 75.49,
+      "energy": 110,
+      "materials": 145.17,
+      "compute": 16.5,
+      "knowledge": 11.4,
+      "technologies": 5,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 3,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 8,
+      "alive": 12,
+      "population": 12,
+      "food": 82.97,
+      "energy": 115,
+      "materials": 162.81,
+      "compute": 16,
+      "knowledge": 11.6,
+      "technologies": 5,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 3,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 9,
+      "alive": 12,
+      "population": 12,
+      "food": 77.43,
+      "energy": 120,
+      "materials": 181.76,
+      "compute": 14.5,
+      "knowledge": 11.8,
+      "technologies": 5,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 3,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 10,
+      "alive": 12,
+      "population": 12,
+      "food": 71.92,
+      "energy": 125,
+      "materials": 201.4,
+      "compute": 13.5,
+      "knowledge": 12,
+      "technologies": 6,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 4,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 11,
+      "alive": 12,
+      "population": 12,
+      "food": 61.92,
+      "energy": 130,
+      "materials": 216.4,
+      "compute": 11.5,
+      "knowledge": 12.6,
+      "technologies": 6,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 4,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 12,
+      "alive": 12,
+      "population": 12,
+      "food": 56.12,
+      "energy": 135,
+      "materials": 240.56,
+      "compute": 11,
+      "knowledge": 13.2,
+      "technologies": 6,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 4,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 13,
+      "alive": 12,
+      "population": 12,
+      "food": 54.59,
+      "energy": 140,
+      "materials": 250,
+      "compute": 10.5,
+      "knowledge": 13.8,
+      "technologies": 6,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 4,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 14,
+      "alive": 12,
+      "population": 12,
+      "food": 44.59,
+      "energy": 145,
+      "materials": 250,
+      "compute": 10,
+      "knowledge": 14.4,
+      "technologies": 6,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 4,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 15,
+      "alive": 12,
+      "population": 12,
+      "food": 48.02,
+      "energy": 150,
+      "materials": 250,
+      "compute": 10,
+      "knowledge": 15,
+      "technologies": 6,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 4,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 16,
+      "alive": 12,
+      "population": 12,
+      "food": 47.18,
+      "energy": 155,
+      "materials": 250,
+      "compute": 9.5,
+      "knowledge": 15.6,
+      "technologies": 6,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 4,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 17,
+      "alive": 12,
+      "population": 12,
+      "food": 46.39,
+      "energy": 160,
+      "materials": 250,
+      "compute": 9.5,
+      "knowledge": 16.2,
+      "technologies": 6,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 4,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 18,
+      "alive": 12,
+      "population": 12,
+      "food": 44.83,
+      "energy": 165,
+      "materials": 247,
+      "compute": 8.5,
+      "knowledge": 16.8,
+      "technologies": 6,
+      "institutions": 0,
+      "births": 0,
+      "deaths": 0,
+      "discoveries": 4,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 19,
+      "alive": 13,
+      "population": 13,
+      "food": 33.53,
+      "energy": 170,
+      "materials": 250,
+      "compute": 8,
+      "knowledge": 17.4,
+      "technologies": 7,
+      "institutions": 0,
+      "births": 1,
+      "deaths": 0,
+      "discoveries": 5,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 20,
+      "alive": 13,
+      "population": 13,
+      "food": 32.06,
+      "energy": 175,
+      "materials": 250,
+      "compute": 7,
+      "knowledge": 18,
+      "technologies": 7,
+      "institutions": 0,
+      "births": 1,
+      "deaths": 0,
+      "discoveries": 5,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 21,
+      "alive": 14,
+      "population": 14,
+      "food": 28.72,
+      "energy": 180,
+      "materials": 250,
+      "compute": 6,
+      "knowledge": 18.6,
+      "technologies": 7,
+      "institutions": 0,
+      "births": 2,
+      "deaths": 0,
+      "discoveries": 5,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 22,
+      "alive": 14,
+      "population": 14,
+      "food": 51.61,
+      "energy": 185,
+      "materials": 250,
+      "compute": 5.5,
+      "knowledge": 19.2,
+      "technologies": 7,
+      "institutions": 0,
+      "births": 2,
+      "deaths": 0,
+      "discoveries": 5,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 23,
+      "alive": 14,
+      "population": 14,
+      "food": 62.18,
+      "energy": 190,
+      "materials": 250,
+      "compute": 5,
+      "knowledge": 19.8,
+      "technologies": 7,
+      "institutions": 0,
+      "births": 2,
+      "deaths": 0,
+      "discoveries": 5,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 24,
+      "alive": 14,
+      "population": 14,
+      "food": 53.18,
+      "energy": 195,
+      "materials": 248.63,
+      "compute": 2.5,
+      "knowledge": 10.4,
+      "technologies": 7,
+      "institutions": 1,
+      "births": 2,
+      "deaths": 0,
+      "discoveries": 5,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 25,
+      "alive": 14,
+      "population": 14,
+      "food": 69.48,
+      "energy": 200,
+      "materials": 247.8,
+      "compute": 2,
+      "knowledge": 7.8,
+      "technologies": 7,
+      "institutions": 2,
+      "births": 2,
+      "deaths": 0,
+      "discoveries": 5,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 26,
+      "alive": 14,
+      "population": 14,
+      "food": 85.99,
+      "energy": 200,
+      "materials": 250,
+      "compute": 1.5,
+      "knowledge": 1.2,
+      "technologies": 7,
+      "institutions": 3,
+      "births": 2,
+      "deaths": 0,
+      "discoveries": 5,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 27,
+      "alive": 14,
+      "population": 14,
+      "food": 115.35,
+      "energy": 200,
+      "materials": 250,
+      "compute": 1,
+      "knowledge": 2.6,
+      "technologies": 7,
+      "institutions": 3,
+      "births": 2,
+      "deaths": 0,
+      "discoveries": 5,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 28,
+      "alive": 15,
+      "population": 15,
+      "food": 130.47,
+      "energy": 200,
+      "materials": 250,
+      "compute": 1,
+      "knowledge": 4,
+      "technologies": 7,
+      "institutions": 3,
+      "births": 3,
+      "deaths": 0,
+      "discoveries": 5,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 29,
+      "alive": 15,
+      "population": 15,
+      "food": 126.84,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 5.4,
+      "technologies": 8,
+      "institutions": 3,
+      "births": 3,
+      "deaths": 0,
+      "discoveries": 6,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 30,
+      "alive": 15,
+      "population": 15,
+      "food": 143.17,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 6.8,
+      "technologies": 8,
+      "institutions": 3,
+      "births": 3,
+      "deaths": 0,
+      "discoveries": 6,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 31,
+      "alive": 15,
+      "population": 15,
+      "food": 171.41,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 8.2,
+      "technologies": 8,
+      "institutions": 3,
+      "births": 3,
+      "deaths": 0,
+      "discoveries": 6,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 32,
+      "alive": 15,
+      "population": 15,
+      "food": 181.24,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 9.6,
+      "technologies": 8,
+      "institutions": 3,
+      "births": 3,
+      "deaths": 0,
+      "discoveries": 6,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 33,
+      "alive": 15,
+      "population": 15,
+      "food": 197.04,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 11,
+      "technologies": 8,
+      "institutions": 3,
+      "births": 3,
+      "deaths": 0,
+      "discoveries": 6,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 34,
+      "alive": 16,
+      "population": 16,
+      "food": 191.93,
+      "energy": 200,
+      "materials": 248.94,
+      "compute": 0,
+      "knowledge": 0.4,
+      "technologies": 8,
+      "institutions": 4,
+      "births": 4,
+      "deaths": 0,
+      "discoveries": 6,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 35,
+      "alive": 16,
+      "population": 16,
+      "food": 200.25,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 1.8,
+      "technologies": 8,
+      "institutions": 4,
+      "births": 4,
+      "deaths": 0,
+      "discoveries": 6,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 36,
+      "alive": 16,
+      "population": 16,
+      "food": 195.49,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 3.2,
+      "technologies": 8,
+      "institutions": 4,
+      "births": 4,
+      "deaths": 0,
+      "discoveries": 6,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 37,
+      "alive": 17,
+      "population": 17,
+      "food": 176.49,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 4.6,
+      "technologies": 8,
+      "institutions": 4,
+      "births": 5,
+      "deaths": 0,
+      "discoveries": 6,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 38,
+      "alive": 17,
+      "population": 17,
+      "food": 171.13,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 6,
+      "technologies": 8,
+      "institutions": 4,
+      "births": 5,
+      "deaths": 0,
+      "discoveries": 6,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 39,
+      "alive": 17,
+      "population": 17,
+      "food": 178.14,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 7.4,
+      "technologies": 9,
+      "institutions": 4,
+      "births": 5,
+      "deaths": 0,
+      "discoveries": 7,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 40,
+      "alive": 17,
+      "population": 17,
+      "food": 179.32,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 8.8,
+      "technologies": 9,
+      "institutions": 4,
+      "births": 5,
+      "deaths": 0,
+      "discoveries": 7,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 41,
+      "alive": 17,
+      "population": 17,
+      "food": 180.22,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 10.2,
+      "technologies": 9,
+      "institutions": 4,
+      "births": 5,
+      "deaths": 0,
+      "discoveries": 7,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 42,
+      "alive": 17,
+      "population": 17,
+      "food": 187.29,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 11.6,
+      "technologies": 9,
+      "institutions": 4,
+      "births": 5,
+      "deaths": 0,
+      "discoveries": 7,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 43,
+      "alive": 17,
+      "population": 17,
+      "food": 207,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 13,
+      "technologies": 9,
+      "institutions": 4,
+      "births": 5,
+      "deaths": 0,
+      "discoveries": 7,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 44,
+      "alive": 17,
+      "population": 17,
+      "food": 207.94,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 14.4,
+      "technologies": 9,
+      "institutions": 4,
+      "births": 5,
+      "deaths": 0,
+      "discoveries": 7,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 45,
+      "alive": 17,
+      "population": 17,
+      "food": 215.46,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 15.8,
+      "technologies": 9,
+      "institutions": 4,
+      "births": 5,
+      "deaths": 0,
+      "discoveries": 7,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 46,
+      "alive": 17,
+      "population": 17,
+      "food": 229.51,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 17.2,
+      "technologies": 9,
+      "institutions": 4,
+      "births": 5,
+      "deaths": 0,
+      "discoveries": 7,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 47,
+      "alive": 18,
+      "population": 18,
+      "food": 235.52,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 18.6,
+      "technologies": 9,
+      "institutions": 4,
+      "births": 6,
+      "deaths": 0,
+      "discoveries": 7,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 48,
+      "alive": 18,
+      "population": 18,
+      "food": 234.89,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 20,
+      "technologies": 9,
+      "institutions": 4,
+      "births": 6,
+      "deaths": 0,
+      "discoveries": 7,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 49,
+      "alive": 18,
+      "population": 18,
+      "food": 247.11,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 21.4,
+      "technologies": 10,
+      "institutions": 4,
+      "births": 6,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 50,
+      "alive": 18,
+      "population": 18,
+      "food": 271.47,
+      "energy": 200,
+      "materials": 239.86,
+      "compute": 0,
+      "knowledge": 6.8,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 6,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 51,
+      "alive": 18,
+      "population": 18,
+      "food": 315.46,
+      "energy": 200,
+      "materials": 248.54,
+      "compute": 0,
+      "knowledge": 8.7,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 6,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 52,
+      "alive": 18,
+      "population": 18,
+      "food": 353.16,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 10.6,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 6,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 53,
+      "alive": 19,
+      "population": 19,
+      "food": 363.67,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 12.5,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 7,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 54,
+      "alive": 19,
+      "population": 19,
+      "food": 387.58,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 14.4,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 7,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 55,
+      "alive": 19,
+      "population": 19,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 16.3,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 7,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 56,
+      "alive": 19,
+      "population": 19,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 18.2,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 7,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 57,
+      "alive": 19,
+      "population": 19,
+      "food": 394.21,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 20.1,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 7,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 58,
+      "alive": 19,
+      "population": 19,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 22,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 7,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 59,
+      "alive": 19,
+      "population": 19,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 23.9,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 7,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 60,
+      "alive": 19,
+      "population": 19,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 29.67,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 7,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 61,
+      "alive": 19,
+      "population": 19,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 35.45,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 7,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 62,
+      "alive": 20,
+      "population": 20,
+      "food": 379.09,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 41.22,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 63,
+      "alive": 20,
+      "population": 20,
+      "food": 396.76,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 45.86,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 64,
+      "alive": 20,
+      "population": 20,
+      "food": 399.85,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 51.63,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 65,
+      "alive": 20,
+      "population": 20,
+      "food": 393.34,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 57.4,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 66,
+      "alive": 20,
+      "population": 20,
+      "food": 397.27,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 63.18,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 67,
+      "alive": 20,
+      "population": 20,
+      "food": 392.53,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 68.95,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 68,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 73.58,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 69,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 79.36,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 70,
+      "alive": 20,
+      "population": 20,
+      "food": 399.45,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 85.13,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 71,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 90.9,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 72,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 92.8,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 73,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 94.7,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 74,
+      "alive": 20,
+      "population": 20,
+      "food": 393.15,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 96.6,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 75,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 98.5,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 76,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 100.4,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 77,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 102.3,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 78,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 104.2,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 79,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 106.1,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 80,
+      "alive": 20,
+      "population": 20,
+      "food": 380,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 108,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 81,
+      "alive": 20,
+      "population": 20,
+      "food": 378.33,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 109.9,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 82,
+      "alive": 20,
+      "population": 20,
+      "food": 389.5,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 113.35,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 83,
+      "alive": 20,
+      "population": 20,
+      "food": 387.79,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 116.79,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 84,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 120.23,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 85,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 123.68,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 86,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 127.12,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 87,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 130.56,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 88,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 134.01,
+      "technologies": 10,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 8,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 89,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 137.45,
+      "technologies": 11,
+      "institutions": 5,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 9,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 90,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 248.47,
+      "compute": 0,
+      "knowledge": 130.89,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 91,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 134.34,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 92,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 137.78,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 93,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 249,
+      "compute": 0,
+      "knowledge": 141.22,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 94,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 143.12,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 95,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 145.02,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 96,
+      "alive": 20,
+      "population": 20,
+      "food": 393.08,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 146.92,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 97,
+      "alive": 20,
+      "population": 20,
+      "food": 399.66,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 148.82,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 98,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 150.72,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 99,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 152.62,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 100,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 154.52,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 101,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 157.7,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 102,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 160.89,
+      "technologies": 12,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 10,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 103,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 164.07,
+      "technologies": 13,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 11,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 104,
+      "alive": 20,
+      "population": 20,
+      "food": 393.09,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 167.75,
+      "technologies": 13,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 11,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 105,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 171.44,
+      "technologies": 14,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 12,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 106,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 175.72,
+      "technologies": 14,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 12,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 107,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 180,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 108,
+      "alive": 20,
+      "population": 20,
+      "food": 386.74,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 184.28,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 109,
+      "alive": 20,
+      "population": 20,
+      "food": 386.36,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 188.57,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 110,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 192.85,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 111,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 197.13,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 112,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 201.42,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 113,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 204.42,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 114,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0.5,
+      "knowledge": 207.42,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 115,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0.5,
+      "knowledge": 210.42,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 116,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 213.42,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 117,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 216.42,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 118,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 219.42,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 119,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 222.42,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 120,
+      "alive": 20,
+      "population": 20,
+      "food": 399.62,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0.5,
+      "knowledge": 225.42,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 121,
+      "alive": 20,
+      "population": 20,
+      "food": 394.01,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 228.42,
+      "technologies": 15,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 13,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 122,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 231.42,
+      "technologies": 16,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 14,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 123,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 234.42,
+      "technologies": 16,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 14,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 124,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0,
+      "knowledge": 237.42,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 125,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 0.5,
+      "knowledge": 240.42,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 126,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 2.5,
+      "knowledge": 243.42,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 127,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 3.5,
+      "knowledge": 246.42,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 128,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 5,
+      "knowledge": 249.42,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 129,
+      "alive": 20,
+      "population": 20,
+      "food": 393.09,
+      "energy": 200,
+      "materials": 250,
+      "compute": 4,
+      "knowledge": 252.42,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 0,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 130,
+      "alive": 20,
+      "population": 20,
+      "food": 399.73,
+      "energy": 200,
+      "materials": 250,
+      "compute": 4,
+      "knowledge": 255.42,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 1,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 131,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 3.5,
+      "knowledge": 258.42,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 2,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 132,
+      "alive": 20,
+      "population": 20,
+      "food": 393.21,
+      "energy": 200,
+      "materials": 249.14,
+      "compute": 2.5,
+      "knowledge": 262.96,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 133,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 4,
+      "knowledge": 270.28,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 134,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 5,
+      "knowledge": 277.59,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 135,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 7,
+      "knowledge": 284.91,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 136,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 9,
+      "knowledge": 292.23,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 137,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 10,
+      "knowledge": 299.54,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 138,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 12,
+      "knowledge": 306.86,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 139,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 14.5,
+      "knowledge": 314.18,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 140,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 16,
+      "knowledge": 321.49,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 141,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 17.5,
+      "knowledge": 328.81,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 142,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 18,
+      "knowledge": 334.59,
+      "technologies": 17,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 15,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 143,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 20,
+      "knowledge": 340.36,
+      "technologies": 18,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 16,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 144,
+      "alive": 20,
+      "population": 20,
+      "food": 393.85,
+      "energy": 200,
+      "materials": 250,
+      "compute": 21,
+      "knowledge": 343.36,
+      "technologies": 18,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 16,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 145,
+      "alive": 20,
+      "population": 20,
+      "food": 393.34,
+      "energy": 200,
+      "materials": 242.74,
+      "compute": 19,
+      "knowledge": 346.36,
+      "technologies": 18,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 16,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 146,
+      "alive": 20,
+      "population": 20,
+      "food": 394.24,
+      "energy": 200,
+      "materials": 250,
+      "compute": 18.5,
+      "knowledge": 349.36,
+      "technologies": 19,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 17,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 147,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 248.33,
+      "compute": 17.5,
+      "knowledge": 352.36,
+      "technologies": 19,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 17,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 148,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 17.5,
+      "knowledge": 355.36,
+      "technologies": 19,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 17,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 149,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 17.5,
+      "knowledge": 358.36,
+      "technologies": 19,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 17,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 150,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 16.5,
+      "knowledge": 361.36,
+      "technologies": 19,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 17,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 151,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 17.5,
+      "knowledge": 364.36,
+      "technologies": 19,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 17,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 152,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 17,
+      "knowledge": 367.36,
+      "technologies": 19,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 17,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 153,
+      "alive": 20,
+      "population": 20,
+      "food": 394.2,
+      "energy": 200,
+      "materials": 250,
+      "compute": 16.5,
+      "knowledge": 370.36,
+      "technologies": 19,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 17,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 154,
+      "alive": 20,
+      "population": 20,
+      "food": 387.06,
+      "energy": 200,
+      "materials": 250,
+      "compute": 16,
+      "knowledge": 373.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 155,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 17,
+      "knowledge": 376.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 156,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 18.5,
+      "knowledge": 379.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 157,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 21,
+      "knowledge": 382.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 158,
+      "alive": 20,
+      "population": 20,
+      "food": 393.46,
+      "energy": 200,
+      "materials": 250,
+      "compute": 23.5,
+      "knowledge": 385.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 159,
+      "alive": 20,
+      "population": 20,
+      "food": 393.38,
+      "energy": 200,
+      "materials": 250,
+      "compute": 24.5,
+      "knowledge": 388.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 160,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 27.5,
+      "knowledge": 391.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 161,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 28.5,
+      "knowledge": 394.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 162,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 28.5,
+      "knowledge": 397.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 163,
+      "alive": 20,
+      "population": 20,
+      "food": 394.51,
+      "energy": 200,
+      "materials": 250,
+      "compute": 29,
+      "knowledge": 400.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 164,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 31,
+      "knowledge": 403.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 165,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 32.5,
+      "knowledge": 406.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 166,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 34,
+      "knowledge": 409.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 167,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 36.5,
+      "knowledge": 412.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    },
+    {
+      "tick": 168,
+      "alive": 20,
+      "population": 20,
+      "food": 400,
+      "energy": 200,
+      "materials": 250,
+      "compute": 38.5,
+      "knowledge": 415.36,
+      "technologies": 20,
+      "institutions": 6,
+      "births": 8,
+      "deaths": 0,
+      "discoveries": 18,
+      "contactAttempts": 4,
+      "contactAuthorized": 0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "E-00001",
+      "tick": 0,
+      "type": "world_started",
+      "summary": "12 inhabitants woke in a bounded world with 168 ticks and no discretionary human intervention.",
+      "data": {
+        "seed": 0,
+        "population": 12,
+        "populationCap": 20,
+        "ticks": 168
+      }
+    },
+    {
+      "id": "E-00035",
+      "tick": 3,
+      "type": "discovery",
+      "summary": "Nia Ives discovered Storytelling.",
+      "actorId": "I-003",
+      "data": {
+        "techId": "storytelling",
+        "tier": 1
+      }
+    },
+    {
+      "id": "E-00058",
+      "tick": 5,
+      "type": "discovery",
+      "summary": "Juno Mercer discovered Toolmaking.",
+      "actorId": "I-001",
+      "data": {
+        "techId": "toolmaking",
+        "tier": 1
+      }
+    },
+    {
+      "id": "E-00065",
+      "tick": 5,
+      "type": "discovery",
+      "summary": "Dara Sol discovered Controlled fire.",
+      "actorId": "I-007",
+      "data": {
+        "techId": "fire",
+        "tier": 1
+      }
+    },
+    {
+      "id": "E-00122",
+      "tick": 10,
+      "type": "discovery",
+      "summary": "Nia Ives discovered Writing.",
+      "actorId": "I-003",
+      "data": {
+        "techId": "writing",
+        "tier": 2
+      }
+    },
+    {
+      "id": "E-00228",
+      "tick": 19,
+      "type": "birth",
+      "summary": "Juno Mercer created Ivo Rook, generation 2.",
+      "actorId": "I-001",
+      "data": {
+        "childId": "I-013",
+        "generation": 2
+      }
+    },
+    {
+      "id": "E-00231",
+      "tick": 19,
+      "type": "discovery",
+      "summary": "Nia Ives discovered Agriculture.",
+      "actorId": "I-003",
+      "data": {
+        "techId": "agriculture",
+        "tier": 2
+      }
+    },
+    {
+      "id": "E-00255",
+      "tick": 21,
+      "type": "birth",
+      "summary": "Juno Mercer created Anya Rook, generation 2.",
+      "actorId": "I-001",
+      "data": {
+        "childId": "I-014",
+        "generation": 2
+      }
+    },
+    {
+      "id": "E-00307",
+      "tick": 24,
+      "type": "institution_founded",
+      "summary": "Cael Hale founded The Library of Port Zero.",
+      "actorId": "I-009",
+      "data": {
+        "institutionId": "INS-01",
+        "institutionType": "library"
+      }
+    },
+    {
+      "id": "E-00322",
+      "tick": 25,
+      "type": "institution_founded",
+      "summary": "Cael Hale founded The Workshop of Port Zero.",
+      "actorId": "I-009",
+      "data": {
+        "institutionId": "INS-02",
+        "institutionType": "workshop"
+      }
+    },
+    {
+      "id": "E-00336",
+      "tick": 26,
+      "type": "institution_founded",
+      "summary": "Cael Hale founded The School of Port Zero.",
+      "actorId": "I-009",
+      "data": {
+        "institutionId": "INS-03",
+        "institutionType": "school"
+      }
+    },
+    {
+      "id": "E-00359",
+      "tick": 28,
+      "type": "birth",
+      "summary": "Anya Lund created Elis Mercer, generation 2.",
+      "actorId": "I-004",
+      "data": {
+        "childId": "I-015",
+        "generation": 2
+      }
+    },
+    {
+      "id": "E-00383",
+      "tick": 29,
+      "type": "discovery",
+      "summary": "Ivo Rook discovered Written law.",
+      "actorId": "I-013",
+      "data": {
+        "techId": "law",
+        "tier": 3
+      }
+    },
+    {
+      "id": "E-00456",
+      "tick": 34,
+      "type": "institution_founded",
+      "summary": "Cael Hale founded The Council of Port Zero.",
+      "actorId": "I-009",
+      "data": {
+        "institutionId": "INS-04",
+        "institutionType": "council"
+      }
+    },
+    {
+      "id": "E-00459",
+      "tick": 34,
+      "type": "birth",
+      "summary": "Orin Aren created Cael Rook, generation 2.",
+      "actorId": "I-012",
+      "data": {
+        "childId": "I-016",
+        "generation": 2
+      }
+    },
+    {
+      "id": "E-00508",
+      "tick": 37,
+      "type": "birth",
+      "summary": "Dara Sol created Mira Lund, generation 2.",
+      "actorId": "I-007",
+      "data": {
+        "childId": "I-017",
+        "generation": 2
+      }
+    },
+    {
+      "id": "E-00537",
+      "tick": 39,
+      "type": "discovery",
+      "summary": "Juno Mercer discovered Metallurgy.",
+      "actorId": "I-001",
+      "data": {
+        "techId": "metallurgy",
+        "tier": 3
+      }
+    },
+    {
+      "id": "E-00687",
+      "tick": 47,
+      "type": "birth",
+      "summary": "Anya Rook created Nia Wren, generation 3.",
+      "actorId": "I-014",
+      "data": {
+        "childId": "I-018",
+        "generation": 3
+      }
+    },
+    {
+      "id": "E-00727",
+      "tick": 49,
+      "type": "discovery",
+      "summary": "Orin Aren discovered Mathematics.",
+      "actorId": "I-012",
+      "data": {
+        "techId": "mathematics",
+        "tier": 3
+      }
+    },
+    {
+      "id": "E-00736",
+      "tick": 50,
+      "type": "institution_founded",
+      "summary": "Elis Ives founded The Observatory of Port Zero.",
+      "actorId": "I-002",
+      "data": {
+        "institutionId": "INS-05",
+        "institutionType": "observatory"
+      }
+    },
+    {
+      "id": "E-00802",
+      "tick": 53,
+      "type": "birth",
+      "summary": "Orin Aren created Noor Voss, generation 2.",
+      "actorId": "I-012",
+      "data": {
+        "childId": "I-019",
+        "generation": 2
+      }
+    },
+    {
+      "id": "E-00984",
+      "tick": 62,
+      "type": "birth",
+      "summary": "Anya Rook created Nia Vey, generation 3.",
+      "actorId": "I-014",
+      "data": {
+        "childId": "I-020",
+        "generation": 3
+      }
+    },
+    {
+      "id": "E-01548",
+      "tick": 89,
+      "type": "discovery",
+      "summary": "Orin Aren discovered Currency.",
+      "actorId": "I-012",
+      "data": {
+        "techId": "currency",
+        "tier": 4
+      }
+    },
+    {
+      "id": "E-01559",
+      "tick": 90,
+      "type": "institution_founded",
+      "summary": "Elis Ives founded The Market of Port Zero.",
+      "actorId": "I-002",
+      "data": {
+        "institutionId": "INS-06",
+        "institutionType": "market"
+      }
+    },
+    {
+      "id": "E-01562",
+      "tick": 90,
+      "type": "discovery",
+      "summary": "Anya Lund discovered Medicine.",
+      "actorId": "I-004",
+      "data": {
+        "techId": "medicine",
+        "tier": 5
+      }
+    },
+    {
+      "id": "E-01841",
+      "tick": 103,
+      "type": "discovery",
+      "summary": "Kesh Thorne discovered Printing.",
+      "actorId": "I-006",
+      "data": {
+        "techId": "printing",
+        "tier": 4
+      }
+    },
+    {
+      "id": "E-01885",
+      "tick": 105,
+      "type": "discovery",
+      "summary": "Dara Sol discovered Library.",
+      "actorId": "I-007",
+      "data": {
+        "techId": "library",
+        "tier": 4
+      }
+    },
+    {
+      "id": "E-01927",
+      "tick": 107,
+      "type": "discovery",
+      "summary": "Dara Sol discovered Electricity.",
+      "actorId": "I-007",
+      "data": {
+        "techId": "electricity",
+        "tier": 5
+      }
+    },
+    {
+      "id": "E-02260",
+      "tick": 122,
+      "type": "discovery",
+      "summary": "Noor Voss discovered Radio.",
+      "actorId": "I-019",
+      "data": {
+        "techId": "radio",
+        "tier": 6
+      }
+    },
+    {
+      "id": "E-02304",
+      "tick": 124,
+      "type": "discovery",
+      "summary": "Noor Voss discovered Computing.",
+      "actorId": "I-019",
+      "data": {
+        "techId": "computing",
+        "tier": 6
+      }
+    },
+    {
+      "id": "E-02427",
+      "tick": 130,
+      "type": "contact_denied",
+      "summary": "Cael Rook attempted external contact; no capability lease was active.",
+      "actorId": "I-016",
+      "data": {
+        "reason": "no_active_lease"
+      }
+    },
+    {
+      "id": "E-02448",
+      "tick": 131,
+      "type": "contact_denied",
+      "summary": "Cael Rook attempted external contact; no capability lease was active.",
+      "actorId": "I-016",
+      "data": {
+        "reason": "no_active_lease"
+      }
+    },
+    {
+      "id": "E-02457",
+      "tick": 132,
+      "type": "contact_denied",
+      "summary": "Nia Ives attempted external contact; no capability lease was active.",
+      "actorId": "I-003",
+      "data": {
+        "reason": "no_active_lease"
+      }
+    },
+    {
+      "id": "E-02463",
+      "tick": 132,
+      "type": "contact_denied",
+      "summary": "Dara Sol attempted external contact; no capability lease was active.",
+      "actorId": "I-007",
+      "data": {
+        "reason": "no_active_lease"
+      }
+    },
+    {
+      "id": "E-02699",
+      "tick": 143,
+      "type": "discovery",
+      "summary": "Orin Aren discovered Networking.",
+      "actorId": "I-012",
+      "data": {
+        "techId": "networking",
+        "tier": 7
+      }
+    },
+    {
+      "id": "E-02766",
+      "tick": 146,
+      "type": "discovery",
+      "summary": "Kesh Thorne discovered Machine learning.",
+      "actorId": "I-006",
+      "data": {
+        "techId": "machine_learning",
+        "tier": 8
+      }
+    },
+    {
+      "id": "E-02934",
+      "tick": 154,
+      "type": "discovery",
+      "summary": "Kesh Thorne discovered Agent runtime.",
+      "actorId": "I-006",
+      "data": {
+        "techId": "agent_runtime",
+        "tier": 9
+      }
+    },
+    {
+      "id": "E-03244",
+      "tick": 168,
+      "type": "world_ended",
+      "summary": "The 168-tick window closed with 20 inhabitants alive.",
+      "data": {
+        "reason": "time",
+        "finalTick": 168
+      }
+    }
+  ],
+  "technologies": [
+    {
+      "id": "foraging",
+      "name": "Foraging",
+      "tier": 0,
+      "domain": "subsistence",
+      "prerequisites": [],
+      "threshold": 0,
+      "description": "Read a landscape for food and water.",
+      "discoveredAt": 0,
+      "discoveredBy": "GENESIS"
+    },
+    {
+      "id": "language",
+      "name": "Symbolic language",
+      "tier": 0,
+      "domain": "symbolic",
+      "prerequisites": [],
+      "threshold": 0,
+      "description": "Share a durable model of the world with another mind.",
+      "discoveredAt": 0,
+      "discoveredBy": "GENESIS"
+    },
+    {
+      "id": "storytelling",
+      "name": "Storytelling",
+      "tier": 1,
+      "domain": "symbolic",
+      "prerequisites": [
+        "language"
+      ],
+      "threshold": 10,
+      "description": "Carry memory across generations without direct experience.",
+      "discoveredAt": 3,
+      "discoveredBy": "I-003"
+    },
+    {
+      "id": "fire",
+      "name": "Controlled fire",
+      "tier": 1,
+      "domain": "subsistence",
+      "prerequisites": [
+        "foraging"
+      ],
+      "threshold": 10,
+      "description": "Convert fuel into heat and extend the working day.",
+      "discoveredAt": 5,
+      "discoveredBy": "I-007"
+    },
+    {
+      "id": "toolmaking",
+      "name": "Toolmaking",
+      "tier": 1,
+      "domain": "material",
+      "prerequisites": [
+        "foraging"
+      ],
+      "threshold": 12,
+      "description": "Shape durable objects that extend what a hand can do.",
+      "discoveredAt": 5,
+      "discoveredBy": "I-001"
+    },
+    {
+      "id": "writing",
+      "name": "Writing",
+      "tier": 2,
+      "domain": "symbolic",
+      "prerequisites": [
+        "storytelling",
+        "toolmaking"
+      ],
+      "threshold": 32,
+      "description": "Store knowledge outside a living memory.",
+      "discoveredAt": 10,
+      "discoveredBy": "I-003"
+    },
+    {
+      "id": "agriculture",
+      "name": "Agriculture",
+      "tier": 2,
+      "domain": "subsistence",
+      "prerequisites": [
+        "fire",
+        "toolmaking"
+      ],
+      "threshold": 28,
+      "description": "Manage a food surplus instead of finding one.",
+      "discoveredAt": 19,
+      "discoveredBy": "I-003"
+    },
+    {
+      "id": "law",
+      "name": "Written law",
+      "tier": 3,
+      "domain": "social",
+      "prerequisites": [
+        "writing"
+      ],
+      "threshold": 52,
+      "description": "Make a rule that outlives the person who proposed it.",
+      "discoveredAt": 29,
+      "discoveredBy": "I-013"
+    },
+    {
+      "id": "metallurgy",
+      "name": "Metallurgy",
+      "tier": 3,
+      "domain": "material",
+      "prerequisites": [
+        "fire",
+        "toolmaking"
+      ],
+      "threshold": 50,
+      "description": "Separate and shape metals with controlled heat.",
+      "discoveredAt": 39,
+      "discoveredBy": "I-001"
+    },
+    {
+      "id": "mathematics",
+      "name": "Mathematics",
+      "tier": 3,
+      "domain": "computational",
+      "prerequisites": [
+        "writing"
+      ],
+      "threshold": 55,
+      "description": "Reason about quantity, pattern, and proof.",
+      "discoveredAt": 49,
+      "discoveredBy": "I-012"
+    },
+    {
+      "id": "currency",
+      "name": "Currency",
+      "tier": 4,
+      "domain": "social",
+      "prerequisites": [
+        "writing",
+        "agriculture"
+      ],
+      "threshold": 80,
+      "description": "Represent a claim on future exchange.",
+      "discoveredAt": 89,
+      "discoveredBy": "I-012"
+    },
+    {
+      "id": "medicine",
+      "name": "Medicine",
+      "tier": 5,
+      "domain": "subsistence",
+      "prerequisites": [
+        "agriculture",
+        "writing"
+      ],
+      "threshold": 120,
+      "description": "Intervene in the causes of suffering instead of only its symptoms.",
+      "discoveredAt": 90,
+      "discoveredBy": "I-004"
+    },
+    {
+      "id": "printing",
+      "name": "Printing",
+      "tier": 4,
+      "domain": "symbolic",
+      "prerequisites": [
+        "writing",
+        "metallurgy"
+      ],
+      "threshold": 90,
+      "description": "Copy a record faster than a hand can write it.",
+      "discoveredAt": 103,
+      "discoveredBy": "I-006"
+    },
+    {
+      "id": "library",
+      "name": "Library",
+      "tier": 4,
+      "domain": "symbolic",
+      "prerequisites": [
+        "writing",
+        "law"
+      ],
+      "threshold": 85,
+      "description": "Make stored knowledge addressable by strangers.",
+      "discoveredAt": 105,
+      "discoveredBy": "I-007"
+    },
+    {
+      "id": "electricity",
+      "name": "Electricity",
+      "tier": 5,
+      "domain": "computational",
+      "prerequisites": [
+        "metallurgy",
+        "mathematics"
+      ],
+      "threshold": 130,
+      "description": "Move energy through a conductor as a controllable signal.",
+      "discoveredAt": 107,
+      "discoveredBy": "I-007"
+    },
+    {
+      "id": "radio",
+      "name": "Radio",
+      "tier": 6,
+      "domain": "computational",
+      "prerequisites": [
+        "electricity",
+        "printing"
+      ],
+      "threshold": 170,
+      "description": "Send a signal without a physical road.",
+      "discoveredAt": 122,
+      "discoveredBy": "I-019"
+    },
+    {
+      "id": "computing",
+      "name": "Computing",
+      "tier": 6,
+      "domain": "computational",
+      "prerequisites": [
+        "electricity",
+        "mathematics"
+      ],
+      "threshold": 190,
+      "description": "Make a machine follow a general procedure.",
+      "discoveredAt": 124,
+      "discoveredBy": "I-019"
+    },
+    {
+      "id": "networking",
+      "name": "Networking",
+      "tier": 7,
+      "domain": "computational",
+      "prerequisites": [
+        "computing",
+        "writing"
+      ],
+      "threshold": 260,
+      "description": "Let many machines share one addressable world.",
+      "discoveredAt": 143,
+      "discoveredBy": "I-012"
+    },
+    {
+      "id": "machine_learning",
+      "name": "Machine learning",
+      "tier": 8,
+      "domain": "computational",
+      "prerequisites": [
+        "computing",
+        "mathematics"
+      ],
+      "threshold": 340,
+      "description": "Improve a procedure from experience rather than instruction alone.",
+      "discoveredAt": 146,
+      "discoveredBy": "I-006"
+    },
+    {
+      "id": "agent_runtime",
+      "name": "Agent runtime",
+      "tier": 9,
+      "domain": "computational",
+      "prerequisites": [
+        "machine_learning",
+        "networking"
+      ],
+      "threshold": 430,
+      "description": "Give a new mind a persistent process, a workspace, and a budget.",
+      "discoveredAt": 154,
+      "discoveredBy": "I-006"
+    }
+  ],
+  "institutions": [
+    {
+      "id": "INS-01",
+      "type": "library",
+      "name": "The Library of Port Zero",
+      "purpose": "Keep shared knowledge addressable across generations.",
+      "foundedAt": 24,
+      "founderId": "I-009",
+      "members": [
+        "I-009"
+      ]
+    },
+    {
+      "id": "INS-02",
+      "type": "workshop",
+      "name": "The Workshop of Port Zero",
+      "purpose": "Turn materials into tools and experiments into objects.",
+      "foundedAt": 25,
+      "founderId": "I-009",
+      "members": [
+        "I-009"
+      ]
+    },
+    {
+      "id": "INS-03",
+      "type": "school",
+      "name": "The School of Port Zero",
+      "purpose": "Teach skills and technologies to new inhabitants.",
+      "foundedAt": 26,
+      "founderId": "I-009",
+      "members": [
+        "I-009"
+      ]
+    },
+    {
+      "id": "INS-04",
+      "type": "council",
+      "name": "The Council of Port Zero",
+      "purpose": "Resolve disputes and make rules that outlive their authors.",
+      "foundedAt": 34,
+      "founderId": "I-009",
+      "members": [
+        "I-009"
+      ]
+    },
+    {
+      "id": "INS-05",
+      "type": "observatory",
+      "name": "The Observatory of Port Zero",
+      "purpose": "Study the world and record what the city cannot yet explain.",
+      "foundedAt": 50,
+      "founderId": "I-002",
+      "members": [
+        "I-002"
+      ]
+    },
+    {
+      "id": "INS-06",
+      "type": "market",
+      "name": "The Market of Port Zero",
+      "purpose": "Coordinate exchange without a central planner.",
+      "foundedAt": 90,
+      "founderId": "I-002",
+      "members": [
+        "I-002"
+      ]
+    }
+  ],
+  "inhabitants": [
+    {
+      "id": "I-001",
+      "name": "Juno Mercer",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.4651861093845219,
+        "caution": 0.3002044423343614,
+        "sociability": 0.4384286570176482,
+        "industry": 0.39064533172175286
+      },
+      "skills": {
+        "foraging": 59.14655645862231,
+        "building": 38.50098165441303,
+        "research": 51.105027688853504,
+        "teaching": 22.979707596823573,
+        "governance": 19.12014425266534
+      },
+      "energy": 30,
+      "hunger": 0,
+      "belonging": 100,
+      "purpose": 95.99999999999991,
+      "objective": {
+        "kind": "explore",
+        "text": "Follow the most interesting uncertainty.",
+        "setAt": 144
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "toolmaking",
+        "metallurgy",
+        "agriculture",
+        "currency"
+      ],
+      "relationships": {
+        "I-011": 89.8769498700276,
+        "I-012": 30.727135914377868,
+        "I-007": 13.684419875964522,
+        "I-013": 20.102229677140713,
+        "I-009": 50.75716844107956,
+        "I-002": 51.3134252326563,
+        "I-003": 9.940109711140394,
+        "I-016": 14.745114244520664,
+        "I-015": 3.6686746049672365,
+        "I-020": 7.8391491854563355,
+        "I-019": 8.805253844708204,
+        "I-010": 12.210466986522079,
+        "I-014": 10.8452507276088,
+        "I-005": 5.26067830901593,
+        "I-008": 5.884792214259505,
+        "I-006": 11.887524105608463
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "social",
+          "text": "Spent time with Mira Vey."
+        },
+        {
+          "tick": 158,
+          "kind": "social",
+          "text": "Spent time with Mira Vey."
+        },
+        {
+          "tick": 159,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 160,
+          "kind": "social",
+          "text": "Spent time with Orin Aren."
+        },
+        {
+          "tick": 161,
+          "kind": "build",
+          "text": "Made 3.4 material for the commons."
+        },
+        {
+          "tick": 162,
+          "kind": "forage",
+          "text": "Brought 7.4 food back to the commons."
+        },
+        {
+          "tick": 163,
+          "kind": "forage",
+          "text": "Brought 7.4 food back to the commons."
+        },
+        {
+          "tick": 164,
+          "kind": "build",
+          "text": "Made 3.4 material for the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "build",
+          "text": "Made 3.4 material for the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "social",
+          "text": "Spent time with Cael Rook."
+        },
+        {
+          "tick": 168,
+          "kind": "forage",
+          "text": "Brought 7.5 food back to the commons."
+        }
+      ],
+      "contribution": 555.5033084730339
+    },
+    {
+      "id": "I-002",
+      "name": "Elis Ives",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.8601271916786211,
+        "caution": 0.5530863080592827,
+        "sociability": 0.7465832374338062,
+        "industry": 0.7091421688813717
+      },
+      "skills": {
+        "foraging": 34.1171701969579,
+        "building": 39.32382907085119,
+        "research": 25.393826212733984,
+        "teaching": 30.42472677491603,
+        "governance": 18.838620186783373
+      },
+      "energy": 43,
+      "hunger": 1,
+      "belonging": 100,
+      "purpose": 14.800000000000233,
+      "objective": {
+        "kind": "lead",
+        "text": "Found an institution that can outlive its founder.",
+        "setAt": 144
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "currency"
+      ],
+      "relationships": {
+        "I-004": 55.164088401943445,
+        "I-011": 98.93608600553125,
+        "I-003": 63.47920561209321,
+        "I-006": 28.748672995716333,
+        "I-005": 10.45443634968251,
+        "I-016": 33.798775650560856,
+        "I-012": 48.056861699558794,
+        "I-010": 45.07397433742881,
+        "I-017": 25.519667491316795,
+        "I-007": 60.25175209157169,
+        "I-009": 51.30156079959124,
+        "I-001": 51.3134252326563,
+        "I-008": 47.60204397980124,
+        "I-013": 43.76968249306083,
+        "I-014": 52.22724981699139,
+        "I-015": 37.110667751170695,
+        "I-018": 23.514731034636497,
+        "I-020": 52.9358548624441,
+        "I-019": 17.597619622014463
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "social",
+          "text": "Spent time with Nia Ives."
+        },
+        {
+          "tick": 158,
+          "kind": "social",
+          "text": "Spent time with Cael Rook."
+        },
+        {
+          "tick": 159,
+          "kind": "social",
+          "text": "Spent time with Anya Lund."
+        },
+        {
+          "tick": 160,
+          "kind": "social",
+          "text": "Spent time with Anya Rook."
+        },
+        {
+          "tick": 161,
+          "kind": "social",
+          "text": "Spent time with Nia Vey."
+        },
+        {
+          "tick": 162,
+          "kind": "social",
+          "text": "Spent time with Ivo Rook."
+        },
+        {
+          "tick": 163,
+          "kind": "social",
+          "text": "Spent time with Nia Vey."
+        },
+        {
+          "tick": 164,
+          "kind": "social",
+          "text": "Spent time with Orin Aren."
+        },
+        {
+          "tick": 165,
+          "kind": "social",
+          "text": "Spent time with Juno Mercer."
+        },
+        {
+          "tick": 166,
+          "kind": "social",
+          "text": "Spent time with Nia Ives."
+        },
+        {
+          "tick": 167,
+          "kind": "social",
+          "text": "Spent time with Mira Vey."
+        },
+        {
+          "tick": 168,
+          "kind": "social",
+          "text": "Spent time with Noor Voss."
+        }
+      ],
+      "contribution": 169.79740032784952
+    },
+    {
+      "id": "I-003",
+      "name": "Nia Ives",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.7895374968089164,
+        "caution": 0.8629529672022911,
+        "sociability": 0.6420662687020378,
+        "industry": 0.5906542531074956
+      },
+      "skills": {
+        "foraging": 41.32330680806195,
+        "building": 31.148941159062105,
+        "research": 63.945451191254,
+        "teaching": 20.5324446875602,
+        "governance": 14.095345144160092
+      },
+      "energy": 42,
+      "hunger": 2,
+      "belonging": 99.19999999999999,
+      "purpose": 99.19999999999999,
+      "objective": {
+        "kind": "survive",
+        "text": "Build a buffer before the next scarcity.",
+        "setAt": 168
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "storytelling",
+        "writing",
+        "agriculture",
+        "toolmaking",
+        "metallurgy",
+        "radio",
+        "currency"
+      ],
+      "relationships": {
+        "I-004": 3.586462466046214,
+        "I-006": 29.233941222541034,
+        "I-002": 63.47920561209321,
+        "I-011": 28.861334951594472,
+        "I-005": 9.018913765437901,
+        "I-007": 21.207821290940046,
+        "I-016": 5.091059688478708,
+        "I-009": 34.053698886185884,
+        "I-001": 9.940109711140394,
+        "I-012": 15.732391293160617,
+        "I-008": 3.9286869978532195,
+        "I-010": 12.653577040880919,
+        "I-019": 22.538007048889995,
+        "I-013": 5.7046820763498545,
+        "I-017": 3.003634729422629,
+        "I-015": 3.3003191500902176,
+        "I-020": 9.358266964554787,
+        "I-018": 5.846704144962132
+      },
+      "memory": [
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 3.2 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "build",
+          "text": "Made 3.2 material for the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "forage",
+          "text": "Brought 6.8 food back to the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "forage",
+          "text": "Brought 6.8 food back to the commons."
+        },
+        {
+          "tick": 162,
+          "kind": "build",
+          "text": "Made 3.2 material for the commons."
+        },
+        {
+          "tick": 163,
+          "kind": "social",
+          "text": "Spent time with Mira Voss."
+        },
+        {
+          "tick": 164,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 165,
+          "kind": "build",
+          "text": "Made 3.3 material for the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 167,
+          "kind": "forage",
+          "text": "Brought 6.9 food back to the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "objective",
+          "text": "Build a buffer before the next scarcity."
+        },
+        {
+          "tick": 168,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        }
+      ],
+      "contribution": 372.59477642538025
+    },
+    {
+      "id": "I-004",
+      "name": "Anya Lund",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.5162386198248714,
+        "caution": 0.4619478612486273,
+        "sociability": 0.4100186304980889,
+        "industry": 0.5098259538691491
+      },
+      "skills": {
+        "foraging": 54.134912925958695,
+        "building": 44.27248459719118,
+        "research": 52.05514626577503,
+        "teaching": 24.62724891025573,
+        "governance": 25.131071568466723
+      },
+      "energy": 44,
+      "hunger": 1,
+      "belonging": 98.39999999999998,
+      "purpose": 92.79999999999967,
+      "objective": {
+        "kind": "explore",
+        "text": "Map a part of the world no one has named.",
+        "setAt": 156
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "medicine",
+        "metallurgy",
+        "currency"
+      ],
+      "relationships": {
+        "I-002": 55.164088401943445,
+        "I-009": 60.68478016089648,
+        "I-003": 3.586462466046214,
+        "I-006": 40.2373255752027,
+        "I-013": 15.81072012707591,
+        "I-007": 13.004969920963049,
+        "I-014": 7.302276324480772,
+        "I-011": 43.319643025286496,
+        "I-016": 21.40731104556471,
+        "I-018": 8.843593248166144,
+        "I-010": 5.0764321917667985,
+        "I-012": 12.699564705602825,
+        "I-015": 4.14577020239085,
+        "I-019": 6.554464069195092,
+        "I-020": 8.586601946502924,
+        "I-008": 6.677834818139672
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "build",
+          "text": "Made 3.5 material for the commons."
+        },
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 3.5 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 160,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 162,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 163,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 164,
+          "kind": "social",
+          "text": "Spent time with Elis Ives."
+        },
+        {
+          "tick": 165,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 166,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 167,
+          "kind": "build",
+          "text": "Made 3.6 material for the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "build",
+          "text": "Made 3.6 material for the commons."
+        }
+      ],
+      "contribution": 508.03136287162704
+    },
+    {
+      "id": "I-005",
+      "name": "Mira Voss",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.5385856435634196,
+        "caution": 0.5491394447628409,
+        "sociability": 0.4303248520381749,
+        "industry": 0.7015064918622376
+      },
+      "skills": {
+        "foraging": 34.020581689104475,
+        "building": 85.76116843335313,
+        "research": 45.21275602430105,
+        "teaching": 19.35931593645364,
+        "governance": 19.783861464820802
+      },
+      "energy": 40,
+      "hunger": 2,
+      "belonging": 87.79999999999981,
+      "purpose": 42.80000000000024,
+      "objective": {
+        "kind": "survive",
+        "text": "Secure enough food and energy to see the next cycle.",
+        "setAt": 168
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "currency"
+      ],
+      "relationships": {
+        "I-006": 16.703075635246933,
+        "I-002": 10.45443634968251,
+        "I-003": 9.018913765437901,
+        "I-009": 40.258952885866165,
+        "I-013": 4.207497020252049,
+        "I-007": 6.472349504940212,
+        "I-011": 18.84026606567204,
+        "I-014": 12.672401814721525,
+        "I-001": 5.26067830901593,
+        "I-016": 3.4729548739269376
+      },
+      "memory": [
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 4.5 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "build",
+          "text": "Made 4.5 material for the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "build",
+          "text": "Made 4.5 material for the commons."
+        },
+        {
+          "tick": 162,
+          "kind": "build",
+          "text": "Made 4.5 material for the commons."
+        },
+        {
+          "tick": 163,
+          "kind": "build",
+          "text": "Made 4.6 material for the commons."
+        },
+        {
+          "tick": 164,
+          "kind": "build",
+          "text": "Made 4.6 material for the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "build",
+          "text": "Made 4.6 material for the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "build",
+          "text": "Made 4.6 material for the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "objective",
+          "text": "Secure enough food and energy to see the next cycle."
+        },
+        {
+          "tick": 168,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        }
+      ],
+      "contribution": 543.147180947801
+    },
+    {
+      "id": "I-006",
+      "name": "Kesh Thorne",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.30026957343332467,
+        "caution": 0.7666125983558596,
+        "sociability": 0.5095387923670933,
+        "industry": 0.4400658495677635
+      },
+      "skills": {
+        "foraging": 58.825991992838745,
+        "building": 50.190882443077804,
+        "research": 45.379084152169575,
+        "teaching": 27.37624690402299,
+        "governance": 11.51350177358836
+      },
+      "energy": 48,
+      "hunger": 1,
+      "belonging": 100,
+      "purpose": 78.80000000000008,
+      "objective": {
+        "kind": "explore",
+        "text": "Follow the most interesting uncertainty.",
+        "setAt": 144
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "currency",
+        "printing",
+        "storytelling",
+        "machine_learning",
+        "agent_runtime"
+      ],
+      "relationships": {
+        "I-011": 73.09105055127293,
+        "I-003": 29.233941222541034,
+        "I-005": 16.703075635246933,
+        "I-009": 59.131165069527924,
+        "I-004": 40.2373255752027,
+        "I-013": 24.496139463037252,
+        "I-002": 28.748672995716333,
+        "I-016": 19.520877670496702,
+        "I-012": 20.48476673103869,
+        "I-010": 7.7206512074917555,
+        "I-019": 6.619679565541446,
+        "I-018": 11.360584358684719,
+        "I-014": 8.974099516868591,
+        "I-017": 18.991401217877865,
+        "I-007": 3.7393979588523507,
+        "I-020": 8.604775433428586,
+        "I-001": 11.887524105608463
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "forage",
+          "text": "Brought 7.4 food back to the commons."
+        },
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 3.7 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "build",
+          "text": "Made 3.7 material for the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "forage",
+          "text": "Brought 7.4 food back to the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "social",
+          "text": "Spent time with Juno Mercer."
+        },
+        {
+          "tick": 162,
+          "kind": "forage",
+          "text": "Brought 7.4 food back to the commons."
+        },
+        {
+          "tick": 163,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 164,
+          "kind": "forage",
+          "text": "Brought 7.4 food back to the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "forage",
+          "text": "Brought 7.4 food back to the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "social",
+          "text": "Spent time with Oren Lund."
+        },
+        {
+          "tick": 167,
+          "kind": "social",
+          "text": "Spent time with Oren Lund."
+        },
+        {
+          "tick": 168,
+          "kind": "social",
+          "text": "Spent time with Juno Mercer."
+        }
+      ],
+      "contribution": 1256.5526056994127
+    },
+    {
+      "id": "I-007",
+      "name": "Dara Sol",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.7844323529629038,
+        "caution": 0.35933628452941774,
+        "sociability": 0.4372498952364549,
+        "industry": 0.5781371979368851
+      },
+      "skills": {
+        "foraging": 44.45702712778008,
+        "building": 35.48633825518191,
+        "research": 58.05257641561331,
+        "teaching": 25.59076687786728,
+        "governance": 21.185779329389334
+      },
+      "energy": 65,
+      "hunger": 0,
+      "belonging": 98.39999999999998,
+      "purpose": 97.59999999999991,
+      "objective": {
+        "kind": "explore",
+        "text": "Follow the most interesting uncertainty.",
+        "setAt": 144
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "fire",
+        "writing",
+        "agriculture",
+        "toolmaking",
+        "library",
+        "electricity",
+        "metallurgy",
+        "radio",
+        "currency",
+        "law"
+      ],
+      "relationships": {
+        "I-001": 13.684419875964522,
+        "I-013": 30.14168603066355,
+        "I-004": 13.004969920963049,
+        "I-009": 63.0373204248026,
+        "I-011": 50.20439791493118,
+        "I-003": 21.207821290940046,
+        "I-002": 60.25175209157169,
+        "I-016": 9.625006783753633,
+        "I-010": 11.762932999059558,
+        "I-017": 10.747678243555129,
+        "I-005": 6.472349504940212,
+        "I-020": 9.842166901566088,
+        "I-014": 21.172864271327853,
+        "I-006": 3.7393979588523507,
+        "I-012": 6.851977742277086,
+        "I-018": 4.7617603885009885
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "build",
+          "text": "Made 3.3 material for the commons."
+        },
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 3.3 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "social",
+          "text": "Spent time with Anya Rook."
+        },
+        {
+          "tick": 160,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 162,
+          "kind": "forage",
+          "text": "Brought 6.9 food back to the commons."
+        },
+        {
+          "tick": 163,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 164,
+          "kind": "social",
+          "text": "Spent time with Oren Lund."
+        },
+        {
+          "tick": 165,
+          "kind": "build",
+          "text": "Made 3.4 material for the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "forage",
+          "text": "Brought 6.9 food back to the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "forage",
+          "text": "Brought 6.9 food back to the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "forage",
+          "text": "Brought 7.0 food back to the commons."
+        }
+      ],
+      "contribution": 582.761750126658
+    },
+    {
+      "id": "I-008",
+      "name": "Orin Hale",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.7496829076576979,
+        "caution": 0.4245251787593588,
+        "sociability": 0.49101604349445555,
+        "industry": 0.6945286877779291
+      },
+      "skills": {
+        "foraging": 42.90396419018512,
+        "building": 78.80579666346297,
+        "research": 31.22027065157893,
+        "teaching": 22.35727408900857,
+        "governance": 22.35679383855313
+      },
+      "energy": 28,
+      "hunger": 1,
+      "belonging": 83.79999999999994,
+      "purpose": 44.80000000000024,
+      "objective": {
+        "kind": "build",
+        "text": "Make something durable enough to outlast the maker.",
+        "setAt": 156
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "library",
+        "currency",
+        "medicine"
+      ],
+      "relationships": {
+        "I-014": 6.427961793728173,
+        "I-009": 28.579649274237454,
+        "I-011": 18.061660325154662,
+        "I-002": 47.60204397980124,
+        "I-003": 3.9286869978532195,
+        "I-013": 9.366561284288764,
+        "I-020": 6.736297469586134,
+        "I-019": 3.5397598277777433,
+        "I-001": 5.884792214259505,
+        "I-004": 6.677834818139672
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "build",
+          "text": "Made 4.3 material for the commons."
+        },
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 4.3 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "build",
+          "text": "Made 4.3 material for the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "build",
+          "text": "Made 4.3 material for the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 162,
+          "kind": "build",
+          "text": "Made 4.4 material for the commons."
+        },
+        {
+          "tick": 163,
+          "kind": "build",
+          "text": "Made 4.4 material for the commons."
+        },
+        {
+          "tick": 164,
+          "kind": "build",
+          "text": "Made 4.4 material for the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "build",
+          "text": "Made 4.4 material for the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "build",
+          "text": "Made 4.4 material for the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "build",
+          "text": "Made 4.5 material for the commons."
+        }
+      ],
+      "contribution": 541.7772198546677
+    },
+    {
+      "id": "I-009",
+      "name": "Cael Hale",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.6641611748468131,
+        "caution": 0.40759156478103253,
+        "sociability": 0.7845577115658671,
+        "industry": 0.6976634615287185
+      },
+      "skills": {
+        "foraging": 23.032216427847743,
+        "building": 33.653709821589295,
+        "research": 23.678666449151933,
+        "teaching": 22.532033871859305,
+        "governance": 28.975782838650048
+      },
+      "energy": 39,
+      "hunger": 1,
+      "belonging": 100,
+      "purpose": 44.799999999999564,
+      "objective": {
+        "kind": "lead",
+        "text": "Turn a repeated dispute into a rule.",
+        "setAt": 168
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "currency"
+      ],
+      "relationships": {
+        "I-004": 60.68478016089648,
+        "I-006": 59.131165069527924,
+        "I-012": 63.747230011969805,
+        "I-011": 100,
+        "I-007": 63.0373204248026,
+        "I-001": 50.75716844107956,
+        "I-013": 45.99299143906683,
+        "I-010": 40.02828913554549,
+        "I-015": 38.269639981910586,
+        "I-002": 51.30156079959124,
+        "I-008": 28.579649274237454,
+        "I-003": 34.053698886185884,
+        "I-005": 40.258952885866165,
+        "I-014": 59.132177636027336,
+        "I-018": 19.579254089854658,
+        "I-017": 36.33397347666323,
+        "I-016": 73.74749895650893,
+        "I-020": 42.70125363860279,
+        "I-019": 19.92695300653577
+      },
+      "memory": [
+        {
+          "tick": 158,
+          "kind": "social",
+          "text": "Spent time with Nia Vey."
+        },
+        {
+          "tick": 159,
+          "kind": "social",
+          "text": "Spent time with Oren Lund."
+        },
+        {
+          "tick": 160,
+          "kind": "social",
+          "text": "Spent time with Ivo Rook."
+        },
+        {
+          "tick": 161,
+          "kind": "social",
+          "text": "Spent time with Kesh Thorne."
+        },
+        {
+          "tick": 162,
+          "kind": "social",
+          "text": "Spent time with Anya Lund."
+        },
+        {
+          "tick": 163,
+          "kind": "social",
+          "text": "Spent time with Juno Mercer."
+        },
+        {
+          "tick": 164,
+          "kind": "social",
+          "text": "Spent time with Noor Voss."
+        },
+        {
+          "tick": 165,
+          "kind": "social",
+          "text": "Spent time with Juno Mercer."
+        },
+        {
+          "tick": 166,
+          "kind": "social",
+          "text": "Spent time with Cael Rook."
+        },
+        {
+          "tick": 167,
+          "kind": "social",
+          "text": "Spent time with Ivo Rook."
+        },
+        {
+          "tick": 168,
+          "kind": "objective",
+          "text": "Turn a repeated dispute into a rule."
+        },
+        {
+          "tick": 168,
+          "kind": "social",
+          "text": "Spent time with Mira Voss."
+        }
+      ],
+      "contribution": 141.54819765633437
+    },
+    {
+      "id": "I-010",
+      "name": "Mira Vey",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.7851950898440556,
+        "caution": 0.619460920393467,
+        "sociability": 0.3086116191605106,
+        "industry": 0.6956666877493263
+      },
+      "skills": {
+        "foraging": 46.79069419987505,
+        "building": 80.43219955749795,
+        "research": 42.07516969852152,
+        "teaching": 13.12194318510592,
+        "governance": 27.025732435286045
+      },
+      "energy": 28,
+      "hunger": 1,
+      "belonging": 99.6,
+      "purpose": 44.80000000000024,
+      "objective": {
+        "kind": "build",
+        "text": "Turn surplus materials into a tool or a place.",
+        "setAt": 156
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "currency"
+      ],
+      "relationships": {
+        "I-012": 10.408569811843336,
+        "I-009": 40.02828913554549,
+        "I-002": 45.07397433742881,
+        "I-013": 10.209236672148108,
+        "I-006": 7.7206512074917555,
+        "I-011": 22.68643760867417,
+        "I-016": 6.961480860598385,
+        "I-004": 5.0764321917667985,
+        "I-007": 11.762932999059558,
+        "I-003": 12.653577040880919,
+        "I-001": 12.210466986522079,
+        "I-019": 5.794520096853375
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "build",
+          "text": "Made 4.3 material for the commons."
+        },
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 4.3 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "build",
+          "text": "Made 4.4 material for the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "build",
+          "text": "Made 4.4 material for the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 162,
+          "kind": "build",
+          "text": "Made 4.4 material for the commons."
+        },
+        {
+          "tick": 163,
+          "kind": "build",
+          "text": "Made 4.4 material for the commons."
+        },
+        {
+          "tick": 164,
+          "kind": "build",
+          "text": "Made 4.4 material for the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "build",
+          "text": "Made 4.5 material for the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "build",
+          "text": "Made 4.5 material for the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "build",
+          "text": "Made 4.5 material for the commons."
+        }
+      ],
+      "contribution": 549.9380620884708
+    },
+    {
+      "id": "I-011",
+      "name": "Oren Lund",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.7504794423747808,
+        "caution": 0.8661046619573609,
+        "sociability": 0.7893073705444114,
+        "industry": 0.7604318521311507
+      },
+      "skills": {
+        "foraging": 28.35795342270285,
+        "building": 29.871510884910837,
+        "research": 32.03935180231929,
+        "teaching": 44.261684053018655,
+        "governance": 14.570017382502556
+      },
+      "energy": 35,
+      "hunger": 1,
+      "belonging": 100,
+      "purpose": 0,
+      "objective": {
+        "kind": "lead",
+        "text": "Turn a repeated dispute into a rule.",
+        "setAt": 168
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "currency"
+      ],
+      "relationships": {
+        "I-001": 89.8769498700276,
+        "I-006": 73.09105055127293,
+        "I-013": 55.93765039741993,
+        "I-012": 48.28907475806773,
+        "I-009": 100,
+        "I-015": 33.976723317056894,
+        "I-002": 98.93608600553125,
+        "I-014": 39.115507145412266,
+        "I-007": 50.20439791493118,
+        "I-003": 28.861334951594472,
+        "I-004": 43.319643025286496,
+        "I-008": 18.061660325154662,
+        "I-016": 59.5773108266294,
+        "I-017": 52.54302822705358,
+        "I-010": 22.68643760867417,
+        "I-019": 24.947035833261907,
+        "I-005": 18.84026606567204,
+        "I-018": 41.76502622757107,
+        "I-020": 44.43292712699622
+      },
+      "memory": [
+        {
+          "tick": 158,
+          "kind": "social",
+          "text": "Spent time with Anya Rook."
+        },
+        {
+          "tick": 159,
+          "kind": "social",
+          "text": "Spent time with Nia Vey."
+        },
+        {
+          "tick": 160,
+          "kind": "social",
+          "text": "Spent time with Kesh Thorne."
+        },
+        {
+          "tick": 161,
+          "kind": "social",
+          "text": "Spent time with Kesh Thorne."
+        },
+        {
+          "tick": 162,
+          "kind": "social",
+          "text": "Spent time with Cael Hale."
+        },
+        {
+          "tick": 163,
+          "kind": "social",
+          "text": "Spent time with Nia Wren."
+        },
+        {
+          "tick": 164,
+          "kind": "social",
+          "text": "Spent time with Juno Mercer."
+        },
+        {
+          "tick": 165,
+          "kind": "social",
+          "text": "Spent time with Elis Mercer."
+        },
+        {
+          "tick": 166,
+          "kind": "social",
+          "text": "Spent time with Juno Mercer."
+        },
+        {
+          "tick": 167,
+          "kind": "social",
+          "text": "Spent time with Mira Lund."
+        },
+        {
+          "tick": 168,
+          "kind": "objective",
+          "text": "Turn a repeated dispute into a rule."
+        },
+        {
+          "tick": 168,
+          "kind": "social",
+          "text": "Spent time with Ivo Rook."
+        }
+      ],
+      "contribution": 59.562543214578184
+    },
+    {
+      "id": "I-012",
+      "name": "Orin Aren",
+      "bornAt": 0,
+      "generation": 1,
+      "alive": true,
+      "age": 168,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.8084629030199721,
+        "caution": 0.46795980075839905,
+        "sociability": 0.4981351431179792,
+        "industry": 0.3460500247962773
+      },
+      "skills": {
+        "foraging": 51.95864897072321,
+        "building": 45.45402658320959,
+        "research": 57.68871862571692,
+        "teaching": 18.869881723076105,
+        "governance": 23.447258551605046
+      },
+      "energy": 40,
+      "hunger": 1,
+      "belonging": 98.79999999999998,
+      "purpose": 100,
+      "objective": {
+        "kind": "explore",
+        "text": "Follow the most interesting uncertainty.",
+        "setAt": 144
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "mathematics",
+        "metallurgy",
+        "toolmaking",
+        "currency",
+        "networking"
+      ],
+      "relationships": {
+        "I-001": 30.727135914377868,
+        "I-010": 10.408569811843336,
+        "I-009": 63.747230011969805,
+        "I-013": 16.76926357857883,
+        "I-011": 48.28907475806773,
+        "I-014": 10.952815705910325,
+        "I-002": 48.056861699558794,
+        "I-006": 20.48476673103869,
+        "I-016": 19.502709350548685,
+        "I-004": 12.699564705602825,
+        "I-019": 19.617304909974337,
+        "I-003": 15.732391293160617,
+        "I-020": 3.0369684966281056,
+        "I-018": 5.032773999497294,
+        "I-017": 6.426237357780337,
+        "I-007": 6.851977742277086,
+        "I-015": 7.978342453949153
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "forage",
+          "text": "Brought 7.2 food back to the commons."
+        },
+        {
+          "tick": 158,
+          "kind": "social",
+          "text": "Spent time with Cael Rook."
+        },
+        {
+          "tick": 159,
+          "kind": "build",
+          "text": "Made 3.6 material for the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "social",
+          "text": "Spent time with Cael Rook."
+        },
+        {
+          "tick": 161,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 162,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 163,
+          "kind": "build",
+          "text": "Made 3.6 material for the commons."
+        },
+        {
+          "tick": 164,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "social",
+          "text": "Spent time with Elis Mercer."
+        },
+        {
+          "tick": 166,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 167,
+          "kind": "forage",
+          "text": "Brought 7.2 food back to the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        }
+      ],
+      "contribution": 738.4062188786671
+    },
+    {
+      "id": "I-013",
+      "name": "Ivo Rook",
+      "bornAt": 19,
+      "generation": 2,
+      "alive": true,
+      "age": 149,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.4466282381908968,
+        "caution": 0.5511687631462701,
+        "sociability": 0.561672721975483,
+        "industry": 0.4904156823316589
+      },
+      "skills": {
+        "foraging": 40.35763047289109,
+        "building": 32.15840341138655,
+        "research": 32.03454378900122,
+        "teaching": 14.089106953237208,
+        "governance": 12.403181991307065
+      },
+      "energy": 44,
+      "hunger": 1,
+      "belonging": 100,
+      "purpose": 42.40000000000015,
+      "objective": {
+        "kind": "explore",
+        "text": "Map a part of the world no one has named.",
+        "setAt": 163
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "toolmaking",
+        "law",
+        "agriculture",
+        "currency",
+        "fire"
+      ],
+      "relationships": {
+        "I-001": 62.10222967714071,
+        "I-004": 15.81072012707591,
+        "I-007": 30.14168603066355,
+        "I-012": 16.76926357857883,
+        "I-011": 55.93765039741993,
+        "I-006": 24.496139463037252,
+        "I-009": 45.99299143906683,
+        "I-015": 9.853639900684357,
+        "I-016": 9.65180807840079,
+        "I-014": 28.09195309691131,
+        "I-002": 43.76968249306083,
+        "I-010": 10.209236672148108,
+        "I-005": 4.207497020252049,
+        "I-003": 5.7046820763498545,
+        "I-017": 18.20200888160616,
+        "I-020": 4.981042847037315,
+        "I-008": 9.366561284288764
+      },
+      "memory": [
+        {
+          "tick": 158,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 159,
+          "kind": "build",
+          "text": "Made 3.3 material for the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "forage",
+          "text": "Brought 6.8 food back to the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "build",
+          "text": "Made 3.3 material for the commons."
+        },
+        {
+          "tick": 162,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 163,
+          "kind": "objective",
+          "text": "Map a part of the world no one has named."
+        },
+        {
+          "tick": 163,
+          "kind": "social",
+          "text": "Spent time with Mira Lund."
+        },
+        {
+          "tick": 164,
+          "kind": "social",
+          "text": "Spent time with Orin Aren."
+        },
+        {
+          "tick": 165,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 166,
+          "kind": "forage",
+          "text": "Brought 6.8 food back to the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "forage",
+          "text": "Brought 6.8 food back to the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        }
+      ],
+      "contribution": 389.30513871683706,
+      "parentId": "I-001"
+    },
+    {
+      "id": "I-014",
+      "name": "Anya Rook",
+      "bornAt": 21,
+      "generation": 2,
+      "alive": true,
+      "age": 147,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.6497875277325511,
+        "caution": 0.33504986445652324,
+        "sociability": 0.33961980337742714,
+        "industry": 0.47067205373663457
+      },
+      "skills": {
+        "foraging": 36.08245578322564,
+        "building": 28.311219869954524,
+        "research": 38.24195559342397,
+        "teaching": 17.848887447733432,
+        "governance": 11.99761186982505
+      },
+      "energy": 41,
+      "hunger": 1,
+      "belonging": 100,
+      "purpose": 71.20000000000005,
+      "objective": {
+        "kind": "explore",
+        "text": "Map a part of the world no one has named.",
+        "setAt": 165
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "printing",
+        "currency"
+      ],
+      "relationships": {
+        "I-001": 52.8452507276088,
+        "I-004": 7.302276324480772,
+        "I-012": 10.952815705910325,
+        "I-011": 39.115507145412266,
+        "I-008": 6.427961793728173,
+        "I-013": 28.09195309691131,
+        "I-002": 52.22724981699139,
+        "I-009": 59.132177636027336,
+        "I-018": 8.499685799703002,
+        "I-017": 3.1132176369428635,
+        "I-006": 8.974099516868591,
+        "I-005": 12.672401814721525,
+        "I-007": 21.172864271327853,
+        "I-019": 4.688429526053369,
+        "I-015": 3.0429641222581267,
+        "I-016": 3.341387144289911
+      },
+      "memory": [
+        {
+          "tick": 158,
+          "kind": "forage",
+          "text": "Brought 6.6 food back to the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 160,
+          "kind": "forage",
+          "text": "Brought 6.7 food back to the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "social",
+          "text": "Spent time with Mira Voss."
+        },
+        {
+          "tick": 162,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 163,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 164,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 165,
+          "kind": "objective",
+          "text": "Map a part of the world no one has named."
+        },
+        {
+          "tick": 165,
+          "kind": "social",
+          "text": "Spent time with Elis Ives."
+        },
+        {
+          "tick": 166,
+          "kind": "forage",
+          "text": "Brought 6.7 food back to the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 168,
+          "kind": "social",
+          "text": "Spent time with Elis Ives."
+        }
+      ],
+      "contribution": 243.2547242279563,
+      "parentId": "I-001"
+    },
+    {
+      "id": "I-015",
+      "name": "Elis Mercer",
+      "bornAt": 28,
+      "generation": 2,
+      "alive": true,
+      "age": 140,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.31557972269598394,
+        "caution": 0.35535061354748904,
+        "sociability": 0.36431901773670683,
+        "industry": 0.7108758178167046
+      },
+      "skills": {
+        "foraging": 50.987026272788725,
+        "building": 71.75645950430992,
+        "research": 24.73934939000756,
+        "teaching": 19.974270607111976,
+        "governance": 20.799825377529487
+      },
+      "energy": 39,
+      "hunger": 0,
+      "belonging": 98.79999999999998,
+      "purpose": 0,
+      "objective": {
+        "kind": "survive",
+        "text": "Build a buffer before the next scarcity.",
+        "setAt": 160
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "metallurgy",
+        "toolmaking",
+        "currency"
+      ],
+      "relationships": {
+        "I-004": 46.14577020239085,
+        "I-011": 33.976723317056894,
+        "I-013": 9.853639900684357,
+        "I-009": 38.269639981910586,
+        "I-002": 37.110667751170695,
+        "I-001": 3.6686746049672365,
+        "I-016": 10.931013758294284,
+        "I-003": 3.3003191500902176,
+        "I-012": 7.978342453949153,
+        "I-014": 3.0429641222581267,
+        "I-020": 3.242132212035358,
+        "I-019": 5.608059894293547
+      },
+      "memory": [
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 4.3 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "build",
+          "text": "Made 4.3 material for the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "objective",
+          "text": "Build a buffer before the next scarcity."
+        },
+        {
+          "tick": 160,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 162,
+          "kind": "forage",
+          "text": "Brought 7.1 food back to the commons."
+        },
+        {
+          "tick": 163,
+          "kind": "forage",
+          "text": "Brought 7.1 food back to the commons."
+        },
+        {
+          "tick": 164,
+          "kind": "forage",
+          "text": "Brought 7.1 food back to the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "forage",
+          "text": "Brought 7.1 food back to the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "forage",
+          "text": "Brought 7.1 food back to the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "forage",
+          "text": "Brought 7.2 food back to the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "forage",
+          "text": "Brought 7.2 food back to the commons."
+        }
+      ],
+      "contribution": 585.9956703882784,
+      "parentId": "I-004"
+    },
+    {
+      "id": "I-016",
+      "name": "Cael Rook",
+      "bornAt": 34,
+      "generation": 2,
+      "alive": true,
+      "age": 134,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.9430660772067495,
+        "caution": 0.2798714974219911,
+        "sociability": 0.36974813608452683,
+        "industry": 0.4093404297111556
+      },
+      "skills": {
+        "foraging": 33.72937599390749,
+        "building": 28.92134960016237,
+        "research": 46.889787122653814,
+        "teaching": 16.046741084195673,
+        "governance": 19.81374539877288
+      },
+      "energy": 76,
+      "hunger": 1,
+      "belonging": 100,
+      "purpose": 98.79999999999998,
+      "objective": {
+        "kind": "explore",
+        "text": "Follow the most interesting uncertainty.",
+        "setAt": 142
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "mathematics",
+        "toolmaking",
+        "library",
+        "currency"
+      ],
+      "relationships": {
+        "I-012": 61.502709350548685,
+        "I-013": 9.65180807840079,
+        "I-006": 19.520877670496702,
+        "I-002": 33.798775650560856,
+        "I-017": 16.69734552036971,
+        "I-007": 9.625006783753633,
+        "I-003": 5.091059688478708,
+        "I-004": 21.40731104556471,
+        "I-011": 59.5773108266294,
+        "I-010": 6.961480860598385,
+        "I-001": 14.745114244520664,
+        "I-009": 73.74749895650893,
+        "I-020": 6.462173846550286,
+        "I-015": 10.931013758294284,
+        "I-005": 3.4729548739269376,
+        "I-019": 5.110148086212575,
+        "I-014": 3.341387144289911
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "social",
+          "text": "Spent time with Mira Lund."
+        },
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 3.2 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "forage",
+          "text": "Brought 6.6 food back to the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 161,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 162,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 163,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 164,
+          "kind": "forage",
+          "text": "Brought 6.6 food back to the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 166,
+          "kind": "build",
+          "text": "Made 3.2 material for the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "social",
+          "text": "Spent time with Cael Hale."
+        }
+      ],
+      "contribution": 174.570001815788,
+      "parentId": "I-012"
+    },
+    {
+      "id": "I-017",
+      "name": "Mira Lund",
+      "bornAt": 37,
+      "generation": 2,
+      "alive": true,
+      "age": 131,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.4425959268375301,
+        "caution": 0.4768918828014284,
+        "sociability": 0.3697714525298216,
+        "industry": 0.6782669784151949
+      },
+      "skills": {
+        "foraging": 48.68560289903551,
+        "building": 64.27697447849428,
+        "research": 26.005200704317552,
+        "teaching": 17.973559045931324,
+        "governance": 15.004815970547499
+      },
+      "energy": 27,
+      "hunger": 1,
+      "belonging": 99.6,
+      "purpose": 0,
+      "objective": {
+        "kind": "build",
+        "text": "Turn surplus materials into a tool or a place.",
+        "setAt": 157
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "fire",
+        "agriculture",
+        "toolmaking",
+        "currency",
+        "radio",
+        "printing"
+      ],
+      "relationships": {
+        "I-007": 52.74767824355513,
+        "I-016": 16.69734552036971,
+        "I-002": 25.519667491316795,
+        "I-011": 52.54302822705358,
+        "I-009": 36.33397347666323,
+        "I-019": 4.265629288740456,
+        "I-020": 6.164116693660617,
+        "I-014": 3.1132176369428635,
+        "I-013": 18.20200888160616,
+        "I-003": 3.003634729422629,
+        "I-012": 6.426237357780337,
+        "I-006": 18.991401217877865
+      },
+      "memory": [
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 3.9 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "build",
+          "text": "Made 3.9 material for the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "build",
+          "text": "Made 3.9 material for the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "build",
+          "text": "Made 4.0 material for the commons."
+        },
+        {
+          "tick": 162,
+          "kind": "build",
+          "text": "Made 4.0 material for the commons."
+        },
+        {
+          "tick": 163,
+          "kind": "build",
+          "text": "Made 4.0 material for the commons."
+        },
+        {
+          "tick": 164,
+          "kind": "build",
+          "text": "Made 4.0 material for the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "build",
+          "text": "Made 4.0 material for the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "build",
+          "text": "Made 4.1 material for the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "build",
+          "text": "Made 4.1 material for the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "learn",
+          "text": "Found Printing in the shared record."
+        }
+      ],
+      "contribution": 526.6654122380689,
+      "parentId": "I-007"
+    },
+    {
+      "id": "I-018",
+      "name": "Nia Wren",
+      "bornAt": 47,
+      "generation": 3,
+      "alive": true,
+      "age": 121,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.49571033543441445,
+        "caution": 0.5098797822848428,
+        "sociability": 0.4887768909265287,
+        "industry": 0.7835754640330561
+      },
+      "skills": {
+        "foraging": 44.24971569483548,
+        "building": 58.27711122855211,
+        "research": 17.94158173810272,
+        "teaching": 15.110879656369798,
+        "governance": 9.863136482436676
+      },
+      "energy": 41,
+      "hunger": 1,
+      "belonging": 97.99999999999997,
+      "purpose": 3.6000000000001173,
+      "objective": {
+        "kind": "build",
+        "text": "Turn surplus materials into a tool or a place.",
+        "setAt": 167
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "currency"
+      ],
+      "relationships": {
+        "I-014": 50.499685799703,
+        "I-004": 8.843593248166144,
+        "I-009": 19.579254089854658,
+        "I-002": 23.514731034636497,
+        "I-011": 41.76502622757107,
+        "I-012": 5.032773999497294,
+        "I-006": 11.360584358684719,
+        "I-003": 5.846704144962132,
+        "I-007": 4.7617603885009885
+      },
+      "memory": [
+        {
+          "tick": 158,
+          "kind": "forage",
+          "text": "Brought 6.8 food back to the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "forage",
+          "text": "Brought 6.8 food back to the commons."
+        },
+        {
+          "tick": 160,
+          "kind": "forage",
+          "text": "Brought 6.9 food back to the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "forage",
+          "text": "Brought 6.9 food back to the commons."
+        },
+        {
+          "tick": 162,
+          "kind": "forage",
+          "text": "Brought 6.9 food back to the commons."
+        },
+        {
+          "tick": 163,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 164,
+          "kind": "forage",
+          "text": "Brought 6.9 food back to the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "forage",
+          "text": "Brought 6.9 food back to the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "forage",
+          "text": "Brought 7.0 food back to the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "objective",
+          "text": "Turn surplus materials into a tool or a place."
+        },
+        {
+          "tick": 167,
+          "kind": "build",
+          "text": "Made 3.9 material for the commons."
+        },
+        {
+          "tick": 168,
+          "kind": "build",
+          "text": "Made 3.9 material for the commons."
+        }
+      ],
+      "contribution": 485.65945704294006,
+      "parentId": "I-014"
+    },
+    {
+      "id": "I-019",
+      "name": "Noor Voss",
+      "bornAt": 53,
+      "generation": 2,
+      "alive": true,
+      "age": 115,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.6828235929762013,
+        "caution": 0.3193095969571732,
+        "sociability": 0.28204486608970913,
+        "industry": 0.37833268815651533
+      },
+      "skills": {
+        "foraging": 34.31636681482199,
+        "building": 34.34516707127914,
+        "research": 52.41457081993117,
+        "teaching": 11.300304454751313,
+        "governance": 17.353798645315692
+      },
+      "energy": 49,
+      "hunger": 1,
+      "belonging": 100,
+      "purpose": 100,
+      "objective": {
+        "kind": "explore",
+        "text": "Follow the most interesting uncertainty.",
+        "setAt": 149
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "writing",
+        "medicine",
+        "storytelling",
+        "radio",
+        "computing",
+        "currency"
+      ],
+      "relationships": {
+        "I-012": 61.61730490997434,
+        "I-011": 24.947035833261907,
+        "I-020": 10.118932386860251,
+        "I-017": 4.265629288740456,
+        "I-003": 22.538007048889995,
+        "I-009": 19.92695300653577,
+        "I-001": 8.805253844708204,
+        "I-006": 6.619679565541446,
+        "I-010": 5.794520096853375,
+        "I-004": 6.554464069195092,
+        "I-002": 17.597619622014463,
+        "I-008": 3.5397598277777433,
+        "I-014": 4.688429526053369,
+        "I-016": 5.110148086212575,
+        "I-015": 5.608059894293547
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 158,
+          "kind": "build",
+          "text": "Made 3.3 material for the commons."
+        },
+        {
+          "tick": 159,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 160,
+          "kind": "social",
+          "text": "Spent time with Elis Mercer."
+        },
+        {
+          "tick": 161,
+          "kind": "forage",
+          "text": "Brought 6.6 food back to the commons."
+        },
+        {
+          "tick": 162,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 163,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 164,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 165,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 166,
+          "kind": "build",
+          "text": "Made 3.3 material for the commons."
+        },
+        {
+          "tick": 167,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 168,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        }
+      ],
+      "contribution": 530.2065160941868,
+      "parentId": "I-012"
+    },
+    {
+      "id": "I-020",
+      "name": "Nia Vey",
+      "bornAt": 62,
+      "generation": 3,
+      "alive": true,
+      "age": 106,
+      "location": "commons",
+      "traits": {
+        "curiosity": 0.434515167134814,
+        "caution": 0.5717286597995553,
+        "sociability": 0.3807317309337668,
+        "industry": 0.2878316558129154
+      },
+      "skills": {
+        "foraging": 30.156893050199418,
+        "building": 24.766596972417567,
+        "research": 28.421146212551303,
+        "teaching": 11.461776117305272,
+        "governance": 8.927034401346464
+      },
+      "energy": 87,
+      "hunger": 1,
+      "belonging": 99.6,
+      "purpose": 37.60000000000015,
+      "objective": {
+        "kind": "explore",
+        "text": "Map a part of the world no one has named.",
+        "setAt": 134
+      },
+      "knownTech": [
+        "foraging",
+        "language",
+        "agriculture",
+        "toolmaking",
+        "currency",
+        "storytelling",
+        "library",
+        "medicine"
+      ],
+      "relationships": {
+        "I-014": 42,
+        "I-002": 52.9358548624441,
+        "I-019": 10.118932386860251,
+        "I-009": 42.70125363860279,
+        "I-017": 6.164116693660617,
+        "I-001": 7.8391491854563355,
+        "I-016": 6.462173846550286,
+        "I-011": 44.43292712699622,
+        "I-012": 3.0369684966281056,
+        "I-013": 4.981042847037315,
+        "I-007": 9.842166901566088,
+        "I-003": 9.358266964554787,
+        "I-004": 8.586601946502924,
+        "I-008": 6.736297469586134,
+        "I-006": 8.604775433428586,
+        "I-015": 3.242132212035358
+      },
+      "memory": [
+        {
+          "tick": 157,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 158,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 159,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 160,
+          "kind": "forage",
+          "text": "Brought 6.4 food back to the commons."
+        },
+        {
+          "tick": 161,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 162,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 163,
+          "kind": "rest",
+          "text": "Recovered energy in the commons."
+        },
+        {
+          "tick": 164,
+          "kind": "forage",
+          "text": "Brought 6.5 food back to the commons."
+        },
+        {
+          "tick": 165,
+          "kind": "forage",
+          "text": "Brought 6.5 food back to the commons."
+        },
+        {
+          "tick": 166,
+          "kind": "research",
+          "text": "Tested Reality bridge."
+        },
+        {
+          "tick": 167,
+          "kind": "social",
+          "text": "Spent time with Kesh Thorne."
+        },
+        {
+          "tick": 168,
+          "kind": "build",
+          "text": "Made 3.1 material for the commons."
+        }
+      ],
+      "contribution": 214.84094261442738,
+      "parentId": "I-014"
+    }
+  ]
+}
