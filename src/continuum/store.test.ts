@@ -162,4 +162,67 @@ describe("continuum store", () => {
     expect(JSON.stringify(world)).not.toContain("tokenHash");
     expect(world.boundaries.modelAuthority).toBe("none");
   });
+
+  it("enforces a fixed experiment spending cap before and after settlement", () => {
+    const store = new ContinuumStore({
+      root: temporaryRoot(),
+      globalTokenLimit: 100_000,
+      globalUsdLimit: 3,
+      inhabitantTokenLimit: 50_000,
+      inhabitantUsdLimit: 3,
+      experimentUsdLimit: 3,
+    });
+    store.createInhabitant({ id: "I-001", name: "Noa Lund", habitatId: "i-001" });
+    const experiment = store.startExperiment({ durationHours: 168, hardUsdLimit: 3 });
+    expect(experiment.status).toBe("running");
+    expect(store.experimentStatus().active).toBe(true);
+    const reservation = store.reserveBudget("I-001", 1_000, 1);
+    store.settleBudget(reservation, 1_000, 2.1);
+    expect(store.experimentStatus().spentUsd).toBeCloseTo(2.1, 5);
+    expect(() => store.reserveBudget("I-001", 100, 1)).toThrow(/Experiment hard spending cap/);
+    expect(store.experimentStatus().active).toBe(true);
+    store.stopExperiment("operator stopped the experiment", "operator", false);
+    expect(store.experimentStatus().active).toBe(false);
+  });
+
+  it("blocks model reservations when an experiment is required but not running", () => {
+    const store = new ContinuumStore({
+      root: temporaryRoot(),
+      globalTokenLimit: 10_000,
+      globalUsdLimit: 3,
+      inhabitantTokenLimit: 5_000,
+      inhabitantUsdLimit: 3,
+      requireExperiment: true,
+    });
+    store.createInhabitant({ id: "I-001", name: "Noa Lund", habitatId: "i-001" });
+    expect(() => store.reserveBudget("I-001", 100, 0.1)).toThrow(/No running experiment/);
+    store.startExperiment({ durationHours: 168, hardUsdLimit: 3 });
+    expect(() => store.reserveBudget("I-001", 100, 0.1)).not.toThrow();
+  });
+
+  it("lets an operator lower a budget without erasing durable usage", () => {
+    const store = storeWithTwoInhabitants();
+    store.reserveBudget("I-001", 100, 0.1);
+    const updated = store.setBudgetLimits("I-001", { tokenLimit: 50, usdLimit: 0.05, activate: true });
+    expect(updated.tokenLimit).toBe(50);
+    expect(updated.usdLimit).toBe(0.05);
+    expect(updated.tokensUsed).toBe(100);
+    expect(updated.status).toBe("suspended");
+    expect(store.budgetStatus("I-001").status).toBe("suspended");
+  });
+
+  it("lists unseen human messages for event-driven wake decisions", () => {
+    const store = storeWithTwoInhabitants();
+    const created = store.createHumanMessage({
+      humanId: "visitor-001",
+      humanName: "Amina Yusuf",
+      to: "I-001",
+      subject: "First contact",
+      body: "I am here.",
+      idempotencyKey: "unseen-message-key-0001",
+    });
+    expect(store.listUnseenHumanMessages("I-001")).toHaveLength(1);
+    expect(store.listUnseenHumanMessages("I-001", [created.message.id])).toHaveLength(0);
+    expect(store.listUnseenHumanMessages("I-002")).toHaveLength(0);
+  });
 });

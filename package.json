@@ -18,7 +18,8 @@
     "protocol:sync": "tsx protocol/sync.ts",
     "frontier": "tsx src/frontier/cli.ts",
     "continuum": "tsx src/continuum/cli.ts",
-    "bridge": "tsx src/bridge/cli.ts"
+    "bridge": "tsx src/bridge/cli.ts",
+    "srp:conformance": "tsx src/bridge/conformance-cli.ts"
   },
   "dependencies": {
     "astro": "7.5.1",

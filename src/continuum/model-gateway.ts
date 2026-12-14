@@ -79,10 +79,16 @@ export class ModelGateway {
     if (providers.length === 0) throw new Error("At least one model provider is required.");
     this.store = store;
     this.providers = providers;
+    for (const provider of providers) {
+      const saved = store.providerWeight(provider.id);
+      if (saved !== undefined && saved >= 0 && saved <= 20) provider.weight = saved;
+    }
   }
 
   forInhabitant(inhabitantId: string, capability = "reasoning"): BudgetedChat {
-    const eligible = this.providers.filter((provider) => provider.capabilities.includes(capability));
+    const eligible = this.providers.filter(
+      (provider) => provider.capabilities.includes(capability) && (provider.weight ?? 1) > 0,
+    );
     if (eligible.length === 0) throw new Error(`No model provider advertises the ${capability} capability.`);
     const weighted: ModelProvider[] = [];
     for (const provider of eligible) {
@@ -97,8 +103,27 @@ export class ModelGateway {
     });
   }
 
+  setProviderWeight(id: string, weight: number): ModelProvider {
+    if (!Number.isFinite(weight) || weight < 0 || weight > 20) {
+      throw new Error("Provider weight must be between 0 and 20.");
+    }
+    const provider = this.providers.find((entry) => entry.id === id);
+    if (!provider) throw new Error(`Model provider ${id} does not exist.`);
+    provider.weight = weight;
+    this.store.setProviderWeight(id, weight);
+    return provider;
+  }
+
   status(): {
-    providers: { id: string; provider: string; model: string; capabilities: string[]; weight: number }[];
+    providers: {
+      id: string;
+      provider: string;
+      model: string;
+      capabilities: string[];
+      weight: number;
+      inputUsdPerMillion: number;
+      outputUsdPerMillion: number;
+    }[];
   } {
     return {
       providers: this.providers.map((provider) => ({
@@ -107,6 +132,8 @@ export class ModelGateway {
         model: provider.chat.model,
         capabilities: provider.capabilities,
         weight: provider.weight ?? 1,
+        inputUsdPerMillion: provider.inputUsdPerMillion ?? 0,
+        outputUsdPerMillion: provider.outputUsdPerMillion ?? 0,
       })),
     };
   }

@@ -4,6 +4,7 @@ export const CONTINUUM_INHABITANT_PROTOCOL = "portzero.inhabitant/1";
 export const CONTINUUM_MESSAGE_PROTOCOL = "portzero.message/1";
 export const CONTINUUM_CAPABILITY_PROTOCOL = "portzero.capability-request/1";
 export const CONTINUUM_BUDGET_PROTOCOL = "portzero.budget/1";
+export const CONTINUUM_EXPERIMENT_PROTOCOL = "portzero.continuum-experiment/1";
 
 export type InhabitantStatus = "active" | "paused" | "retired";
 export type CapabilityRequestStatus = "proposed" | "under_review" | "approved" | "rejected" | "implemented";
@@ -109,6 +110,46 @@ export interface BudgetAccount {
   updatedAt: string;
 }
 
+export type ExperimentStatus = "running" | "completed" | "stopped";
+
+/**
+ * A host-owned bounded observation window. This is deliberately separate from
+ * the rolling per-inhabitant budget: it measures spending from the moment the
+ * operator starts the experiment and stops the runtime at a fixed ceiling,
+ * regardless of what the model would prefer to do next.
+ */
+export interface ContinuumExperiment {
+  format: typeof CONTINUUM_EXPERIMENT_PROTOCOL;
+  version: string;
+  id: string;
+  status: ExperimentStatus;
+  createdAt: string;
+  startedAt: string;
+  endsAt: string;
+  stoppedAt?: string;
+  durationHours: number;
+  hardUsdLimit: number;
+  startGlobalUsdUsed: number;
+  startGlobalTokensUsed: number;
+  stopReason?: string;
+}
+
+export interface ExperimentView {
+  format: typeof CONTINUUM_EXPERIMENT_PROTOCOL;
+  version: string;
+  configuredHours: number;
+  configuredUsdLimit: number;
+  requireExperiment: boolean;
+  active: boolean;
+  experiment?: ContinuumExperiment;
+  spentUsd: number;
+  remainingUsd: number;
+  elapsedSeconds: number;
+  remainingSeconds: number;
+  globalUsdUsed: number;
+  globalUsdLimit: number;
+}
+
 export interface ContinuumState {
   format: "portzero.continuum/1";
   version: string;
@@ -120,6 +161,10 @@ export interface ContinuumState {
   globalTokensUsed: number;
   globalUsdLimit: number;
   globalUsdUsed: number;
+  /** Set once so a hard-cap overrun is recorded exactly once. */
+  globalUsdLimitReached?: boolean;
+  /** Operator overrides that survive a runtime restart. */
+  providerWeights?: Record<string, number>;
   recoveryCount: number;
   restartCount: number;
 }

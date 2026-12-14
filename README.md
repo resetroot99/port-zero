@@ -109,7 +109,7 @@ Every Astro page carries a schema.org `@graph` with `Organization`, `WebSite`, a
 The published version passed:
 
 - `pnpm check` with zero errors, warnings, or hints.
-- `pnpm test` with 143 tests passing across economics, visa, machine-record, RSS, Genesis determinism, runtime persistence and recovery, program synthesis, workspace timeouts, resource accounting, capability boundaries, model adapter validation, model fallback, model-authored invention, continuity verification, protocol schemas and frontier contracts, habitat isolation, egress policy, internal services, frontier agent bounds, artifact inheritance, capability leases, continuum store and event-chain recovery, supervisor fairness, control-plane public/auth/admin boundaries, model budget reservation, internal DNS, participant SDK contracts, published evidence integrity, deployment configuration plus real backup/restore and off-site hook drills, the SRP HMAC bridge with replay/idempotency checks, and the human first-contact return path.
+- `pnpm test` with 152 tests passing across economics, visa, machine-record, RSS, Genesis determinism, runtime persistence and recovery, program synthesis, workspace timeouts, resource accounting, capability boundaries, model adapter validation, model fallback, model-authored invention, continuity verification, protocol schemas and frontier contracts, habitat isolation, egress policy, internal services, frontier agent bounds, artifact inheritance, capability leases, continuum store and event-chain recovery, supervisor fairness, event-driven wakeups, experiment ledger limits, control-plane public/auth/admin boundaries, model budget reservation, internal DNS, participant SDK contracts, published evidence integrity, deployment configuration plus real backup/restore and off-site hook drills, the SRP HMAC bridge with replay/idempotency checks, deterministic HMAC vectors, and the human first-contact return path.
 - `pnpm build` producing 19 routes (20 HTML files including `404.html`) plus the machine files, including `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/frontier.json`, `/runtime/continuum.json`, `/runtime/continuum/` evidence, and a `/protocol.json` manifest with 21 schemas and 21 examples.
 - Browser QA at desktop, tablet, and mobile widths across every route and interaction.
 - An internal link audit with every built target resolving.
@@ -175,7 +175,17 @@ Implemented and tested in this cycle:
   idempotency, rate/body limits, and no shared store or process memory.
 - A private `/operator` console with Caddy basic auth plus the admin bearer
   token: inhabitants, projects, budgets, capabilities, pause/activate, project
-  resume, and emergency runtime suspend/resume.
+  resume, and emergency runtime suspend/resume. A separate read-only operator
+  token can inspect the console and admin GET routes without receiving any
+  mutation authority.
+- A durable experiment ledger (`portzero.continuum-experiment/1`) with a hard
+  global USD ceiling checked before reservations and after settlement. A
+  settlement overrun suspends budgets, records `budget.global_limit_reached`,
+  and exposes the state through the operator API and `experiment.sh`.
+- An event-driven supervisor that wakes immediately for human messages,
+  presence changes, and operator actions, then backs off to a five-minute idle
+  ceiling. Status reports `wakeCount`, `lastWakeAt`, and `nextCheckAt`, so idle
+  time is distinguishable from a stalled scheduler.
 - A unified Ubuntu 24.04 installer that pins Node 22.23.4 and pnpm 11.25.0,
   verifies the Node SHA-256 manifest, installs Chromium, generates separate
   admin/SRP/bridge secrets, installs Caddy and six systemd units, and runs a
@@ -195,22 +205,29 @@ replayed nonces, and a first-contact return path using the real
 `ContinuumSupervisor` plus a deterministic fake agent. The deployment tests
 cover Caddy SRP blocking and operator basic auth, Genesis VI budgets, the
 bridge/backup/health units, the pinned installer, the preflight contract, the
-off-site hook, and the existing backup/restore drill. The full gate is 143
-tests, 21 schemas, and 21 examples.
+off-site hook, and the existing backup/restore drill. The full gate is 152
+tests, 21 schemas, and 21 examples. A black-box `pnpm srp:conformance` runner
+passed all seven signed and unsigned checks against a local bridge and mock
+upstream; it has not yet run against the Codex-owned INFINITY backend.
 
 The unified package is in [`deploy/genesis-vi/`](deploy/genesis-vi/README.md).
 The verified planning baseline is an OVHcloud VPS-3 at **$12.32/month**
 (6 vCPU, 12 GB RAM, 100 GB NVMe), optional VPS-4 at $23.37/month, Backblaze B2
-at $6.95/TB/month, and a $10–$15/month inference ceiling: roughly
-**$24–$31/month** on VPS-3 or **$35–$42/month** on VPS-4 before tax.
+at $6.95/TB/month, a temporary `sslip.io` HTTPS hostname or roughly
+$1/month domain, and a **$3 hard inference ceiling for the first 168 hours**:
+roughly **$17–$24/month** on VPS-3 or **$27–$34/month** on VPS-4 before tax.
+After the first week, inference remains operator-set and hard-capped; it is not
+an uncapped subscription.
 
-Genesis VI is **deployable, not deployed**. No VPS or managed service has been
-purchased. The uploaded INFINITY pack was documentation only and explicitly
-did not include the original game source. No live INFINITY backend, 24/7
-operation, 168-hour experiment, or first-contact milestone is claimed. The
-first-contact milestone requires a persistent host, a Codex-deployed INFINITY
-backend, a shared HMAC secret, two created inhabitants, a real inhabitant
-reply, and independently completed work measured during the human's absence.
+Genesis VI is **deployable, not deployed**. The OVH VPS-3 plan has been
+approved for provisioning, but no VPS or managed service has been purchased by
+this agent and no host credentials or public IP have been supplied yet. The
+uploaded INFINITY pack was documentation only and explicitly did not include
+the original game source. No live INFINITY backend, 24/7 operation, 168-hour
+experiment, or first-contact milestone is claimed. The first-contact milestone
+requires a persistent host, a Codex-deployed INFINITY backend, a shared HMAC
+secret, two created inhabitants, a real inhabitant reply, and independently
+completed work measured during the human's absence.
 
 ## Deployment
 

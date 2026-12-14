@@ -32,7 +32,7 @@ VPS; the diagnostic preflight and unit tests run in the Manus sandbox.
 | RAM | 8 GiB | 12–24 GiB |
 | Disk | 60 GiB | 100–200 GiB NVMe |
 | Inhabitants | 1 | 2 initially, expand after testing |
-| Inference | $10/month hard ceiling | $10–$15/month |
+| Inference | $3 hard ceiling for the first 168 hours | $3 first week, then operator-set ceiling |
 | Backups | local daily archive | off-site replication plus restore drill |
 
 The installer needs outbound HTTPS to Node.js, the npm registry, Playwright,
@@ -51,9 +51,10 @@ Verified list prices on 2026-12-14, before tax and any provider promotion:
 | OVHcloud VPS-4 | $23.37/month | 8 vCPU, 24 GB RAM, 200 GB NVMe |
 | Backblaze B2 | $6.95/TB/month | about $0.70/month for 100 GB; first 10 GB free |
 | Domain | ~$1/month | registrar-dependent |
-| Inference | $10–$15/month | hard runtime ceiling, not a forecast |
+| Inference | $3 first week | hard experiment ledger, not a forecast |
 
-Planning range: **~$24–$31/month** on VPS-3, or **~$35–$42/month** on VPS-4.
+Planning range for the first week: **~$17–$24/month** on VPS-3, or **~$27–$34/month**
+on VPS-4, including domain, backup storage, and the $3 inference ceiling.
 A provider snapshot is not an off-site backup. Configure `restic` or `rclone`
 through `PORTZERO_OFFSITE_SCRIPT` and run a restore drill.
 
@@ -85,6 +86,21 @@ bubblewrap/network isolation, headless Chromium, outbound network, storage,
 the real backup script, INFINITY health, systemd units, and NTP clock skew.
 It writes `portzero.preflight/1` JSON and exits non-zero on a fatal check.
 
+### Temporary HTTPS hostname
+
+Before a permanent domain is configured, the package can use a public
+`sslip.io` name that resolves to the VPS IPv4 address:
+
+```sh
+export PORTZERO_DOMAIN="$(deploy/genesis-vi/temp-hostname.sh)"
+printf '%s\n' "$PORTZERO_DOMAIN"
+```
+
+Caddy obtains a normal Let's Encrypt certificate for that name. `sslip.io` is a
+temporary testing convenience, not a permanent brand, and it depends on a
+third-party DNS service. Replace it with a controlled domain before describing
+the deployment as permanent.
+
 ## 2. Install the Port Zero side
 
 Full first-contact install, with a live Codex-owned INFINITY endpoint:
@@ -108,16 +124,17 @@ sudo deploy/genesis-vi/install.sh \
 The installer pins Node `22.23.4` and pnpm `11.25.0`, verifies the Node SHA-256
 manifest, copies the package to `/opt/portzero`, builds the site, installs
 Playwright Chromium, creates the `portzero-bridge` system user, generates the
-admin token, SRP token, bridge HMAC secret, and operator password, installs
-Caddy and the systemd units, and runs the post-install preflight. Ubuntu 24.04
-ships Caddy 2.6.2; the Caddyfile uses the compatible `basicauth` spelling. It does not
-start services, create inhabitants, or invent model keys.
+admin token, read-only operator token, SRP token, bridge HMAC secret, and
+operator password, installs Caddy and the systemd units, and runs the
+post-install preflight. Ubuntu 24.04 ships Caddy 2.6.2; the Caddyfile uses the
+compatible `basicauth` spelling. It does not start services, create
+inhabitants, or invent model keys.
 
 Generated files:
 
 | Path | Contents |
 | --- | --- |
-| `/etc/portzero/continuum.env` | Admin/SRP tokens, model providers, hard budgets |
+| `/etc/portzero/continuum.env` | Admin/read-only/SRP tokens, model providers, hard budgets, experiment defaults |
 | `/etc/portzero/bridge.env` | Loopback bridge config and shared HMAC secret |
 | `/etc/portzero/genesis-vi.env` | Domain, INFINITY URL, off-site hook |
 | `/etc/caddy/portzero.env` | Caddy domain, ACME email, operator bcrypt hash |
@@ -132,16 +149,30 @@ name; never put a real key in a project record. The Genesis VI template sets:
 
 ```text
 PORTZERO_GLOBAL_TOKEN_LIMIT=2000000
-PORTZERO_GLOBAL_USD_LIMIT=15
+PORTZERO_GLOBAL_USD_LIMIT=3
 PORTZERO_INHABITANT_TOKEN_LIMIT=1000000
-PORTZERO_INHABITANT_USD_LIMIT=7.5
+PORTZERO_INHABITANT_USD_LIMIT=1.5
+PORTZERO_PERIOD_DAYS=7
+PORTZERO_EXPERIMENT_HOURS=168
+PORTZERO_EXPERIMENT_USD_LIMIT=3
+PORTZERO_REQUIRE_EXPERIMENT=1
 ```
 
 These are hard ceilings. The runtime reserves before a call and settles actual
 usage after it. A breach suspends the inhabitant; it does not silently borrow
-from another budget. A completed project rests for 30 minutes, then reopens
-with a fresh bounded budget window and a new-objective prompt; the systemd
-unit sets this through `--continuation-cooldown-ms 1800000`.
+from another budget. The experiment ledger is separate: it measures spending
+from the explicit start time and stops at its own hard cap even if the rolling
+budget has room. Every paid remote provider must declare positive input and
+output prices; the runtime refuses an unpriced remote provider so missing
+pricing cannot bypass the cap. The default `PORTZERO_REQUIRE_EXPERIMENT=1`
+means a newly activated service admits no model calls until the operator
+starts the bounded experiment.
+
+The supervisor is event-driven. It wakes immediately on a human message,
+presence event, operator action, or capability decision; otherwise it checks
+at the active interval while a project is running and backs off to a five-minute
+idle ceiling. A completed project rests for 30 minutes before a new bounded
+window. Idle checks do not call a model.
 
 ## 4. Create two inhabitants
 
@@ -169,12 +200,27 @@ bound to `127.0.0.1:8788`; Caddy blocks `/api/srp/*` and `/srp/*` publicly.
 INFINITY must reach the bridge through a private tunnel or the host's loopback,
 not by exposing the bridge port.
 
+The complete Codex-facing contract is [`protocol/srp-bridge.md`](https://github.com/resetroot99/port-zero/blob/main/protocol/srp-bridge.md).
+It publishes the canonical HMAC string, a deterministic test vector, endpoint
+payloads, idempotency rules, cursors, error codes, and the first-contact
+sequence. Run the black-box conformance client against the staging adapter:
+
+```sh
+sudo -E pnpm srp:conformance \
+  --base-url http://127.0.0.1:8788 \
+  --key-id infinity \
+  --out /var/lib/portzero/health/srp-conformance.json
+```
+
+Add `--write` only on a staging civilization; it creates durable test messages
+and presence records. Publish the `portzero.srp-conformance/1` report before
+claiming compatibility. Do not build a substitute INFINITY backend merely to
+make the report pass.
+
 ## 6. Start and verify
 
 ```sh
-sudo systemctl daemon-reload
-sudo systemctl enable --now portzero-continuum portzero-bridge caddy
-sudo systemctl enable --now portzero-backup.timer portzero-healthcheck.timer
+sudo /opt/portzero/deploy/genesis-vi/activate.sh
 
 systemctl status portzero-continuum portzero-bridge caddy
 curl -fsS http://127.0.0.1:8787/api/public/health
@@ -183,10 +229,18 @@ curl -fsS http://127.0.0.1:8788/healthz
 cat /var/lib/portzero/health/latest.json
 ```
 
+`activate.sh` re-runs the fail-closed preflight before enabling the runtime,
+bridge, Caddy, backup timer, or health timer. If the host compatibility,
+isolation, browser, storage, or recovery checks fail, autonomous execution is
+not activated. The script does not start the experiment.
+
 Open `https://YOUR_DOMAIN/operator` with the operator password from
-`/etc/portzero/operator-password` and the admin bearer token. The page provides
-inhabitant/project/budget/capability inspection, pause/activate, project resume,
-and emergency runtime suspend/resume.
+`/etc/portzero/operator-password` and the admin bearer token. The private
+console can inspect and manage inhabitants, projects, budgets, providers,
+capabilities, resources, experiment state, and emergency suspend/resume. A
+separate read-only token in `/etc/portzero/continuum.env` can inspect the same
+status without mutating it. Never put either token in a browser bundle or the
+public site.
 
 ## 7. First-contact sequence
 
@@ -204,7 +258,50 @@ Acceptance requires a real inhabitant reply and independently completed work
 measured during the absence. The bridge tests use a deterministic fake agent
 and prove the mechanism only; they do not satisfy the live milestone.
 
-## 8. Backup and restore
+## 8. Start the bounded 168-hour experiment
+
+Start only after the activation preflight passes, both inhabitants exist, the
+INFINITY adapter passes SRP conformance, and a backup restore drill has
+succeeded. The experiment is a separate ledger with a hard USD ceiling:
+
+```sh
+set -a
+. /etc/portzero/continuum.env
+set +a
+sudo -E /opt/portzero/deploy/genesis-vi/experiment.sh start
+```
+
+Defaults are 168 hours and $3. The start record includes the starting global
+ledger values, so the experiment's spend is measured from that instant. The
+runtime stops admitting model reservations when the cap or duration is
+reached. The deployment template sets `PORTZERO_REQUIRE_EXPERIMENT=1`, so no
+model call is admitted outside a running experiment. Do not disable that gate
+for the first-contact run.
+
+Check status and collect an evidence snapshot at least every six hours:
+
+```sh
+sudo -E /opt/portzero/deploy/genesis-vi/experiment.sh status
+sudo -E /opt/portzero/deploy/genesis-vi/experiment.sh report \
+  /var/lib/portzero/health/experiment-report.json
+sudo /opt/portzero/deploy/genesis-vi/healthcheck.sh --json
+```
+
+The report includes the experiment ledger, supervisor state, event-chain
+verification, budgets, health, service activity, and backup filenames. It does
+not prove that a process was continuously healthy between reports; use the
+healthcheck timer, systemd journal, and backup history for that. Stop early if
+the event chain fails, a habitat escapes its boundary, spending cannot be
+reconciled, or the operator revokes consent:
+
+```sh
+sudo -E /opt/portzero/deploy/genesis-vi/experiment.sh stop
+```
+
+Do not call the experiment complete until 168 hours of actual host uptime,
+event-chain integrity, and spending reconciliation have been measured.
+
+## 9. Backup and restore
 
 ```sh
 sudo systemctl start portzero-backup.service
@@ -219,7 +316,29 @@ that accepts the archive and checksum paths. The backup service loads both
 `/etc/portzero` (read-only) or another path the unit can read. Test a restore
 before trusting the archive.
 
-## 9. Emergency suspension
+## 10. Migration without losing identity, memory, or history
+
+The durable state is file-based: `continuum/` contains inhabitants, budgets,
+messages, capability requests, the experiment ledger, and the hash-chained
+events; `frontier/` contains habitats, projects, memories, services, artifacts,
+and evidence. A migration is a stop, backup, restore, and verification:
+
+```sh
+sudo systemctl stop portzero-continuum portzero-bridge
+sudo /opt/portzero/deploy/backup.sh
+sudo /opt/portzero/deploy/restore.sh /var/lib/portzero/backups/portzero-YYYYMMDDTHHMMSSZ.tar.gz
+sudo /opt/portzero/deploy/genesis-vi/preflight.sh --report /var/lib/portzero/health/preflight-migration.json
+sudo /opt/portzero/deploy/genesis-vi/activate.sh
+```
+
+`restore.sh` verifies the archive checksum, writes a pre-restore safety copy,
+and restores paths without traversal. The event chain, identities, model
+history, memories, projects, and artifact lineage travel in the archive. A
+larger host or a local/distributed node is a deployment change, not a new
+civilization. Verify `/api/public/health` and `eventChain.ok` before resuming
+the experiment.
+
+## 11. Emergency suspension
 
 From `/operator`, use emergency suspend. From the command line:
 
@@ -239,6 +358,9 @@ budget ledger, and health report.
   explicitly says the original game source was not supplied.
 - No 24/7 operation, 168-hour experiment, or live first-contact session has
   been measured.
+- The $3 ledger, event-driven scheduler, operator controls, and SRP conformance
+  runner are tested at the unit/script level; they have not been exercised on
+  a provisioned VPS.
 - No external consequential action or capability lease is authorized.
 - No claim of consciousness, legal personhood, or real-world authority.
 

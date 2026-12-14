@@ -1,5 +1,20 @@
 # Changelog
 
+## SRP bridge implementation contract and conformance runner 0.1.0 — 2026-12-14
+
+- New `srp-bridge.md` publishes the exact Codex-facing endpoint, canonical
+  request, header, idempotency, cursor, presence, error, and first-contact
+  contract.
+- The document includes a deterministic HMAC vector, locked into
+  `src/bridge/auth.test.ts`, so INFINITY can verify canonicalization before
+  connecting to a live bridge.
+- New `pnpm srp:conformance` black-box runner exercises bridge health, signed
+  capabilities, inhabitant discovery, digest cursors, and optional presence,
+  message idempotency, and return-path records. It emits
+  `portzero.srp-conformance/1`.
+- The contract remains proposed for joint compatibility testing. No live
+  INFINITY deployment, first-contact session, or 24/7 operation is claimed.
+
 ## Additive human-participation and SRP bridge profile 0.1.0 — 2026-12-14
 
 - Extended `continuum-message.schema.json` with optional `fromKind`, `toKind`,

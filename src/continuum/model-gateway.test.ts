@@ -99,4 +99,27 @@ describe("budgeted model gateway", () => {
     expect(() => gateway.forInhabitant("I-001", "audio")).toThrow(/No model provider/);
     expect(gateway.status().providers).toHaveLength(2);
   });
+
+  it("persists an operator provider weight across a runtime restart", () => {
+    const store = makeStore();
+    const providers: ModelProvider[] = [
+      { id: "primary", chat: chat("primary-provider", "model-a"), capabilities: ["reasoning"], weight: 2 },
+    ];
+    const gateway = new ModelGateway(store, providers);
+    gateway.setProviderWeight("primary", 0);
+    expect(store.eventCount("provider.weight_changed")).toBe(1);
+
+    const reopened = new ContinuumStore({
+      root: store.root,
+      globalTokenLimit: 1_000_000,
+      globalUsdLimit: 100,
+      inhabitantTokenLimit: 10_000,
+      inhabitantUsdLimit: 10,
+    });
+    const reloaded = new ModelGateway(reopened, [
+      { id: "primary", chat: chat("primary-provider", "model-a"), capabilities: ["reasoning"], weight: 2 },
+    ]);
+    expect(reloaded.status().providers[0].weight).toBe(0);
+    expect(() => reloaded.forInhabitant("I-001")).toThrow(/No model provider/);
+  });
 });

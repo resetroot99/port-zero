@@ -18,7 +18,7 @@ function mirror(relative: string): void {
 mirror("schemas");
 mirror("examples");
 mkdirSync(resolve(destination, "decisions"), { recursive: true });
-for (const file of ["README.md", "shared-reality-protocol.md", "CHANGELOG.md"]) {
+for (const file of ["README.md", "shared-reality-protocol.md", "srp-bridge.md", "CHANGELOG.md"]) {
   copyFileSync(resolve(source, file), resolve(destination, file));
 }
 copyFileSync(

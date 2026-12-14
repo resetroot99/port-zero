@@ -93,11 +93,16 @@ describe("deployment package", () => {
   it("keeps model keys as environment references and declares Genesis VI hard budgets", () => {
     const env = text("continuum.env.example");
     expect(env).toContain("PORTZERO_ADMIN_TOKEN=replace-with-a-32-byte-random-token");
+    expect(env).toContain("PORTZERO_OPERATOR_READ_TOKEN=replace-with-a-separate-32-byte-random-token");
     expect(env).toContain("PORTZERO_SRP_TOKEN=replace-with-a-32-byte-random-token");
     expect(env).toContain("PORTZERO_GLOBAL_TOKEN_LIMIT=2000000");
-    expect(env).toContain("PORTZERO_GLOBAL_USD_LIMIT=15");
+    expect(env).toContain("PORTZERO_GLOBAL_USD_LIMIT=3");
     expect(env).toContain("PORTZERO_INHABITANT_TOKEN_LIMIT=1000000");
-    expect(env).toContain("PORTZERO_INHABITANT_USD_LIMIT=7.5");
+    expect(env).toContain("PORTZERO_INHABITANT_USD_LIMIT=1.5");
+    expect(env).toContain("PORTZERO_PERIOD_DAYS=7");
+    expect(env).toContain("PORTZERO_EXPERIMENT_HOURS=168");
+    expect(env).toContain("PORTZERO_EXPERIMENT_USD_LIMIT=3");
+    expect(env).toContain("PORTZERO_REQUIRE_EXPERIMENT=1");
     const line = env.split("\n").find((entry) => entry.startsWith("PORTZERO_MODELS_JSON="));
     expect(line).toBeTruthy();
     const models = JSON.parse(line!.slice("PORTZERO_MODELS_JSON=".length)) as Array<Record<string, unknown>>;
@@ -180,12 +185,14 @@ describe("deployment package", () => {
       status: string;
       durationHours: number;
       inhabitants: number;
+      inferenceUsdHardLimit: number;
       checkpoints: Array<{ atHour: number }>;
       stopConditions: string[];
     };
     expect(plan.status).toBe("planned-not-started");
     expect(plan.durationHours).toBe(168);
-    expect(plan.inhabitants).toBe(3);
+    expect(plan.inhabitants).toBe(2);
+    expect(plan.inferenceUsdHardLimit).toBe(3);
     expect(plan.checkpoints.map((checkpoint) => checkpoint.atHour)).toEqual(
       Array.from({ length: 28 }, (_, index) => (index + 1) * 6),
     );

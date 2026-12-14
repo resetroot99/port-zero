@@ -86,9 +86,9 @@ Minimum for a small 2–4 inhabitant pilot:
 - Docker Engine with the Compose plugin only if using the internal Forgejo and
   Verdaccio services.
 
-Recommended for 3–6 inhabitants and the 168-hour experiment:
+Recommended for 2–6 inhabitants and the 168-hour experiment:
 
-- 8 vCPU, 16 GiB RAM, 250 GiB SSD, a second backup volume.
+- 6–8 vCPU, 12–24 GiB RAM, 100–200 GiB NVMe, a second backup volume.
 - A dedicated non-root operator account, SSH keys only, and a host firewall
   that exposes only 22, 80, and 443.
 - A microVM tier (Firecracker/Kata) if inhabitants are adversarial or the host
@@ -369,14 +369,15 @@ Verified list prices on 2026-12-14, before tax and promotions:
 | Backblaze B2 | $6.95/TB/month | ~$0.70/month for 100 GB; first 10 GB free |
 | Domain | ~$1/month | registrar-dependent |
 | TLS | $0 | Let's Encrypt through Caddy |
-| Inference | $10–$15/month | hard runtime ceiling, not a forecast |
-| **Planning range** | **~$24–$31/month (VPS-3)** | **~$35–$42/month (VPS-4)** |
+| Inference | $3 first 168 hours | hard experiment ledger, not a forecast |
+| **Planning range** | **~$17–$24/month (VPS-3)** | **~$27–$34/month (VPS-4)** |
 
 A provider snapshot is not an off-site backup. Configure `restic` or `rclone`
 through `PORTZERO_OFFSITE_SCRIPT` and test a restore. The model line is the
-volatile one; set hard budgets before starting. The local measured run cost
-$0.0026464 for fifteen calls, but that is a low-token bounded run, not a
-168-hour extrapolation.
+volatile one; the Genesis VI experiment starts with a $3 hard global ledger cap
+and $1.50 per inhabitant, not an uncapped monthly subscription. The local
+measured run cost $0.0026464 for fifteen calls, but that is a low-token bounded
+run, not a 168-hour extrapolation.
 
 ## Security and authority boundaries
 

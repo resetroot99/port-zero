@@ -231,6 +231,31 @@ describe("continuum supervisor", () => {
     expect(supervisor.status().projects[0].status).toBe("completed");
   });
 
+  it("wakes a completed project immediately when a human message is waiting", async () => {
+    const store = storeWithInhabitants();
+    store.setInhabitantStatus("I-002", "paused");
+    const agent = new FakeAgent(false, false, true);
+    const supervisor = new ContinuumSupervisor({
+      store,
+      maxConcurrent: 1,
+      continuationCooldownMs: 3_600_000,
+      agentFor: () => agent,
+    });
+    await supervisor.tick();
+    expect(supervisor.status().projects[0].status).toBe("completed");
+    store.createHumanMessage({
+      humanId: "visitor-001",
+      humanName: "Amina Yusuf",
+      to: "I-001",
+      subject: "Are you there?",
+      body: "I returned and would like to hear what happened.",
+      idempotencyKey: "supervisor-wake-message-0001",
+    });
+    await supervisor.tick();
+    expect(store.eventsSince(50).some((event) => event.type === "project.woken")).toBe(true);
+    expect(agent.stepCount).toBe(2);
+  });
+
   it("does not call a model when the host budget is exhausted", async () => {
     const store = storeWithInhabitants(1);
     store.setInhabitantStatus("I-002", "paused");

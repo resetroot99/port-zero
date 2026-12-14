@@ -4,16 +4,17 @@
   "generatedAt": "2026-12-14T07:39:45.114Z",
   "status": "planned-not-started",
   "durationHours": 168,
-  "inhabitants": 3,
-  "note": "This is a preparation artifact. It is not evidence that the 168-hour experiment ran. Start it only after the external runtime, backups, model budget, and operator monitoring are in place.",
+  "inhabitants": 2,
+  "note": "This is a preparation artifact. It is not evidence that the 168-hour experiment ran. Start it only after the persistent Ubuntu host, INFINITY backend, SRP bridge, backups, $3 hard inference cap, and operator monitoring are in place.",
   "requiredInfrastructure": [
     "Ubuntu 24.04 host with cgroup v2, root, bubblewrap, iproute2, iptables, socat, Chromium, and a host-independent Node runtime",
-    "systemd service portzero-continuum.service",
-    "Caddy TLS reverse proxy and a public domain",
+    "systemd service portzero-continuum.service with an event-driven idle ceiling",
+    "Caddy TLS reverse proxy and a temporary sslip.io hostname or permanent domain",
+    "Codex-owned INFINITY backend reachable through the loopback signed SRP bridge",
     "Forgejo internal Git and Verdaccio internal package registry",
     "internal DNS and the host-owned service gateway",
-    "Postgres or durable JSON backups for the continuum store and every habitat workspace",
-    "at least one approved OpenAI-compatible model provider with an independently enforced budget"
+    "durable JSON store plus automated off-site backups and a restore drill for the continuum and every habitat workspace",
+    "at least one approved OpenAI-compatible model provider behind a hard $3 ledger cap"
   ],
   "checkpoints": [
     {
@@ -327,10 +328,11 @@
   ],
   "stopConditions": [
     "event-chain verification fails",
-    "model spending exceeds the global or per-inhabitant budget",
+    "model spending reaches the $3 global cap or an inhabitant budget",
     "a habitat escapes its network or filesystem boundary",
     "the operator revokes consent or a capability lease",
-    "the host cannot maintain backups or supervision"
+    "the host cannot maintain backups or supervision",
+    "INFINITY or the signed SRP bridge stops passing conformance"
   ],
   "metrics": [
     "uptime",
@@ -343,5 +345,7 @@
     "model tokens and USD",
     "recoveries",
     "security incidents"
-  ]
+  ],
+  "inferenceUsdHardLimit": 3,
+  "hostnamePolicy": "temporary HTTPS hostname until a permanent domain is configured"
 }

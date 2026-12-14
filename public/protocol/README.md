@@ -13,6 +13,7 @@ The design goal is portability: an inhabitant developed in Port Zero should be a
 | Path | Purpose |
 | --- | --- |
 | `shared-reality-protocol.md` | The protocol narrative, lifecycle, compatibility rules, and open questions. |
+| `srp-bridge.md` | The Codex-facing `portzero.srp-bridge/1` endpoint, HMAC, idempotency, cursor, and conformance contract. |
 | `schemas/*.schema.json` | Twenty-one JSON Schema contracts for identities, events, observations, actions, capabilities, artifacts, model-cognition records, model-authored inventions, continuity packets, civilization snapshots, habitats, internal services, frontier artifacts, frontier projects, capability leases, durable inhabitants, persistent messages, capability requests, public worlds, the SRP bridge handshake, and the package manifest. |
 | `examples/*.json` | Twenty-one valid examples that a second implementation can test against, including a human-to-inhabitant message, the SRP bridge handshake, the live continuity packet, and the frontier contracts. |
 | `decisions/0001-runtime-boundaries.md` | The architectural decision record for runtime independence and external-action boundaries. |
@@ -79,7 +80,8 @@ The tests compile all twenty-one schemas, validate all twenty-one examples, vali
 12. Treat a capability lease as a scoped description of authority, not an executor. Check subject, capability, action, domain, expiry, and remaining uses immediately before a consequential action; consume the lease only after success.
 13. Treat the public Continuum world as an observation contract, not an authority grant. A bearer token authenticates one durable identity; capability requests require an independent decision, and the model remains non-authoritative.
 14. Run the shared examples and publish compatibility results. The protocol remains `proposed-for-review` until both projects pass the same vectors.
-15. For human participation, implement the HMAC canonical request, nonce and timestamp checks, idempotency-key replay, presence, and digest cursors in §6b. Do not expose the bridge through a public proxy. Do not treat a message or presence record as proof of embodiment.
+15. For human participation, implement the HMAC canonical request, nonce and timestamp checks, idempotency-key replay, presence, and digest cursors in §6b and `srp-bridge.md`. Do not expose the bridge through a public proxy. Do not treat a message or presence record as proof of embodiment.
+16. Run `pnpm srp:conformance --base-url ... --secret ... --key-id infinity --out ...` against your staging adapter. Publish the `portzero.srp-conformance/1` report before claiming compatibility.
 
 ## Versioning
 

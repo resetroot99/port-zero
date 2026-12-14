@@ -17,14 +17,17 @@ import {
   CONTINUUM_INHABITANT_PROTOCOL,
   CONTINUUM_MESSAGE_PROTOCOL,
   CONTINUUM_BUDGET_PROTOCOL,
+  CONTINUUM_EXPERIMENT_PROTOCOL,
   CONTINUUM_VERSION,
   type BudgetAccount,
   type CapabilityRequest,
   type CapabilityRequestKind,
   type CapabilityRequestStatus,
+  type ContinuumExperiment,
   type ContinuumEvent,
   type ContinuumMessage,
   type ContinuumState,
+  type ExperimentView,
   type InhabitantRecord,
   type InhabitantStatus,
   type PublicProject,
@@ -42,6 +45,12 @@ export interface ContinuumStoreOptions {
   inhabitantTokenLimit?: number;
   inhabitantUsdLimit?: number;
   periodDays?: number;
+  /** When true, no model call is allowed unless an experiment is running. */
+  requireExperiment?: boolean;
+  /** Default duration used by the operator console if none is supplied. */
+  experimentHours?: number;
+  /** Default hard cap used by the operator console if none is supplied. */
+  experimentUsdLimit?: number;
 }
 
 export interface CreateInhabitantInput {
@@ -208,16 +217,21 @@ export class ContinuumStore {
   readonly messagesPath: string;
   readonly capabilityRequestsPath: string;
   readonly budgetsPath: string;
+  readonly experimentPath: string;
   readonly globalTokenLimit: number;
   readonly globalUsdLimit: number;
   readonly inhabitantTokenLimit: number;
   readonly inhabitantUsdLimit: number;
   readonly periodDays: number;
+  readonly requireExperiment: boolean;
+  readonly experimentHours: number;
+  readonly experimentUsdLimit: number;
   private state: ContinuumState;
   private inhabitants: InhabitantRecord[];
   private messages: ContinuumMessage[];
   private capabilityRequests: CapabilityRequest[];
   private budgets: BudgetAccount[];
+  private experiment?: ContinuumExperiment;
   private events: ContinuumEvent[];
 
   constructor(options: ContinuumStoreOptions = {}) {
@@ -228,11 +242,15 @@ export class ContinuumStore {
     this.messagesPath = resolve(this.root, "messages.json");
     this.capabilityRequestsPath = resolve(this.root, "capability-requests.json");
     this.budgetsPath = resolve(this.root, "budgets.json");
+    this.experimentPath = resolve(this.root, "experiment.json");
     this.globalTokenLimit = options.globalTokenLimit ?? 5_000_000;
     this.globalUsdLimit = options.globalUsdLimit ?? 100;
     this.inhabitantTokenLimit = options.inhabitantTokenLimit ?? 1_000_000;
     this.inhabitantUsdLimit = options.inhabitantUsdLimit ?? 25;
     this.periodDays = options.periodDays ?? 30;
+    this.requireExperiment = options.requireExperiment ?? false;
+    this.experimentHours = Math.min(Math.max(options.experimentHours ?? 168, 1), 720);
+    this.experimentUsdLimit = Math.max(0.01, options.experimentUsdLimit ?? 3);
     mkdirSync(this.root, { recursive: true });
     this.events = this.loadEvents();
     this.state = this.loadState();
@@ -240,6 +258,7 @@ export class ContinuumStore {
     this.messages = readJson<ContinuumMessage[]>(this.messagesPath, []);
     this.capabilityRequests = readJson<CapabilityRequest[]>(this.capabilityRequestsPath, []);
     this.budgets = readJson<BudgetAccount[]>(this.budgetsPath, []);
+    this.experiment = readJson<ContinuumExperiment | undefined>(this.experimentPath, undefined);
     this.persistDerived();
   }
 
@@ -298,6 +317,7 @@ export class ContinuumStore {
     writeJson(this.messagesPath, this.messages);
     writeJson(this.capabilityRequestsPath, this.capabilityRequests);
     writeJson(this.budgetsPath, this.budgets);
+    if (this.experiment) writeJson(this.experimentPath, this.experiment);
   }
 
   appendEvent(type: string, actor: string, data: Record<string, unknown>, subject?: string): ContinuumEvent {
@@ -352,6 +372,16 @@ export class ContinuumStore {
 
   get stateView(): ContinuumState {
     return this.state;
+  }
+
+  providerWeight(id: string): number | undefined {
+    const weight = this.state.providerWeights?.[id];
+    return typeof weight === "number" && Number.isFinite(weight) ? weight : undefined;
+  }
+
+  setProviderWeight(id: string, weight: number): void {
+    this.state.providerWeights = { ...(this.state.providerWeights ?? {}), [id]: weight };
+    this.record("provider.weight_changed", "operator", { providerId: id, weight });
   }
 
   listInhabitants(): InhabitantRecord[] {
@@ -572,6 +602,19 @@ export class ContinuumStore {
     return { messages, cursor, total: this.messages.length };
   }
 
+  /**
+   * Returns human messages addressed to an inhabitant that the inhabitant's
+   * project has not injected yet. The supervisor uses this to wake a resting
+   * project immediately instead of waiting for the next continuation timer.
+   */
+  listUnseenHumanMessages(inhabitantId: string, seen: string[] = [], limit = 20): ContinuumMessage[] {
+    const id = this.getInhabitant(inhabitantId).id;
+    const known = new Set(seen);
+    return this.messages
+      .filter((message) => message.fromKind === "human" && (message.to === id || message.to === "all") && !known.has(message.id))
+      .slice(-Math.min(Math.max(limit, 1), 100));
+  }
+
   listEventsPage(options: { after?: number; limit?: number } = {}): {
     events: ContinuumEvent[];
     cursor: number;
@@ -739,6 +782,9 @@ export class ContinuumStore {
     globalTokenLimit: number;
     globalTokensUsed: number;
     globalTokenRemaining: number;
+    globalUsdLimit: number;
+    globalUsdUsed: number;
+    globalUsdRemaining: number;
     status: BudgetAccount["status"];
   } {
     const budget = this.getBudget(inhabitantId);
@@ -753,19 +799,174 @@ export class ContinuumStore {
       globalTokenLimit: this.state.globalTokenLimit,
       globalTokensUsed: this.state.globalTokensUsed,
       globalTokenRemaining: Math.max(0, this.state.globalTokenLimit - this.state.globalTokensUsed),
+      globalUsdLimit: this.state.globalUsdLimit,
+      globalUsdUsed: this.state.globalUsdUsed,
+      globalUsdRemaining: Math.max(0, this.state.globalUsdLimit - this.state.globalUsdUsed),
       status: budget.status,
     };
   }
 
+  private experimentSpentUsd(): number {
+    if (!this.experiment) return 0;
+    return Math.max(0, this.state.globalUsdUsed - this.experiment.startGlobalUsdUsed);
+  }
+
+  /**
+   * Refresh the experiment's time and spending gates. This is called before
+   * every reservation and by the status endpoint, so a completed experiment
+   * cannot keep spending merely because no model call happened at the exact
+   * expiry instant.
+   */
+  refreshExperiment(): void {
+    if (!this.experiment || this.experiment.status !== "running") return;
+    const spent = this.experimentSpentUsd();
+    if (spent >= this.experiment.hardUsdLimit) {
+      this.stopExperiment("hard spending cap reached", "host", true);
+      return;
+    }
+    if (Date.now() >= new Date(this.experiment.endsAt).getTime()) {
+      this.stopExperiment("duration elapsed", "host", false);
+    }
+  }
+
+  experimentStatus(): ExperimentView {
+    this.refreshExperiment();
+    const experiment = this.experiment;
+    const spentUsd = this.experimentSpentUsd();
+    const remainingUsd = experiment
+      ? Math.max(0, experiment.hardUsdLimit - spentUsd)
+      : this.experimentUsdLimit;
+    const now = Date.now();
+    const elapsedSeconds = experiment
+      ? Math.max(0, Math.floor((now - new Date(experiment.startedAt).getTime()) / 1_000))
+      : 0;
+    const remainingSeconds = experiment
+      ? Math.max(0, Math.floor((new Date(experiment.endsAt).getTime() - now) / 1_000))
+      : this.experimentHours * 3_600;
+    return {
+      format: CONTINUUM_EXPERIMENT_PROTOCOL,
+      version: CONTINUUM_VERSION,
+      configuredHours: this.experimentHours,
+      configuredUsdLimit: this.experimentUsdLimit,
+      requireExperiment: this.requireExperiment,
+      active: experiment?.status === "running",
+      experiment,
+      spentUsd,
+      remainingUsd,
+      elapsedSeconds,
+      remainingSeconds,
+      globalUsdUsed: this.state.globalUsdUsed,
+      globalUsdLimit: this.state.globalUsdLimit,
+    };
+  }
+
+  startExperiment(input: { durationHours?: number; hardUsdLimit?: number } = {}): ContinuumExperiment {
+    if (this.experiment?.status === "running") throw new Error("An experiment is already running. Stop it before starting another.");
+    const durationHours = Math.trunc(input.durationHours ?? this.experimentHours);
+    const hardUsdLimit = Number(input.hardUsdLimit ?? this.experimentUsdLimit);
+    if (!Number.isFinite(durationHours) || durationHours < 1 || durationHours > 720) {
+      throw new Error("Experiment duration must be between 1 and 720 hours.");
+    }
+    if (!Number.isFinite(hardUsdLimit) || hardUsdLimit <= 0) throw new Error("Experiment USD limit must be positive.");
+    if (hardUsdLimit > this.state.globalUsdLimit) {
+      throw new Error("Experiment USD limit cannot exceed the global USD limit.");
+    }
+    const now = new Date();
+    const experiment: ContinuumExperiment = {
+      format: CONTINUUM_EXPERIMENT_PROTOCOL,
+      version: CONTINUUM_VERSION,
+      id: `exp-${randomBytes(6).toString("hex")}`,
+      status: "running",
+      createdAt: now.toISOString(),
+      startedAt: now.toISOString(),
+      endsAt: new Date(now.getTime() + durationHours * 3_600_000).toISOString(),
+      durationHours,
+      hardUsdLimit,
+      startGlobalUsdUsed: this.state.globalUsdUsed,
+      startGlobalTokensUsed: this.state.globalTokensUsed,
+    };
+    this.experiment = experiment;
+    this.state.globalUsdLimitReached = false;
+    writeJson(this.experimentPath, experiment);
+    writeJson(this.statePath, this.state);
+    this.record("experiment.started", "operator", {
+      experimentId: experiment.id,
+      durationHours,
+      hardUsdLimit,
+      endsAt: experiment.endsAt,
+      startGlobalUsdUsed: experiment.startGlobalUsdUsed,
+    });
+    return experiment;
+  }
+
+  stopExperiment(reason: string, actor = "operator", suspend = false): ContinuumExperiment {
+    if (!this.experiment || this.experiment.status !== "running") throw new Error("No experiment is running.");
+    const normalized = validText(reason, "Stop reason", 500);
+    const now = new Date().toISOString();
+    this.experiment.status = normalized === "duration elapsed" ? "completed" : "stopped";
+    this.experiment.stoppedAt = now;
+    this.experiment.stopReason = normalized;
+    if (suspend) {
+      for (const budget of this.budgets) budget.status = "suspended";
+    }
+    writeJson(this.experimentPath, this.experiment);
+    writeJson(this.budgetsPath, this.budgets);
+    this.record("experiment.stopped", actor, {
+      experimentId: this.experiment.id,
+      reason: normalized,
+      suspend,
+      spentUsd: this.experimentSpentUsd(),
+    });
+    return this.experiment;
+  }
+
+  setBudgetLimits(
+    inhabitantId: string,
+    input: { tokenLimit?: number; usdLimit?: number; activate?: boolean },
+  ): BudgetAccount {
+    const budget = this.getBudget(inhabitantId);
+    if (input.tokenLimit !== undefined) {
+      if (!Number.isFinite(input.tokenLimit) || input.tokenLimit < 0) throw new Error("tokenLimit must be a non-negative number.");
+      budget.tokenLimit = Math.trunc(input.tokenLimit);
+    }
+    if (input.usdLimit !== undefined) {
+      if (!Number.isFinite(input.usdLimit) || input.usdLimit < 0) throw new Error("usdLimit must be a non-negative number.");
+      budget.usdLimit = input.usdLimit;
+    }
+    if (input.activate) budget.status = "active";
+    if (budget.tokensUsed > budget.tokenLimit || budget.usdUsed > budget.usdLimit) budget.status = "suspended";
+    budget.updatedAt = new Date().toISOString();
+    writeJson(this.budgetsPath, this.budgets);
+    this.record("budget.limits_changed", "operator", {
+      inhabitantId,
+      tokenLimit: budget.tokenLimit,
+      usdLimit: budget.usdLimit,
+      status: budget.status,
+    }, inhabitantId);
+    return budget;
+  }
+
   hasBudget(inhabitantId: string, estimatedTokens: number): boolean {
+    this.refreshExperiment();
+    if (this.requireExperiment && this.experiment?.status !== "running") return false;
     const status = this.budgetStatus(inhabitantId);
-    return status.status === "active" && status.tokenRemaining >= estimatedTokens && status.globalTokenRemaining >= estimatedTokens;
+    return status.status === "active" &&
+      status.tokenRemaining >= estimatedTokens &&
+      status.globalTokenRemaining >= estimatedTokens &&
+      status.globalUsdRemaining > 0;
   }
 
   reserveBudget(inhabitantId: string, estimatedTokens: number, estimatedUsd = 0): BudgetReservation {
+    this.refreshExperiment();
+    if (this.requireExperiment && this.experiment?.status !== "running") {
+      throw new BudgetExceededError("No running experiment. Start the bounded experiment before model calls.");
+    }
     const budget = this.getBudget(inhabitantId);
     if (budget.status !== "active") throw new BudgetExceededError(`Budget for ${inhabitantId} is ${budget.status}.`);
     if (estimatedTokens < 0 || estimatedUsd < 0) throw new Error("Budget estimates cannot be negative.");
+    if (this.experiment?.status === "running" && this.experimentSpentUsd() + estimatedUsd > this.experiment.hardUsdLimit) {
+      throw new BudgetExceededError("Experiment hard spending cap would be exceeded.");
+    }
     if (this.state.globalTokensUsed + estimatedTokens > this.state.globalTokenLimit) {
       throw new BudgetExceededError("Global token budget exhausted.");
     }
@@ -802,8 +1003,17 @@ export class ContinuumStore {
     if (budget.tokensUsed > budget.tokenLimit || budget.usdUsed > budget.usdLimit) {
       budget.status = "suspended";
     }
+    if (this.state.globalUsdUsed > this.state.globalUsdLimit && !this.state.globalUsdLimitReached) {
+      this.state.globalUsdLimitReached = true;
+      for (const account of this.budgets) account.status = "suspended";
+      this.record("budget.global_limit_reached", "host", {
+        globalUsdUsed: this.state.globalUsdUsed,
+        globalUsdLimit: this.state.globalUsdLimit,
+      });
+    }
     writeJson(this.budgetsPath, this.budgets);
     writeJson(this.statePath, this.state);
+    this.refreshExperiment();
     return budget;
   }
 

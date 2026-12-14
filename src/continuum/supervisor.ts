@@ -29,6 +29,10 @@ export interface ContinuumSupervisorOptions {
   resumeCooldownMs?: number;
   /** How long a completed project rests before it is reopened for new work. */
   continuationCooldownMs?: number;
+  /** Maximum wait when no project is due; event wakeups still run immediately. */
+  idleIntervalMs?: number;
+  /** When true, human messages wake a resting project immediately. */
+  eventDriven?: boolean;
   budgetCheckTokens?: number;
   host?: string;
   processStartedAt?: string;
@@ -52,8 +56,13 @@ export interface ContinuumSupervisorStatus {
   intervalMs: number;
   maxConcurrent: number;
   continuationCooldownMs: number;
+  idleIntervalMs: number;
+  eventDriven: boolean;
   cycles: number;
   lastCycleAt?: string;
+  lastWakeAt?: string;
+  nextCheckAt?: string;
+  wakeCount: number;
   inhabitants: number;
   activeInhabitants: number;
   projects: PublicProject[];
@@ -125,6 +134,8 @@ export class ContinuumSupervisor {
   readonly retryCooldownMs: number;
   readonly resumeCooldownMs: number;
   readonly continuationCooldownMs: number;
+  readonly idleIntervalMs: number;
+  readonly eventDriven: boolean;
   readonly budgetCheckTokens: number;
   readonly host: string;
   readonly processStartedAt: string;
@@ -144,10 +155,15 @@ export class ContinuumSupervisor {
   private readonly budgetSkips = new Map<string, number>();
   private timer?: ReturnType<typeof setTimeout>;
   private ticking?: Promise<void>;
+  private loop?: () => Promise<void>;
+  private wakeRequested = false;
   private started = false;
   private stopped = false;
   private cycles = 0;
   private lastCycleAt?: string;
+  private lastWakeAt?: string;
+  private nextCheckAt?: string;
+  private wakeCount = 0;
   private lastError?: string;
 
   private retryCount(projectId: string): number {
@@ -165,6 +181,8 @@ export class ContinuumSupervisor {
     this.retryCooldownMs = options.retryCooldownMs ?? 120_000;
     this.resumeCooldownMs = options.resumeCooldownMs ?? 60_000;
     this.continuationCooldownMs = options.continuationCooldownMs ?? 30 * 60_000;
+    this.idleIntervalMs = options.idleIntervalMs ?? 5 * 60_000;
+    this.eventDriven = options.eventDriven ?? true;
     this.budgetCheckTokens = Math.max(1, options.budgetCheckTokens ?? 2_500);
     this.host = options.host ?? "unknown";
     this.processStartedAt = options.processStartedAt ?? new Date().toISOString();
@@ -222,7 +240,10 @@ export class ContinuumSupervisor {
     const now = this.now();
     if (project.status === "active") return project;
     if (project.status === "completed") {
-      const due = this.nextResumeAt.get(project.id) ?? new Date(project.updatedAt).getTime() + this.continuationCooldownMs;
+      const unseen = this.store.listUnseenHumanMessages(inhabitant.id, project.seenHumanMessages ?? []);
+      const due = unseen.length > 0
+        ? now
+        : this.nextResumeAt.get(project.id) ?? new Date(project.updatedAt).getTime() + this.continuationCooldownMs;
       if (now < due) {
         this.nextResumeAt.set(project.id, due);
         return undefined;
@@ -231,9 +252,15 @@ export class ContinuumSupervisor {
       this.nextResumeAt.delete(project.id);
       this.projects.set(inhabitant.id, resumed);
       this.store.appendEvent(
-        "project.continued",
+        unseen.length > 0 ? "project.woken" : "project.continued",
         "host",
-        { projectId: project.id, previousStatus: "completed", windowReset: true },
+        {
+          projectId: project.id,
+          previousStatus: "completed",
+          windowReset: true,
+          reason: unseen.length > 0 ? "human.message" : "continuation",
+          unseenHumanMessages: unseen.length,
+        },
         inhabitant.id,
       );
       return resumed;
@@ -262,7 +289,8 @@ export class ContinuumSupervisor {
         count: this.retryCount(project.id),
         nextAt: new Date(project.updatedAt).getTime() + this.retryCooldownMs,
       };
-      if (retry.count >= this.maxRetries) {
+      const unseen = this.store.listUnseenHumanMessages(inhabitant.id, project.seenHumanMessages ?? []);
+      if (retry.count >= this.maxRetries && unseen.length === 0) {
         if (!retry.exhausted) {
           retry.exhausted = true;
           this.retries.set(project.id, retry);
@@ -275,19 +303,31 @@ export class ContinuumSupervisor {
         }
         return undefined;
       }
-      if (now < retry.nextAt) {
+      if (now < retry.nextAt && unseen.length === 0) {
         this.retries.set(project.id, retry);
         return undefined;
       }
       const resumed = agent.resumeProject(project.id);
-      retry.count += 1;
+      if (unseen.length > 0) {
+        retry.count = 0;
+        retry.exhausted = false;
+      } else {
+        retry.count += 1;
+      }
       retry.nextAt = now + this.retryCooldownMs;
       this.retries.set(project.id, retry);
       this.projects.set(inhabitant.id, resumed);
       this.store.appendEvent(
-        "project.retried",
+        unseen.length > 0 ? "project.woken" : "project.retried",
         "host",
-        { projectId: project.id, attempt: retry.count, maxRetries: this.maxRetries, windowReset: true },
+        {
+          projectId: project.id,
+          attempt: retry.count,
+          maxRetries: this.maxRetries,
+          windowReset: true,
+          reason: unseen.length > 0 ? "human.message" : "retry",
+          unseenHumanMessages: unseen.length,
+        },
         inhabitant.id,
       );
       return resumed;
@@ -425,8 +465,12 @@ export class ContinuumSupervisor {
     if (this.started && !this.stopped) return;
     this.started = true;
     this.stopped = false;
-    const loop = async () => {
+    this.loop = async () => {
       if (this.stopped) return;
+      if (this.ticking) {
+        this.wakeRequested = true;
+        return;
+      }
       try {
         await this.tick();
       } catch (error) {
@@ -434,9 +478,51 @@ export class ContinuumSupervisor {
         this.lastError = normalized.message.slice(0, 1_000);
         this.onError?.(normalized);
       }
-      if (!this.stopped) this.timer = setTimeout(() => void loop(), this.intervalMs);
+      const delay = this.wakeRequested ? 0 : this.nextDelay();
+      this.wakeRequested = false;
+      this.schedule(delay);
     };
-    this.timer = setTimeout(() => void loop(), 0);
+    this.schedule(0);
+  }
+
+  private schedule(delayMs: number): void {
+    if (this.stopped || !this.loop) return;
+    if (this.timer) clearTimeout(this.timer);
+    const delay = Math.max(0, Math.trunc(delayMs));
+    this.nextCheckAt = new Date(this.now() + delay).toISOString();
+    this.timer = setTimeout(() => void this.loop?.(), delay);
+  }
+
+  private nextDelay(): number {
+    if (!this.eventDriven) return this.intervalMs;
+    const now = this.now();
+    let next = now + this.idleIntervalMs;
+    for (const due of this.nextResumeAt.values()) {
+      if (due < next) next = due;
+    }
+    const active = [...this.projects.values()].some((project) => project.status === "active");
+    if (active) next = Math.min(next, now + this.intervalMs);
+    return Math.max(0, Math.min(next - now, this.idleIntervalMs));
+  }
+
+  /**
+   * Wake the scheduler immediately. This is how a human message, an operator
+   * action, or a bridge event avoids waiting for the idle timer. The method is
+   * safe to call while a tick is running; the next tick is coalesced.
+   */
+  wake(reason = "event"): void {
+    if (!this.running) return;
+    this.wakeCount += 1;
+    this.lastWakeAt = new Date().toISOString();
+    this.store.appendEvent("supervisor.wake", "host", {
+      reason: reason.slice(0, 120),
+      wakeCount: this.wakeCount,
+    });
+    if (this.ticking) {
+      this.wakeRequested = true;
+      return;
+    }
+    this.schedule(0);
   }
 
   async stop(): Promise<void> {
@@ -477,8 +563,13 @@ export class ContinuumSupervisor {
       intervalMs: this.intervalMs,
       maxConcurrent: this.maxConcurrent,
       continuationCooldownMs: this.continuationCooldownMs,
+      idleIntervalMs: this.idleIntervalMs,
+      eventDriven: this.eventDriven,
       cycles: this.cycles,
       lastCycleAt: this.lastCycleAt,
+      lastWakeAt: this.lastWakeAt,
+      nextCheckAt: this.nextCheckAt,
+      wakeCount: this.wakeCount,
       inhabitants: inhabitants.length,
       activeInhabitants: inhabitants.filter((entry) => entry.status === "active").length,
       projects: this.publicProjects(),
