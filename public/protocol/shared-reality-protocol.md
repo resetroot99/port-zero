@@ -241,7 +241,9 @@ When a model is attached, its outputs are recorded as historical inputs. The sys
 - decision context;
 - resulting action and event.
 
-The current public experiment uses the heuristic provider and records zero model calls.
+The controlled public experiment uses the heuristic provider and records zero model calls. A separate cognition probe attaches an OpenAI-compatible provider at the objective-selection layer only. The model chooses from an engine-generated menu of bounded local objectives; the engine validates the choice, records the prompt hash, output hash, reason, confidence, token usage, and latency, and then executes the deterministic consequence. A model failure is recorded and falls back to the heuristic policy.
+
+The cognition record is a versioned profile (`0.1.0`) with its own schema and example. It does not change the deterministic baseline or grant any authority. The model cannot create a capability lease, write a runtime file, call a tool, or execute an external action.
 
 ## 6. Artifact publication pipeline
 
@@ -312,3 +314,5 @@ The public reference experiment runs six inhabitants for eighteen ticks across t
 Evidence: `/runtime/experiment.json` and `/protocol.json` on the Port Zero site. Source: `src/runtime/`.
 
 This is a prototype baseline, not a claim that the civilization is alive, conscious, or autonomous in the world.
+
+The separate cognition probe runs one inhabitant for twelve ticks with one verified recovery. It records twelve bounded model decisions, three validated artifacts, zero model failures, zero external actions, and the provider/model identity. Evidence: `/runtime/cognition-probe.json` and `/protocol/schemas/cognition.schema.json`. It is a model-driven slice, not a claim that the civilization is conscious or that the model is in control of the runtime.

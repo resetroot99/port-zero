@@ -23,6 +23,8 @@
         "teaching",
         "resource_allocated",
         "rest",
+        "model_decision",
+        "model_error",
         "external_denied",
         "checkpoint",
         "runtime_ended"

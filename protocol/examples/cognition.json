@@ -1,0 +1,16 @@
+{
+  "id": "MC-0001",
+  "tick": 1,
+  "actorId": "I-001",
+  "provider": "openai-compatible",
+  "model": "example-model",
+  "objective": "explore",
+  "reason": "The capability registry still contains an unknown local gap.",
+  "confidence": 0.78,
+  "promptHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "outputHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "inputTokens": 420,
+  "outputTokens": 28,
+  "latencyMs": 740,
+  "status": "valid"
+}

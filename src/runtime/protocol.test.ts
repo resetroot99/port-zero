@@ -3,11 +3,13 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import Ajv from "ajv";
 import { describe, expect, it } from "vitest";
+import cognitionData from "@/data/cognition.json";
 import runtimeData from "@/data/runtime.json";
 import type { RuntimeExperiment } from "./types";
 import { buildProtocolManifest, EXAMPLE_FILES, SCHEMA_FILES } from "./protocol";
 
 const experiment = runtimeData as unknown as RuntimeExperiment;
+const cognition = cognitionData as unknown as RuntimeExperiment;
 const schemaDir = resolve(process.cwd(), "protocol/schemas");
 const exampleDir = resolve(process.cwd(), "protocol/examples");
 const ajv = new Ajv({ allErrors: true, strict: false });
@@ -29,8 +31,8 @@ function validate(file: string, value: unknown): boolean {
 
 describe("Shared Reality Protocol schemas", () => {
   it("compiles every schema and validates every example", () => {
-    expect(SCHEMA_FILES.length).toBe(8);
-    expect(EXAMPLE_FILES.length).toBe(7);
+    expect(SCHEMA_FILES.length).toBe(9);
+    expect(EXAMPLE_FILES.length).toBe(8);
     for (const file of EXAMPLE_FILES) {
       const example = JSON.parse(readFileSync(resolve(exampleDir, file), "utf8")) as unknown;
       const schema = file.replace(".json", ".schema.json");
@@ -42,6 +44,7 @@ describe("Shared Reality Protocol schemas", () => {
     const manifest = buildProtocolManifest("https://portzero-qf6zfs77.manus.space");
     expect(validate("shared-reality.schema.json", manifest)).toBe(true);
     expect(manifest.status).toBe("proposed-for-review");
+    expect(manifest.profiles.cognition).toBe("0.1.0");
     expect(manifest.schemas).toHaveLength(SCHEMA_FILES.length);
     expect(manifest.examples).toHaveLength(EXAMPLE_FILES.length);
     expect(manifest.compatibility.tests).toBe(4);
@@ -61,6 +64,14 @@ describe("Shared Reality Protocol schemas", () => {
       expect(validate("artifact.schema.json", artifact)).toBe(true);
       const hash = createHash("sha256").update(artifact.code).digest("hex");
       expect(hash).toBe(artifact.codeHash);
+    }
+    expect(cognition.model.mode).toBe("model");
+    expect(cognition.model.invocations.length).toBeGreaterThanOrEqual(1);
+    for (const invocation of cognition.model.invocations) {
+      expect(validate("cognition.schema.json", invocation)).toBe(true);
+    }
+    for (const event of cognition.events) {
+      expect(validate("event.schema.json", event)).toBe(true);
     }
   });
 

@@ -4,7 +4,7 @@
     "version": "0.1.0",
     "protocolVersion": "0.1.0",
     "deterministic": true,
-    "generatedAt": "2026-12-14T02:31:23.656Z",
+    "generatedAt": "2026-12-14T02:40:36.078Z",
     "note": "A durable headless runtime experiment. Decisions are heuristic and deterministic; no language-model inference occurred. Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized."
   },
   "summary": {
@@ -57,10 +57,14 @@
     "outputCapBytes": 16384
   },
   "model": {
+    "mode": "heuristic",
     "provider": "heuristic",
+    "model": null,
     "modelCalls": 0,
+    "modelFailures": 0,
     "deterministicDecisions": 108,
-    "note": "The runtime is model-independent. A model provider can be attached later; model outputs must be recorded as historical inputs."
+    "invocations": [],
+    "note": "The deterministic baseline uses heuristic decisions and records zero model calls. A provider can be attached without changing this record."
   },
   "boundaries": {
     "externalActions": 0,
@@ -202,7 +206,7 @@
         "passed": true,
         "cases": 3,
         "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,3],\"expected\":2,\"actual\":2,\"passed\":true},{\"index\":1,\"input\":[2,5],\"expected\":3,\"actual\":3,\"passed\":true},{\"index\":2,\"input\":[4,9],\"expected\":5,\"actual\":5,\"passed\":true}]}",
-        "durationMs": 41,
+        "durationMs": 39,
         "isolation": "linux-netns+pidns+per-agent-cwd"
       },
       "status": "validated",
@@ -253,7 +257,7 @@
         "passed": true,
         "cases": 3,
         "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,2,2,3],\"expected\":3,\"actual\":3,\"passed\":true},{\"index\":1,\"input\":[2,2,2],\"expected\":1,\"actual\":1,\"passed\":true},{\"index\":2,\"input\":[5,1,5],\"expected\":2,\"actual\":2,\"passed\":true}]}",
-        "durationMs": 40,
+        "durationMs": 45,
         "isolation": "linux-netns+pidns+per-agent-cwd"
       },
       "status": "validated",
@@ -302,7 +306,7 @@
         "passed": true,
         "cases": 3,
         "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,2,3],\"expected\":2,\"actual\":2,\"passed\":true},{\"index\":1,\"input\":[2,4,6,8],\"expected\":5,\"actual\":5,\"passed\":true},{\"index\":2,\"input\":[5],\"expected\":5,\"actual\":5,\"passed\":true}]}",
-        "durationMs": 37,
+        "durationMs": 39,
         "isolation": "linux-netns+pidns+per-agent-cwd"
       },
       "status": "validated",

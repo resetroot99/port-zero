@@ -12,6 +12,7 @@
     "genesis": "tsx src/lib/reality/run.ts",
     "runtime": "tsx src/runtime/cli.ts",
     "runtime:experiment": "tsx src/runtime/cli.ts experiment",
+    "runtime:cognition": "tsx src/runtime/cli.ts cognition",
     "protocol:sync": "tsx protocol/sync.ts"
   },
   "dependencies": {

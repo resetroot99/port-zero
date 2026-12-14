@@ -2,6 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageHero from "@/components/PageHero.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
+import cognitionData from "@/data/cognition.json";
 import genesisData from "@/data/genesis.json";
 import runtimeData from "@/data/runtime.json";
 import { SITE } from "@/data/site";
@@ -10,11 +11,13 @@ import type { GenesisRun, RealityEventType } from "@/lib/reality/types";
 import type { RuntimeExperiment, RuntimeEventType } from "@/runtime/types";
 
 const run = genesisData as unknown as GenesisRun;
+const cognition = cognitionData as unknown as RuntimeExperiment;
 const runtime = runtimeData as unknown as RuntimeExperiment;
 const site = Astro.site ?? new URL("https://portzero-qf6zfs77.manus.space");
 const pageUrl = absoluteUrl(site, "/observatory/");
 const runUrl = absoluteUrl(site, "/genesis/run.json");
 const runtimeUrl = absoluteUrl(site, "/runtime/experiment.json");
+const cognitionUrl = absoluteUrl(site, "/runtime/cognition-probe.json");
 const protocolUrl = absoluteUrl(site, "/protocol.json");
 
 const eventLabels: Record<RealityEventType, string> = {
@@ -62,6 +65,8 @@ const runtimeEventLabels: Record<RuntimeEventType, string> = {
   teaching: "TEACHING",
   resource_allocated: "RESOURCE",
   rest: "REST",
+  model_decision: "MODEL DECISION",
+  model_error: "MODEL FALLBACK",
   external_denied: "BOUNDARY HELD",
   checkpoint: "CHECKPOINT",
   runtime_ended: "RUNTIME CLOSED",
@@ -113,14 +118,38 @@ const runtimeJsonLd = {
     encodingFormat: "application/json",
   },
 };
+
+const cognitionJsonLd = {
+  "@type": "Dataset",
+  "@id": `${pageUrl}#cognition-probe`,
+  name: "Port Zero Cognition Probe — Model Decisions as Historical Inputs",
+  description:
+    "A twelve-tick model-driven runtime probe with one computational inhabitant, twelve recorded objective decisions, one verified recovery, validated artifacts, and no external actions.",
+  url: pageUrl,
+  creator: { "@type": "Organization", name: "Port Zero" },
+  isAccessibleForFree: true,
+  measurementTechnique: "OpenAI-compatible chat completions with a strict JSON schema, engine-side objective validation, prompt and output hashing, and deterministic consequence execution.",
+  variableMeasured: [
+    "Recorded model decisions",
+    "Model failures",
+    "Validated artifacts",
+    "Recovery integrity",
+    "External actions",
+  ],
+  distribution: {
+    "@type": "DataDownload",
+    contentUrl: cognitionUrl,
+    encodingFormat: "application/json",
+  },
+};
 ---
 
 <BaseLayout
   title="The Observatory — Port Zero"
-  description="The Genesis Observatory: a reproducible 168-tick record of a small artificial population discovering technologies, founding institutions, and testing the boundary to the outside world."
+  description="The Port Zero Observatory: a reproducible Genesis record, a durable headless runtime, and a bounded model-cognition probe with executable artifacts and a closed external boundary."
   image={SITE.ledgerImage}
   imageAlt="A dark civic records room with ledgers and amber lamps."
-  jsonLd={[datasetJsonLd, runtimeJsonLd]}
+  jsonLd={[datasetJsonLd, runtimeJsonLd, cognitionJsonLd]}
 >
   <div class="container">
     <PageHero
@@ -182,7 +211,7 @@ const runtimeJsonLd = {
       <SectionHeader
         file="OBS 00 / PERSISTENT RUNTIME"
         title="The window is now a runtime."
-        intro="Genesis is the deterministic baseline. The runtime below is a different artifact: a durable event store, six computational inhabitants, bounded executable workspaces, and tested inventions. It ran across three child processes and two recoveries. It is not a model-driven population."
+        intro="Genesis is the deterministic baseline. The runtime below is a different artifact: a durable event store, six computational inhabitants, bounded executable workspaces, and tested inventions. It ran across three child processes and two recoveries. The controlled baseline is not model-driven; a separate cognition probe below attaches a model policy to one inhabitant without giving it authority."
       />
 
       <div class="genesis-metrics runtime-metrics" data-reveal>
@@ -249,14 +278,14 @@ const runtimeJsonLd = {
         </article>
         <article class="genesis-card">
           <p class="genesis-card__label">PROTOCOL / PROPOSED</p>
-          <h3>Eight schemas for Codex to review.</h3>
+          <h3>Nine schemas for Codex to review.</h3>
           <p>
             The Shared Reality Protocol defines identity, observations, actions, resources,
-            capabilities, artifacts, events, and civilization snapshots. It is proposed, not
-            validated by a second implementation.
+            capabilities, artifacts, events, model-cognition records, and civilization snapshots.
+            It is proposed, not validated by a second implementation.
           </p>
           <p class="runtime-card__meta">
-            Protocol 0.1.0 · eight schemas · seven examples · four reference test groups
+            Protocol 0.1.0 · nine schemas · eight examples · four reference test groups
           </p>
         </article>
       </div>
@@ -338,6 +367,122 @@ const runtimeJsonLd = {
     </div>
   </section>
 
+  <section class="section section--line" id="cognition">
+    <div class="container">
+      <SectionHeader
+        file="OBS 00B / MODEL COGNITION"
+        title="A model can choose. It cannot authorize."
+        intro="This is the first model-driven slice of the runtime: one inhabitant, twelve bounded objective decisions, and one verified recovery. The provider selected a local objective from an engine-generated menu. The engine recorded every output as a historical input, executed the deterministic consequence, and kept the external boundary closed."
+      />
+
+      <div class="genesis-metrics runtime-metrics" data-reveal>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{cognition.model.modelCalls}</span>
+          <span class="genesis-metric__label">Model calls</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{cognition.model.invocations.length}</span>
+          <span class="genesis-metric__label">Outputs recorded</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{cognition.model.modelFailures}</span>
+          <span class="genesis-metric__label">Model failures</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{cognition.summary.artifactsValidated}</span>
+          <span class="genesis-metric__label">Artifacts validated</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{cognition.persistence.recoveries}</span>
+          <span class="genesis-metric__label">Verified recovery</span>
+        </div>
+        <div class="genesis-metric">
+          <span class="genesis-metric__value">{cognition.boundaries.externalActions}</span>
+          <span class="genesis-metric__label">External actions</span>
+        </div>
+      </div>
+
+      <div class="runtime-grid" data-reveal>
+        <article class="genesis-card">
+          <p class="genesis-card__label">MODEL / BOUNDED POLICY</p>
+          <h3>{cognition.model.provider} / {cognition.model.model ?? "unknown"}.</h3>
+          <p>
+            The adapter speaks the OpenAI-compatible chat-completions shape. It has no tools,
+            no filesystem, no network authority beyond its own inference request, and no ability
+            to write runtime state.
+          </p>
+          <p class="runtime-card__meta">
+            {cognition.model.mode} mode · {cognition.model.deterministicDecisions} deterministic decisions · zero lease authority
+          </p>
+        </article>
+        <article class="genesis-card">
+          <p class="genesis-card__label">HISTORICAL INPUTS / HASHED</p>
+          <h3>Every output has a prompt hash and an output hash.</h3>
+          <p>
+            The engine validates the selected objective against the allowed set, records the
+            reason and confidence, and only then lets the deterministic consequence run. A model
+            failure falls back to the heuristic policy and is recorded as a failure.
+          </p>
+          <p class="runtime-card__meta">
+            {cognition.persistence.eventCount} causal events · {cognition.persistence.snapshots} snapshots · digest {cognition.summary.digest}
+          </p>
+        </article>
+        <article class="genesis-card">
+          <p class="genesis-card__label">BOUNDARY / UNCHANGED</p>
+          <h3>{cognition.boundaries.externalActions} external actions.</h3>
+          <p>
+            The model may choose an external objective as a boundary test, but it cannot create
+            a capability lease. The engine records the attempt and denies it. No publishing,
+            financial, or physical authority exists in this probe.
+          </p>
+          <p class="runtime-card__meta">
+            {cognition.boundaries.activeLeases} active leases · {cognition.boundaries.externalDenied} denied · {cognition.boundaries.externalAuthorized} authorized
+          </p>
+        </article>
+      </div>
+
+      <div class="runtime-artifacts" data-reveal>
+        <div class="runtime-artifacts__head">
+          <h3>Recorded model decisions</h3>
+          <a class="text-link" href={cognitionUrl}>Cognition evidence ↗</a>
+        </div>
+        <div class="genesis-table-wrap">
+          <table class="genesis-table">
+            <caption>Bounded objective decisions from the model cognition probe</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tick</th>
+                <th scope="col">Objective</th>
+                <th scope="col">Confidence</th>
+                <th scope="col">Tokens</th>
+                <th scope="col">Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                cognition.model.invocations.map((invocation) => (
+                  <tr>
+                    <td data-label="Tick">T+{String(invocation.tick).padStart(2, "0")}</td>
+                    <th scope="row" data-label="Objective">{invocation.objective}</th>
+                    <td data-label="Confidence">{Math.round(invocation.confidence * 100)}%</td>
+                    <td data-label="Tokens">{invocation.inputTokens} / {invocation.outputTokens}</td>
+                    <td data-label="Reason">{invocation.reason}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="runtime-links" data-reveal>
+        <a class="button button--amber" href={cognitionUrl}>Open the cognition probe <span aria-hidden="true">↗</span></a>
+        <a class="button" href="/protocol/schemas/cognition.schema.json">Cognition schema</a>
+        <a class="button" href={protocolUrl}>Protocol manifest</a>
+      </div>
+    </div>
+  </section>
+
   <section class="section section--line" id="experiment">
     <div class="container">
       <SectionHeader
@@ -357,10 +502,11 @@ const runtimeJsonLd = {
           </p>
         </article>
         <article class="genesis-card">
-          <p class="genesis-card__label">NOT YET IMPLEMENTED</p>
-          <h3>Live model inference and real external action.</h3>
+          <p class="genesis-card__label">SEPARATE PROBE</p>
+          <h3>Model choice is now real. External action is not.</h3>
           <p>
-            The current decision layer is deterministic. It is not an LLM population, not evidence
+            The controlled baseline remains deterministic. A separate model probe now selects
+            bounded objectives and records every output. It is not an LLM population, not evidence
             of consciousness, and not connected to a real phone, inbox, payment rail, or browser.
             The boundary is deliberate.
           </p>

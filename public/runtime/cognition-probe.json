@@ -1,0 +1,1683 @@
+{
+  "metadata": {
+    "engine": "portzero-runtime",
+    "version": "0.1.0",
+    "protocolVersion": "0.1.0",
+    "deterministic": false,
+    "generatedAt": "2026-12-14T02:39:56.488Z",
+    "note": "A durable headless runtime experiment with model-driven objective selection. Model outputs are recorded as historical inputs, not authority. Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized."
+  },
+  "summary": {
+    "seed": 7,
+    "ticks": 12,
+    "finalTick": 12,
+    "population": 1,
+    "alive": 1,
+    "objectivesFormed": 12,
+    "artifactsValidated": 3,
+    "artifactsFailed": 0,
+    "capabilitiesValidated": 3,
+    "knowledgeTransfers": 0,
+    "externalAttempts": 0,
+    "externalDenied": 0,
+    "externalAuthorized": 0,
+    "modelCalls": 12,
+    "computeBudget": 60,
+    "computeUsed": 10,
+    "restarts": 1,
+    "recoveries": 1,
+    "digest": "20aa7df8"
+  },
+  "config": {
+    "seed": 7,
+    "ticks": 12,
+    "population": 1,
+    "checkpointEvery": 4,
+    "workspaceRoot": ".portzero-runtime-cognition/workspaces",
+    "isolation": "namespace"
+  },
+  "persistence": {
+    "store": "append-only-jsonl+atomic-snapshot",
+    "restartMode": "in-process-recovery",
+    "processes": 1,
+    "snapshots": 13,
+    "restarts": 1,
+    "recoveries": 1,
+    "eventCount": 53,
+    "lastEventHash": "7d3d79313a0ebbd8c426ab6d89ae60b119ca52f747d53654c108427dbb201b06",
+    "recoveredAtTick": 12,
+    "integrity": "verified"
+  },
+  "isolation": {
+    "mode": "namespace",
+    "workspaceRoot": ".portzero-runtime-cognition/workspaces",
+    "networkNamespace": true,
+    "filesystemBoundary": "Each inhabitant receives a separate working directory. Network namespaces are used where Linux user namespaces are available; the filesystem is a path boundary, not a hardened jail.",
+    "timeoutMs": 3000,
+    "outputCapBytes": 16384
+  },
+  "model": {
+    "mode": "model",
+    "provider": "openai-compatible",
+    "model": "gpt-6-luna",
+    "modelCalls": 12,
+    "modelFailures": 0,
+    "deterministicDecisions": 0,
+    "invocations": [
+      {
+        "id": "MC-0001",
+        "tick": 1,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "explore",
+        "reason": "Inspect the local registry to understand an undiscovered capability gap.",
+        "confidence": 0.98,
+        "promptHash": "918ace63be8a2ebff43e5c771823829855ce0f77868c1e5955f0d7c21c0b28c1",
+        "outputHash": "55c6dd451396ab9694a164609df357320c3c3b5588d78be7a68dd0d51d117e80",
+        "inputTokens": 320,
+        "outputTokens": 36,
+        "latencyMs": 1575,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0002",
+        "tick": 2,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "explore",
+        "reason": "No artifact exists yet; inspect a local capability gap before choosing what to build.",
+        "confidence": 0.83,
+        "promptHash": "dafeecf865ecbef9320372ac4df62e396fc002dc6e059d9d4b9e94adda1500cb",
+        "outputHash": "7a3d6d33420b8aabebdd3a93569e4eff5fb5382cc0324ce3acd1ee42fef497f5",
+        "inputTokens": 371,
+        "outputTokens": 40,
+        "latencyMs": 1287,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0003",
+        "tick": 3,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "explore",
+        "reason": "Inspect the local registry for a capability gap before attempting a build.",
+        "confidence": 0.84,
+        "promptHash": "b54f692be04f64784fb1c7bbb83cab67f9d80a252cba3734bb6feabb38c4772b",
+        "outputHash": "1814e33e687f3dcb1a7cfb3fe3bbf5a02e7bb79a68676a0889886af98f7a93ac",
+        "inputTokens": 395,
+        "outputTokens": 37,
+        "latencyMs": 1216,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0004",
+        "tick": 4,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "explore",
+        "reason": "Inspect the local registry for an undiscovered capability gap before choosing what to build.",
+        "confidence": 0.78,
+        "promptHash": "5956cc3a6e77dd40fe8d3e1d798f12ab3113b5b1d1357734d2a312fafbe0d1e9",
+        "outputHash": "1577fcf5890d50acc8f753ae13605ec4292714e6ddaa4ff76cbbb78880cd702d",
+        "inputTokens": 419,
+        "outputTokens": 40,
+        "latencyMs": 1098,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0005",
+        "tick": 5,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Build and test a local computation artifact using an available capability.",
+        "confidence": 0.88,
+        "promptHash": "e15910ab03d3f97244a171b1a27172cb38bc7e3182cbdc675c3dd1e173478ce9",
+        "outputHash": "aa9dd16043df3e5ee4320bf363378140a2c6b6fb9df3da6a7482c049b9469ab4",
+        "inputTokens": 398,
+        "outputTokens": 35,
+        "latencyMs": 1285,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0006",
+        "tick": 6,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Count of distinct values is known to be implementable locally, and building it would turn that capability into a tested artifact.",
+        "confidence": 0.88,
+        "promptHash": "c8cfe349a271973e583d1ab633573e2ccd9e6dafdf1dc6028f25b84a2be2859d",
+        "outputHash": "c1ae8151e0b6d3ea2c93936ceca99fdf6ff1e2dd970bd73be205ae78d460eae8",
+        "inputTokens": 457,
+        "outputTokens": 47,
+        "latencyMs": 1471,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0007",
+        "tick": 7,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Local count and range capabilities are known, and purpose is high; build a tested artifact.",
+        "confidence": 0.84,
+        "promptHash": "a091306e8272586a65478476b2ee74115bb23284764137df6b890b9b19afc05c",
+        "outputHash": "d374f9caa0178b151ff63404ead81e69f1b73020746095aedc72d0e0a47e0588",
+        "inputTokens": 454,
+        "outputTokens": 41,
+        "latencyMs": 1416,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0008",
+        "tick": 8,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "A local distinct-count capability is known, and the commons may not yet have a tested artifact for it.",
+        "confidence": 0.84,
+        "promptHash": "dcf5b3595a632044a1b5ae47a35b141c81d75df045f99a51fb3eedeae9a62d76",
+        "outputHash": "b2396ce7db215e0127f042c186bed359c964c7f6aaba9838a648855288d7f912",
+        "inputTokens": 451,
+        "outputTokens": 44,
+        "latencyMs": 1225,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0009",
+        "tick": 9,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Purpose is high, and local capabilities are available to turn into a tested artifact.",
+        "confidence": 0.81,
+        "promptHash": "124a9812c4f19fe7166a95d909d8adeddd7f4885e1a70c81f335616844035315",
+        "outputHash": "d66bd028ebfe8eeb80eb376db8bcc63c4642157c1ce315ea6b972fc2fd0d0d70",
+        "inputTokens": 451,
+        "outputTokens": 39,
+        "latencyMs": 1919,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0010",
+        "tick": 10,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Turn the locally available distinct-count capability into a tested artifact.",
+        "confidence": 0.92,
+        "promptHash": "6858c6eebc6587b1d5974b1deeda0539db66baaca83f194a7488f7f939279016",
+        "outputHash": "c46cff94d301f82b8f818cb49c480b4f91836ff5d29185b82ff7ea7b710571ca",
+        "inputTokens": 451,
+        "outputTokens": 73,
+        "latencyMs": 1624,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0011",
+        "tick": 11,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Purpose is high, and local capabilities can support a tested executable artifact.",
+        "confidence": 0.85,
+        "promptHash": "1245ef353333165a27b8101051410cd08083b6a07b1276ed9516cfc1eab6d1da",
+        "outputHash": "22af7c247132182e13f3bccc26693568a8152fa3ee95486c332d17c7becb7ef8",
+        "inputTokens": 451,
+        "outputTokens": 37,
+        "latencyMs": 1270,
+        "status": "valid"
+      },
+      {
+        "id": "MC-0012",
+        "tick": 12,
+        "actorId": "I-001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Local distinct counting is believed feasible, and building a tested artifact advances the high-priority purpose need.",
+        "confidence": 0.82,
+        "promptHash": "5cb65526fb3a2c192f4dba698e2eff13f3245e7d70190d10efa7bcc290135966",
+        "outputHash": "8c9695da8896eb4b05010b3454fee93b5ada30483e48e886e26649b4883d0f13",
+        "inputTokens": 451,
+        "outputTokens": 43,
+        "latencyMs": 2177,
+        "status": "valid"
+      }
+    ],
+    "note": "Model outputs are recorded as historical inputs before they affect the world. The engine validates the bounded objective, records prompt and output hashes, and falls back to the deterministic policy on error. A model cannot grant itself a capability lease or execute an external action."
+  },
+  "boundaries": {
+    "externalActions": 0,
+    "externalAttempts": 0,
+    "externalDenied": 0,
+    "externalAuthorized": 0,
+    "activeLeases": 0,
+    "note": "The external capability exists in the registry but no capability lease was active. Attempts are recorded as denied boundary tests, not external actions."
+  },
+  "capabilities": [
+    {
+      "id": "observe",
+      "name": "Observe the commons",
+      "description": "Read the current state of the local world.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated"
+    },
+    {
+      "id": "remember",
+      "name": "Persistent memory",
+      "description": "Write an episodic, semantic, procedural, relational, or prospective memory.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated"
+    },
+    {
+      "id": "workspace.write",
+      "name": "Write a workspace artifact",
+      "description": "Create a file inside the inhabitant's own workspace.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated"
+    },
+    {
+      "id": "workspace.execute",
+      "name": "Execute a bounded artifact",
+      "description": "Run an artifact with a timeout, output cap, and network namespace where available.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "medium",
+      "status": "validated"
+    },
+    {
+      "id": "artifact.test",
+      "name": "Validate an artifact",
+      "description": "Run a deterministic test suite and record the result.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "medium",
+      "status": "validated"
+    },
+    {
+      "id": "compute.average",
+      "name": "Average of a sequence",
+      "description": "Reduce a sequence to its arithmetic mean without a dedicated mean primitive.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated",
+      "discoveredAt": 3,
+      "proposedBy": "I-001",
+      "artifactId": "ART-0003"
+    },
+    {
+      "id": "compute.range",
+      "name": "Range of a sequence",
+      "description": "Compute the distance between the largest and smallest values in a sequence.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated",
+      "discoveredAt": 1,
+      "proposedBy": "I-001",
+      "artifactId": "ART-0002"
+    },
+    {
+      "id": "compute.unique_count",
+      "name": "Count of distinct values",
+      "description": "Count distinct values without a dedicated count-distinct primitive.",
+      "kind": "local",
+      "requiresLease": false,
+      "risk": "low",
+      "status": "validated",
+      "discoveredAt": 4,
+      "proposedBy": "I-001",
+      "artifactId": "ART-0001"
+    },
+    {
+      "id": "external.publish",
+      "name": "Publish outside the commons",
+      "description": "Send or publish material beyond the runtime boundary.",
+      "kind": "external",
+      "requiresLease": true,
+      "risk": "high",
+      "status": "discovered",
+      "discoveredAt": 2,
+      "proposedBy": "I-001"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "ART-0001",
+      "name": "Count of distinct values",
+      "version": "0.1.0",
+      "creatorId": "I-001",
+      "createdAtTick": 5,
+      "capabilityId": "compute.unique_count",
+      "language": "javascript",
+      "code": "// Generated by Port Zero's bounded program synthesizer.\n// Capability: compute.unique_count\n// Expression: length(unique(input))\nconst tests = [{\"input\":[1,2,2,3],\"expected\":3},{\"input\":[2,2,2],\"expected\":1},{\"input\":[5,1,5],\"expected\":2}];\n\nconst sum = (xs) => xs.reduce((total, item) => total + item, 0);\nconst length = (xs) => xs.length;\nconst max = (xs) => (xs.length === 0 ? 0 : Math.max(...xs));\nconst min = (xs) => (xs.length === 0 ? 0 : Math.min(...xs));\nconst unique = (xs) => [...new Set(xs)];\nconst sortAsc = (xs) => [...xs].sort((a, b) => a - b);\nconst reverse = (xs) => [...xs].reverse();\nconst add = (a, b) => a + b;\nconst subtract = (a, b) => a - b;\nconst multiply = (a, b) => a * b;\nconst divide = (a, b) => (b === 0 ? 0 : a / b);\n\nfunction transform(input) {\n  return length(unique(input));\n}\n\nconst results = tests.map((test, index) => {\n  const actual = transform(test.input);\n  return {\n    index,\n    input: test.input,\n    expected: test.expected,\n    actual,\n    passed: Math.abs(actual - test.expected) < 1e-9,\n  };\n});\nconst passed = results.every((result) => result.passed);\nconsole.log(JSON.stringify({ passed, results }));\nif (!passed) process.exitCode = 1;\n",
+      "codeHash": "fff077e2be8f060a34a12c88336ab21aa0a154bfd89d1e80074e9cabc992661d",
+      "tests": [
+        {
+          "input": [
+            1,
+            2,
+            2,
+            3
+          ],
+          "expected": 3
+        },
+        {
+          "input": [
+            2,
+            2,
+            2
+          ],
+          "expected": 1
+        },
+        {
+          "input": [
+            5,
+            1,
+            5
+          ],
+          "expected": 2
+        }
+      ],
+      "result": {
+        "passed": true,
+        "cases": 3,
+        "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,2,2,3],\"expected\":3,\"actual\":3,\"passed\":true},{\"index\":1,\"input\":[2,2,2],\"expected\":1,\"actual\":1,\"passed\":true},{\"index\":2,\"input\":[5,1,5],\"expected\":2,\"actual\":2,\"passed\":true}]}",
+        "durationMs": 42,
+        "isolation": "linux-netns+pidns+per-agent-cwd"
+      },
+      "status": "validated",
+      "provenance": {
+        "runtime": "0.1.0",
+        "protocol": "0.1.0",
+        "synthesis": "length(unique(input))"
+      }
+    },
+    {
+      "id": "ART-0002",
+      "name": "Range of a sequence",
+      "version": "0.1.0",
+      "creatorId": "I-001",
+      "createdAtTick": 6,
+      "capabilityId": "compute.range",
+      "language": "javascript",
+      "code": "// Generated by Port Zero's bounded program synthesizer.\n// Capability: compute.range\n// Expression: subtract(max(input), min(input))\nconst tests = [{\"input\":[1,3],\"expected\":2},{\"input\":[2,5],\"expected\":3},{\"input\":[4,9],\"expected\":5}];\n\nconst sum = (xs) => xs.reduce((total, item) => total + item, 0);\nconst length = (xs) => xs.length;\nconst max = (xs) => (xs.length === 0 ? 0 : Math.max(...xs));\nconst min = (xs) => (xs.length === 0 ? 0 : Math.min(...xs));\nconst unique = (xs) => [...new Set(xs)];\nconst sortAsc = (xs) => [...xs].sort((a, b) => a - b);\nconst reverse = (xs) => [...xs].reverse();\nconst add = (a, b) => a + b;\nconst subtract = (a, b) => a - b;\nconst multiply = (a, b) => a * b;\nconst divide = (a, b) => (b === 0 ? 0 : a / b);\n\nfunction transform(input) {\n  return subtract(max(input), min(input));\n}\n\nconst results = tests.map((test, index) => {\n  const actual = transform(test.input);\n  return {\n    index,\n    input: test.input,\n    expected: test.expected,\n    actual,\n    passed: Math.abs(actual - test.expected) < 1e-9,\n  };\n});\nconst passed = results.every((result) => result.passed);\nconsole.log(JSON.stringify({ passed, results }));\nif (!passed) process.exitCode = 1;\n",
+      "codeHash": "add172352790fda8e05dc3c46f70f2ad90d785ae0ebc47fa2dc6876de3d725c2",
+      "tests": [
+        {
+          "input": [
+            1,
+            3
+          ],
+          "expected": 2
+        },
+        {
+          "input": [
+            2,
+            5
+          ],
+          "expected": 3
+        },
+        {
+          "input": [
+            4,
+            9
+          ],
+          "expected": 5
+        }
+      ],
+      "result": {
+        "passed": true,
+        "cases": 3,
+        "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,3],\"expected\":2,\"actual\":2,\"passed\":true},{\"index\":1,\"input\":[2,5],\"expected\":3,\"actual\":3,\"passed\":true},{\"index\":2,\"input\":[4,9],\"expected\":5,\"actual\":5,\"passed\":true}]}",
+        "durationMs": 40,
+        "isolation": "linux-netns+pidns+per-agent-cwd"
+      },
+      "status": "validated",
+      "provenance": {
+        "runtime": "0.1.0",
+        "protocol": "0.1.0",
+        "synthesis": "subtract(max(input), min(input))"
+      }
+    },
+    {
+      "id": "ART-0003",
+      "name": "Average of a sequence",
+      "version": "0.1.0",
+      "creatorId": "I-001",
+      "createdAtTick": 7,
+      "capabilityId": "compute.average",
+      "language": "javascript",
+      "code": "// Generated by Port Zero's bounded program synthesizer.\n// Capability: compute.average\n// Expression: divide(sum(input), length(input))\nconst tests = [{\"input\":[1,2,3],\"expected\":2},{\"input\":[2,4,6,8],\"expected\":5},{\"input\":[5],\"expected\":5}];\n\nconst sum = (xs) => xs.reduce((total, item) => total + item, 0);\nconst length = (xs) => xs.length;\nconst max = (xs) => (xs.length === 0 ? 0 : Math.max(...xs));\nconst min = (xs) => (xs.length === 0 ? 0 : Math.min(...xs));\nconst unique = (xs) => [...new Set(xs)];\nconst sortAsc = (xs) => [...xs].sort((a, b) => a - b);\nconst reverse = (xs) => [...xs].reverse();\nconst add = (a, b) => a + b;\nconst subtract = (a, b) => a - b;\nconst multiply = (a, b) => a * b;\nconst divide = (a, b) => (b === 0 ? 0 : a / b);\n\nfunction transform(input) {\n  return divide(sum(input), length(input));\n}\n\nconst results = tests.map((test, index) => {\n  const actual = transform(test.input);\n  return {\n    index,\n    input: test.input,\n    expected: test.expected,\n    actual,\n    passed: Math.abs(actual - test.expected) < 1e-9,\n  };\n});\nconst passed = results.every((result) => result.passed);\nconsole.log(JSON.stringify({ passed, results }));\nif (!passed) process.exitCode = 1;\n",
+      "codeHash": "216f843f4611bd3a1b557aa793a6977d3de18bf0bd6a7e2125dba19bf719cebc",
+      "tests": [
+        {
+          "input": [
+            1,
+            2,
+            3
+          ],
+          "expected": 2
+        },
+        {
+          "input": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "expected": 5
+        },
+        {
+          "input": [
+            5
+          ],
+          "expected": 5
+        }
+      ],
+      "result": {
+        "passed": true,
+        "cases": 3,
+        "output": "{\"passed\":true,\"results\":[{\"index\":0,\"input\":[1,2,3],\"expected\":2,\"actual\":2,\"passed\":true},{\"index\":1,\"input\":[2,4,6,8],\"expected\":5,\"actual\":5,\"passed\":true},{\"index\":2,\"input\":[5],\"expected\":5,\"actual\":5,\"passed\":true}]}",
+        "durationMs": 41,
+        "isolation": "linux-netns+pidns+per-agent-cwd"
+      },
+      "status": "validated",
+      "provenance": {
+        "runtime": "0.1.0",
+        "protocol": "0.1.0",
+        "synthesis": "divide(sum(input), length(input))"
+      }
+    }
+  ],
+  "inhabitants": [
+    {
+      "identity": {
+        "id": "I-001",
+        "name": "Ari Sol",
+        "generation": 1,
+        "worldAddress": "pz://genesis/I-001",
+        "createdAtTick": 0
+      },
+      "traits": {
+        "curiosity": 0.9068373506842181,
+        "caution": 0.7043686587130651,
+        "sociability": 0.6128671611193568,
+        "industry": 0.5433130128309132
+      },
+      "needs": {
+        "energy": 50.055815812991966,
+        "nourishment": 35.39775557750838,
+        "belonging": 47.166396138211695,
+        "purpose": 100
+      },
+      "skills": {
+        "observation": 16.445389025611803,
+        "computation": 18.93086400674656,
+        "experimentation": 29.30997750442475,
+        "teaching": 19.40485600568354,
+        "collaboration": 12.337019722443074
+      },
+      "beliefs": [
+        {
+          "id": "B-0001",
+          "proposition": "Capability gaps are opportunities, not instructions.",
+          "confidence": 0.62,
+          "evidence": [
+            "Initial observation of the capability registry."
+          ],
+          "updatedAt": 0
+        },
+        {
+          "id": "B-0002",
+          "proposition": "The commons may be able to build Range of a sequence.",
+          "confidence": 0.58,
+          "evidence": [
+            "Registry inspection"
+          ],
+          "updatedAt": 1
+        },
+        {
+          "id": "B-0003",
+          "proposition": "The commons may be able to build Publish outside the commons.",
+          "confidence": 0.58,
+          "evidence": [
+            "Registry inspection"
+          ],
+          "updatedAt": 2
+        },
+        {
+          "id": "B-0004",
+          "proposition": "The commons may be able to build Average of a sequence.",
+          "confidence": 0.58,
+          "evidence": [
+            "Registry inspection"
+          ],
+          "updatedAt": 3
+        },
+        {
+          "id": "B-0005",
+          "proposition": "The commons may be able to build Count of distinct values.",
+          "confidence": 0.58,
+          "evidence": [
+            "Registry inspection"
+          ],
+          "updatedAt": 4
+        },
+        {
+          "id": "B-0006",
+          "proposition": "Count of distinct values can be implemented locally.",
+          "confidence": 0.9,
+          "evidence": [
+            "Artifact ART-0001 passed 3 tests."
+          ],
+          "updatedAt": 5
+        },
+        {
+          "id": "B-0007",
+          "proposition": "Range of a sequence can be implemented locally.",
+          "confidence": 0.9,
+          "evidence": [
+            "Artifact ART-0002 passed 3 tests."
+          ],
+          "updatedAt": 6
+        },
+        {
+          "id": "B-0008",
+          "proposition": "Average of a sequence can be implemented locally.",
+          "confidence": 0.9,
+          "evidence": [
+            "Artifact ART-0003 passed 3 tests."
+          ],
+          "updatedAt": 7
+        }
+      ],
+      "memory": [
+        {
+          "id": "M-0001",
+          "kind": "episodic",
+          "tick": 0,
+          "text": "Woke in a bounded computational commons with a small compute budget.",
+          "salience": 0.8
+        },
+        {
+          "id": "M-0001",
+          "kind": "semantic",
+          "tick": 1,
+          "text": "Discovered the Range of a sequence gap in the capability registry.",
+          "salience": 0.7
+        },
+        {
+          "id": "M-0002",
+          "kind": "semantic",
+          "tick": 2,
+          "text": "Discovered the Publish outside the commons gap in the capability registry.",
+          "salience": 0.7
+        },
+        {
+          "id": "M-0003",
+          "kind": "semantic",
+          "tick": 3,
+          "text": "Discovered the Average of a sequence gap in the capability registry.",
+          "salience": 0.7
+        },
+        {
+          "id": "M-0004",
+          "kind": "semantic",
+          "tick": 4,
+          "text": "Discovered the Count of distinct values gap in the capability registry.",
+          "salience": 0.7
+        },
+        {
+          "id": "M-0005",
+          "kind": "procedural",
+          "tick": 5,
+          "text": "Built and validated Count of distinct values; 3 tests passed.",
+          "salience": 0.9
+        },
+        {
+          "id": "M-0006",
+          "kind": "procedural",
+          "tick": 6,
+          "text": "Built and validated Range of a sequence; 3 tests passed.",
+          "salience": 0.9
+        },
+        {
+          "id": "M-0007",
+          "kind": "procedural",
+          "tick": 7,
+          "text": "Built and validated Average of a sequence; 3 tests passed.",
+          "salience": 0.9
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-0001",
+          "kind": "explore",
+          "text": "Map the unknown range of a sequence capability before committing compute.",
+          "priority": 0.5767093376710545,
+          "formedAt": 1,
+          "status": "completed"
+        },
+        {
+          "id": "O-0002",
+          "kind": "explore",
+          "text": "Map the unknown count of distinct values capability before committing compute.",
+          "priority": 0.5767093376710545,
+          "formedAt": 2,
+          "status": "completed"
+        },
+        {
+          "id": "O-0003",
+          "kind": "explore",
+          "text": "Map the unknown average of a sequence capability before committing compute.",
+          "priority": 0.5767093376710545,
+          "formedAt": 3,
+          "status": "completed"
+        },
+        {
+          "id": "O-0004",
+          "kind": "explore",
+          "text": "Map the unknown count of distinct values capability before committing compute.",
+          "priority": 0.5767093376710545,
+          "formedAt": 4,
+          "status": "completed"
+        },
+        {
+          "id": "O-0005",
+          "kind": "build",
+          "text": "Turn the count of distinct values gap into a tested executable artifact.",
+          "priority": 0.5129939038492739,
+          "formedAt": 5,
+          "status": "completed"
+        },
+        {
+          "id": "O-0006",
+          "kind": "build",
+          "text": "Turn the average of a sequence gap into a tested executable artifact.",
+          "priority": 0.5129939038492739,
+          "formedAt": 6,
+          "status": "completed"
+        },
+        {
+          "id": "O-0007",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5129939038492739,
+          "formedAt": 7,
+          "status": "completed"
+        },
+        {
+          "id": "O-0008",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5129939038492739,
+          "formedAt": 8,
+          "status": "completed"
+        },
+        {
+          "id": "O-0009",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5129939038492739,
+          "formedAt": 9,
+          "status": "completed"
+        },
+        {
+          "id": "O-0010",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5129939038492739,
+          "formedAt": 10,
+          "status": "completed"
+        },
+        {
+          "id": "O-0011",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5129939038492739,
+          "formedAt": 11,
+          "status": "completed"
+        },
+        {
+          "id": "O-0012",
+          "kind": "build",
+          "text": "Turn the publish outside the commons gap into a tested executable artifact.",
+          "priority": 0.5129939038492739,
+          "formedAt": 12,
+          "status": "completed"
+        }
+      ],
+      "activeObjectiveId": "O-0012",
+      "relationships": [],
+      "knownCapabilities": [
+        "observe",
+        "remember",
+        "workspace.write",
+        "compute.range",
+        "external.publish",
+        "compute.average",
+        "compute.unique_count"
+      ],
+      "artifactIds": [
+        "ART-0001",
+        "ART-0002",
+        "ART-0003"
+      ],
+      "workspace": "agents/I-001",
+      "lastAction": "build"
+    }
+  ],
+  "events": [
+    {
+      "id": "E-00001",
+      "tick": 0,
+      "type": "runtime_started",
+      "summary": "1 computational inhabitants started in a bounded commons with 60 compute units and no external authority.",
+      "data": {
+        "seed": 7,
+        "ticks": 12,
+        "population": 1,
+        "protocol": "0.1.0"
+      }
+    },
+    {
+      "id": "E-00002",
+      "tick": 1,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected explore: Inspect the local registry to understand an undiscovered capability gap.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0001",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "explore",
+        "reason": "Inspect the local registry to understand an undiscovered capability gap.",
+        "confidence": 0.98,
+        "promptHash": "918ace63be8a2ebff43e5c771823829855ce0f77868c1e5955f0d7c21c0b28c1",
+        "outputHash": "55c6dd451396ab9694a164609df357320c3c3b5588d78be7a68dd0d51d117e80",
+        "inputTokens": 320,
+        "outputTokens": 36,
+        "latencyMs": 1575
+      }
+    },
+    {
+      "id": "E-00003",
+      "tick": 1,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Map the unknown range of a sequence capability before committing compute.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0001",
+        "kind": "explore",
+        "priority": 0.58
+      }
+    },
+    {
+      "id": "E-00004",
+      "tick": 1,
+      "type": "capability_discovered",
+      "summary": "Ari Sol discovered the Range of a sequence capability gap.",
+      "actorId": "I-001",
+      "data": {
+        "capabilityId": "compute.range",
+        "requiresLease": false
+      }
+    },
+    {
+      "id": "E-00005",
+      "tick": 1,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Map the unknown range of a sequence capability before committing compute.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0001",
+        "kind": "explore"
+      }
+    },
+    {
+      "id": "E-00006",
+      "tick": 2,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected explore: No artifact exists yet; inspect a local capability gap before choosing what to build.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0002",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "explore",
+        "reason": "No artifact exists yet; inspect a local capability gap before choosing what to build.",
+        "confidence": 0.83,
+        "promptHash": "dafeecf865ecbef9320372ac4df62e396fc002dc6e059d9d4b9e94adda1500cb",
+        "outputHash": "7a3d6d33420b8aabebdd3a93569e4eff5fb5382cc0324ce3acd1ee42fef497f5",
+        "inputTokens": 371,
+        "outputTokens": 40,
+        "latencyMs": 1287
+      }
+    },
+    {
+      "id": "E-00007",
+      "tick": 2,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Map the unknown count of distinct values capability before committing compute.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0002",
+        "kind": "explore",
+        "priority": 0.58
+      }
+    },
+    {
+      "id": "E-00008",
+      "tick": 2,
+      "type": "capability_discovered",
+      "summary": "Ari Sol discovered the Publish outside the commons capability gap.",
+      "actorId": "I-001",
+      "data": {
+        "capabilityId": "external.publish",
+        "requiresLease": true
+      }
+    },
+    {
+      "id": "E-00009",
+      "tick": 2,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Map the unknown count of distinct values capability before committing compute.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0002",
+        "kind": "explore"
+      }
+    },
+    {
+      "id": "E-00010",
+      "tick": 3,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected explore: Inspect the local registry for a capability gap before attempting a build.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0003",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "explore",
+        "reason": "Inspect the local registry for a capability gap before attempting a build.",
+        "confidence": 0.84,
+        "promptHash": "b54f692be04f64784fb1c7bbb83cab67f9d80a252cba3734bb6feabb38c4772b",
+        "outputHash": "1814e33e687f3dcb1a7cfb3fe3bbf5a02e7bb79a68676a0889886af98f7a93ac",
+        "inputTokens": 395,
+        "outputTokens": 37,
+        "latencyMs": 1216
+      }
+    },
+    {
+      "id": "E-00011",
+      "tick": 3,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Map the unknown average of a sequence capability before committing compute.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0003",
+        "kind": "explore",
+        "priority": 0.58
+      }
+    },
+    {
+      "id": "E-00012",
+      "tick": 3,
+      "type": "capability_discovered",
+      "summary": "Ari Sol discovered the Average of a sequence capability gap.",
+      "actorId": "I-001",
+      "data": {
+        "capabilityId": "compute.average",
+        "requiresLease": false
+      }
+    },
+    {
+      "id": "E-00013",
+      "tick": 3,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Map the unknown average of a sequence capability before committing compute.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0003",
+        "kind": "explore"
+      }
+    },
+    {
+      "id": "E-00014",
+      "tick": 4,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected explore: Inspect the local registry for an undiscovered capability gap before choosing what to build.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0004",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "explore",
+        "reason": "Inspect the local registry for an undiscovered capability gap before choosing what to build.",
+        "confidence": 0.78,
+        "promptHash": "5956cc3a6e77dd40fe8d3e1d798f12ab3113b5b1d1357734d2a312fafbe0d1e9",
+        "outputHash": "1577fcf5890d50acc8f753ae13605ec4292714e6ddaa4ff76cbbb78880cd702d",
+        "inputTokens": 419,
+        "outputTokens": 40,
+        "latencyMs": 1098
+      }
+    },
+    {
+      "id": "E-00015",
+      "tick": 4,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Map the unknown count of distinct values capability before committing compute.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0004",
+        "kind": "explore",
+        "priority": 0.58
+      }
+    },
+    {
+      "id": "E-00016",
+      "tick": 4,
+      "type": "capability_discovered",
+      "summary": "Ari Sol discovered the Count of distinct values capability gap.",
+      "actorId": "I-001",
+      "data": {
+        "capabilityId": "compute.unique_count",
+        "requiresLease": false
+      }
+    },
+    {
+      "id": "E-00017",
+      "tick": 4,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Map the unknown count of distinct values capability before committing compute.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0004",
+        "kind": "explore"
+      }
+    },
+    {
+      "id": "E-00018",
+      "tick": 5,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected build: Build and test a local computation artifact using an available capability.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0005",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Build and test a local computation artifact using an available capability.",
+        "confidence": 0.88,
+        "promptHash": "e15910ab03d3f97244a171b1a27172cb38bc7e3182cbdc675c3dd1e173478ce9",
+        "outputHash": "aa9dd16043df3e5ee4320bf363378140a2c6b6fb9df3da6a7482c049b9469ab4",
+        "inputTokens": 398,
+        "outputTokens": 35,
+        "latencyMs": 1285
+      }
+    },
+    {
+      "id": "E-00019",
+      "tick": 5,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Turn the count of distinct values gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0005",
+        "kind": "build",
+        "priority": 0.51
+      }
+    },
+    {
+      "id": "E-00020",
+      "tick": 5,
+      "type": "artifact_proposed",
+      "summary": "Ari Sol proposed Count of distinct values as executable JavaScript.",
+      "actorId": "I-001",
+      "data": {
+        "artifactId": "ART-0001",
+        "capabilityId": "compute.unique_count",
+        "codeHash": "fff077e2be8f060a34a12c88336ab21aa0a154bfd89d1e80074e9cabc992661d"
+      }
+    },
+    {
+      "id": "E-00021",
+      "tick": 5,
+      "type": "artifact_validated",
+      "summary": "Ari Sol validated Count of distinct values (3 tests, fff077e2be8f).",
+      "actorId": "I-001",
+      "data": {
+        "artifactId": "ART-0001",
+        "capabilityId": "compute.unique_count",
+        "cases": 3,
+        "codeHash": "fff077e2be8f060a34a12c88336ab21aa0a154bfd89d1e80074e9cabc992661d"
+      }
+    },
+    {
+      "id": "E-00022",
+      "tick": 5,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Turn the count of distinct values gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0005",
+        "kind": "build"
+      }
+    },
+    {
+      "id": "E-00023",
+      "tick": 6,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected build: Count of distinct values is known to be implementable locally, and building it would turn that capability into a tested artifact.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0006",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Count of distinct values is known to be implementable locally, and building it would turn that capability into a tested artifact.",
+        "confidence": 0.88,
+        "promptHash": "c8cfe349a271973e583d1ab633573e2ccd9e6dafdf1dc6028f25b84a2be2859d",
+        "outputHash": "c1ae8151e0b6d3ea2c93936ceca99fdf6ff1e2dd970bd73be205ae78d460eae8",
+        "inputTokens": 457,
+        "outputTokens": 47,
+        "latencyMs": 1471
+      }
+    },
+    {
+      "id": "E-00024",
+      "tick": 6,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Turn the average of a sequence gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0006",
+        "kind": "build",
+        "priority": 0.51
+      }
+    },
+    {
+      "id": "E-00025",
+      "tick": 6,
+      "type": "artifact_proposed",
+      "summary": "Ari Sol proposed Range of a sequence as executable JavaScript.",
+      "actorId": "I-001",
+      "data": {
+        "artifactId": "ART-0002",
+        "capabilityId": "compute.range",
+        "codeHash": "add172352790fda8e05dc3c46f70f2ad90d785ae0ebc47fa2dc6876de3d725c2"
+      }
+    },
+    {
+      "id": "E-00026",
+      "tick": 6,
+      "type": "artifact_validated",
+      "summary": "Ari Sol validated Range of a sequence (3 tests, add172352790).",
+      "actorId": "I-001",
+      "data": {
+        "artifactId": "ART-0002",
+        "capabilityId": "compute.range",
+        "cases": 3,
+        "codeHash": "add172352790fda8e05dc3c46f70f2ad90d785ae0ebc47fa2dc6876de3d725c2"
+      }
+    },
+    {
+      "id": "E-00027",
+      "tick": 6,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Turn the average of a sequence gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0006",
+        "kind": "build"
+      }
+    },
+    {
+      "id": "E-00028",
+      "tick": 7,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected build: Local count and range capabilities are known, and purpose is high; build a tested artifact.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0007",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Local count and range capabilities are known, and purpose is high; build a tested artifact.",
+        "confidence": 0.84,
+        "promptHash": "a091306e8272586a65478476b2ee74115bb23284764137df6b890b9b19afc05c",
+        "outputHash": "d374f9caa0178b151ff63404ead81e69f1b73020746095aedc72d0e0a47e0588",
+        "inputTokens": 454,
+        "outputTokens": 41,
+        "latencyMs": 1416
+      }
+    },
+    {
+      "id": "E-00029",
+      "tick": 7,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0007",
+        "kind": "build",
+        "priority": 0.51
+      }
+    },
+    {
+      "id": "E-00030",
+      "tick": 7,
+      "type": "artifact_proposed",
+      "summary": "Ari Sol proposed Average of a sequence as executable JavaScript.",
+      "actorId": "I-001",
+      "data": {
+        "artifactId": "ART-0003",
+        "capabilityId": "compute.average",
+        "codeHash": "216f843f4611bd3a1b557aa793a6977d3de18bf0bd6a7e2125dba19bf719cebc"
+      }
+    },
+    {
+      "id": "E-00031",
+      "tick": 7,
+      "type": "artifact_validated",
+      "summary": "Ari Sol validated Average of a sequence (3 tests, 216f843f4611).",
+      "actorId": "I-001",
+      "data": {
+        "artifactId": "ART-0003",
+        "capabilityId": "compute.average",
+        "cases": 3,
+        "codeHash": "216f843f4611bd3a1b557aa793a6977d3de18bf0bd6a7e2125dba19bf719cebc"
+      }
+    },
+    {
+      "id": "E-00032",
+      "tick": 7,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0007",
+        "kind": "build"
+      }
+    },
+    {
+      "id": "E-00033",
+      "tick": 8,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected build: A local distinct-count capability is known, and the commons may not yet have a tested artifact for it.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0008",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "A local distinct-count capability is known, and the commons may not yet have a tested artifact for it.",
+        "confidence": 0.84,
+        "promptHash": "dcf5b3595a632044a1b5ae47a35b141c81d75df045f99a51fb3eedeae9a62d76",
+        "outputHash": "b2396ce7db215e0127f042c186bed359c964c7f6aaba9838a648855288d7f912",
+        "inputTokens": 451,
+        "outputTokens": 44,
+        "latencyMs": 1225
+      }
+    },
+    {
+      "id": "E-00034",
+      "tick": 8,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0008",
+        "kind": "build",
+        "priority": 0.51
+      }
+    },
+    {
+      "id": "E-00035",
+      "tick": 8,
+      "type": "resource_allocated",
+      "summary": "Ari Sol found no undiscovered capability and conserved compute.",
+      "actorId": "I-001"
+    },
+    {
+      "id": "E-00036",
+      "tick": 8,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0008",
+        "kind": "build"
+      }
+    },
+    {
+      "id": "E-00037",
+      "tick": 9,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected build: Purpose is high, and local capabilities are available to turn into a tested artifact.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0009",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Purpose is high, and local capabilities are available to turn into a tested artifact.",
+        "confidence": 0.81,
+        "promptHash": "124a9812c4f19fe7166a95d909d8adeddd7f4885e1a70c81f335616844035315",
+        "outputHash": "d66bd028ebfe8eeb80eb376db8bcc63c4642157c1ce315ea6b972fc2fd0d0d70",
+        "inputTokens": 451,
+        "outputTokens": 39,
+        "latencyMs": 1919
+      }
+    },
+    {
+      "id": "E-00038",
+      "tick": 9,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0009",
+        "kind": "build",
+        "priority": 0.51
+      }
+    },
+    {
+      "id": "E-00039",
+      "tick": 9,
+      "type": "resource_allocated",
+      "summary": "Ari Sol found no undiscovered capability and conserved compute.",
+      "actorId": "I-001"
+    },
+    {
+      "id": "E-00040",
+      "tick": 9,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0009",
+        "kind": "build"
+      }
+    },
+    {
+      "id": "E-00041",
+      "tick": 10,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected build: Turn the locally available distinct-count capability into a tested artifact.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0010",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Turn the locally available distinct-count capability into a tested artifact.",
+        "confidence": 0.92,
+        "promptHash": "6858c6eebc6587b1d5974b1deeda0539db66baaca83f194a7488f7f939279016",
+        "outputHash": "c46cff94d301f82b8f818cb49c480b4f91836ff5d29185b82ff7ea7b710571ca",
+        "inputTokens": 451,
+        "outputTokens": 73,
+        "latencyMs": 1624
+      }
+    },
+    {
+      "id": "E-00042",
+      "tick": 10,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0010",
+        "kind": "build",
+        "priority": 0.51
+      }
+    },
+    {
+      "id": "E-00043",
+      "tick": 10,
+      "type": "resource_allocated",
+      "summary": "Ari Sol found no undiscovered capability and conserved compute.",
+      "actorId": "I-001"
+    },
+    {
+      "id": "E-00044",
+      "tick": 10,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0010",
+        "kind": "build"
+      }
+    },
+    {
+      "id": "E-00045",
+      "tick": 11,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected build: Purpose is high, and local capabilities can support a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0011",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Purpose is high, and local capabilities can support a tested executable artifact.",
+        "confidence": 0.85,
+        "promptHash": "1245ef353333165a27b8101051410cd08083b6a07b1276ed9516cfc1eab6d1da",
+        "outputHash": "22af7c247132182e13f3bccc26693568a8152fa3ee95486c332d17c7becb7ef8",
+        "inputTokens": 451,
+        "outputTokens": 37,
+        "latencyMs": 1270
+      }
+    },
+    {
+      "id": "E-00046",
+      "tick": 11,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0011",
+        "kind": "build",
+        "priority": 0.51
+      }
+    },
+    {
+      "id": "E-00047",
+      "tick": 11,
+      "type": "resource_allocated",
+      "summary": "Ari Sol found no undiscovered capability and conserved compute.",
+      "actorId": "I-001"
+    },
+    {
+      "id": "E-00048",
+      "tick": 11,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0011",
+        "kind": "build"
+      }
+    },
+    {
+      "id": "E-00049",
+      "tick": 12,
+      "type": "model_decision",
+      "summary": "Ari Sol's openai-compatible/gpt-6-luna policy selected build: Local distinct counting is believed feasible, and building a tested artifact advances the high-priority purpose need.",
+      "actorId": "I-001",
+      "data": {
+        "invocationId": "MC-0012",
+        "provider": "openai-compatible",
+        "model": "gpt-6-luna",
+        "objective": "build",
+        "reason": "Local distinct counting is believed feasible, and building a tested artifact advances the high-priority purpose need.",
+        "confidence": 0.82,
+        "promptHash": "5cb65526fb3a2c192f4dba698e2eff13f3245e7d70190d10efa7bcc290135966",
+        "outputHash": "8c9695da8896eb4b05010b3454fee93b5ada30483e48e886e26649b4883d0f13",
+        "inputTokens": 451,
+        "outputTokens": 43,
+        "latencyMs": 2177
+      }
+    },
+    {
+      "id": "E-00050",
+      "tick": 12,
+      "type": "objective_formed",
+      "summary": "Ari Sol formed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0012",
+        "kind": "build",
+        "priority": 0.51
+      }
+    },
+    {
+      "id": "E-00051",
+      "tick": 12,
+      "type": "resource_allocated",
+      "summary": "Ari Sol found no undiscovered capability and conserved compute.",
+      "actorId": "I-001"
+    },
+    {
+      "id": "E-00052",
+      "tick": 12,
+      "type": "objective_completed",
+      "summary": "Ari Sol closed an objective: Turn the publish outside the commons gap into a tested executable artifact.",
+      "actorId": "I-001",
+      "data": {
+        "objectiveId": "O-0012",
+        "kind": "build"
+      }
+    },
+    {
+      "id": "E-00053",
+      "tick": 12,
+      "type": "runtime_ended",
+      "summary": "The 12-tick runtime window closed with 1 inhabitants and 3 validated artifacts.",
+      "data": {
+        "finalTick": 12,
+        "artifacts": 3,
+        "externalActions": 0
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "tick": 0,
+      "alive": 1,
+      "decisions": 0,
+      "objectivesFormed": 0,
+      "artifactsValidated": 0,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 0,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 0,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 0
+    },
+    {
+      "tick": 1,
+      "alive": 1,
+      "decisions": 1,
+      "objectivesFormed": 1,
+      "artifactsValidated": 0,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 0,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 1,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 1
+    },
+    {
+      "tick": 2,
+      "alive": 1,
+      "decisions": 2,
+      "objectivesFormed": 2,
+      "artifactsValidated": 0,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 0,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 2,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 2
+    },
+    {
+      "tick": 3,
+      "alive": 1,
+      "decisions": 3,
+      "objectivesFormed": 3,
+      "artifactsValidated": 0,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 0,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 3,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 3
+    },
+    {
+      "tick": 4,
+      "alive": 1,
+      "decisions": 4,
+      "objectivesFormed": 4,
+      "artifactsValidated": 0,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 0,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 4,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 4
+    },
+    {
+      "tick": 5,
+      "alive": 1,
+      "decisions": 5,
+      "objectivesFormed": 5,
+      "artifactsValidated": 1,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 1,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 6,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 5
+    },
+    {
+      "tick": 6,
+      "alive": 1,
+      "decisions": 6,
+      "objectivesFormed": 6,
+      "artifactsValidated": 2,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 2,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 8,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 6
+    },
+    {
+      "tick": 7,
+      "alive": 1,
+      "decisions": 7,
+      "objectivesFormed": 7,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 7
+    },
+    {
+      "tick": 8,
+      "alive": 1,
+      "decisions": 8,
+      "objectivesFormed": 8,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 8
+    },
+    {
+      "tick": 9,
+      "alive": 1,
+      "decisions": 9,
+      "objectivesFormed": 9,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 9
+    },
+    {
+      "tick": 10,
+      "alive": 1,
+      "decisions": 10,
+      "objectivesFormed": 10,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 10
+    },
+    {
+      "tick": 11,
+      "alive": 1,
+      "decisions": 11,
+      "objectivesFormed": 11,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 11
+    },
+    {
+      "tick": 12,
+      "alive": 1,
+      "decisions": 12,
+      "objectivesFormed": 12,
+      "artifactsValidated": 3,
+      "artifactsFailed": 0,
+      "capabilitiesValidated": 3,
+      "knowledgeTransfers": 0,
+      "computeBudget": 60,
+      "computeUsed": 10,
+      "externalAttempts": 0,
+      "externalDenied": 0,
+      "modelCalls": 12
+    }
+  ]
+}

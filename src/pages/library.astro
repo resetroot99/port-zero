@@ -28,7 +28,7 @@ const documentsJsonLd = {
 
 <BaseLayout
   title="The Library — Port Zero"
-  description="The Port Zero founding documents: the blueprints, diagrams, research brief template, Seed Lab archive, persistent runtime experiment, and proposed Shared Reality Protocol."
+  description="The Port Zero founding documents: the blueprints, diagrams, research brief template, Seed Lab archive, persistent runtime experiment, model-cognition probe, and proposed Shared Reality Protocol."
   image={SITE.ledgerImage}
   imageAlt="A dark civic records room with ledgers and amber lamps."
   jsonLd={documentsJsonLd}
@@ -50,7 +50,7 @@ const documentsJsonLd = {
       <SectionHeader
         file="LIB 01 / DOCUMENTS"
         title="Founding documents, in reading order."
-        intro="Start with the refined Port Zero blueprint. Then read The Door for the consent and exit architecture, and The AI-Led Reality for the inversion. The diagrams, Seed Lab, runtime experiment, and protocol package are the evidence."
+        intro="Start with the refined Port Zero blueprint. Then read The Door for the consent and exit architecture, and The AI-Led Reality for the inversion. The diagrams, Seed Lab, runtime experiment, cognition probe, and protocol package are the evidence."
       />
       <div class="library-grid" data-reveal>
         {DOCUMENTS.map((document) => (
@@ -120,18 +120,25 @@ const documentsJsonLd = {
           <p>The durable 18-tick record: identities, objectives, artifacts, tests, child-process evidence, recoveries, and boundaries.</p>
           <p class="machine-card__meta">OPEN EXPERIMENT ↗</p>
         </a>
+        <a class="machine-card" href="/runtime/cognition-probe.json">
+          <p class="machine-card__kind">JSON / COGNITION</p>
+          <h3>Cognition probe</h3>
+          <p>The model-driven slice: bounded objective decisions, prompt and output hashes, model failures, recovery evidence, and the unchanged external boundary.</p>
+          <p class="machine-card__meta">OPEN PROBE ↗</p>
+        </a>
         <a class="machine-card" href="/protocol.json">
           <p class="machine-card__kind">JSON / CONTRACT</p>
           <h3>Protocol manifest</h3>
-          <p>The proposed Shared Reality Protocol: eight schemas, seven examples, compatibility command, and explicit boundaries.</p>
+          <p>The proposed Shared Reality Protocol: nine schemas, eight examples, compatibility command, and explicit boundaries.</p>
           <p class="machine-card__meta">OPEN MANIFEST ↗</p>
         </a>
       </div>
       <p class="library-note">
         These are mirrors, not a second website. If a fact changes, it changes in the source data and
         the records move together. The records restate the same honesty rules: Port Zero is a
-        founding proposal, the Gate is simulated, the calculator is a model, and Genesis and the
-        runtime are deterministic prototypes.
+        founding proposal, the Gate is simulated, the calculator is a model, Genesis is a
+        deterministic prototype, and the runtime distinguishes its heuristic baseline from the
+        bounded model-cognition probe.
       </p>
     </div>
   </section>

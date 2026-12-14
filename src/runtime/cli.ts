@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { runCognitionProbe } from "./cognition-probe";
 import { startRuntime, stepRuntime, summarizeRuntime } from "./engine";
 import { runControlledExperiment } from "./experiment";
 import { WorkspaceExecutor } from "./prometheus";
@@ -38,6 +39,23 @@ async function main(): Promise<void> {
   const workspaceRoot = resolve(root, "workspaces");
   const executor = new WorkspaceExecutor(workspaceRoot);
   const store = new RuntimeStore(root);
+
+  if (command === "cognition") {
+    const result = await runCognitionProbe({
+      root: resolve(".portzero-runtime-cognition"),
+      seed: numberArg("seed", 7),
+      ticks: numberArg("ticks", 12),
+      population: numberArg("population", 1),
+    });
+    console.log("Model cognition probe complete");
+    printSummary(result.state);
+    console.log(`  model:            ${result.experiment.model.provider}/${result.experiment.model.model}`);
+    console.log(`  recorded outputs: ${result.experiment.model.invocations.length}`);
+    console.log(`  evidence:         public/runtime/cognition-probe.json`);
+    console.log(`  page record:      src/data/cognition.json`);
+    console.log(`  persistence:      ${result.experiment.persistence.snapshots} snapshots, ${result.experiment.persistence.recoveries} recovery`);
+    return;
+  }
 
   if (command === "experiment") {
     const result = await runControlledExperiment({
@@ -140,7 +158,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log(`Usage: pnpm runtime <init|run|serve|status|recover|experiment> [--seed N] [--ticks N] [--population N] [--interval MS]`);
+  console.log(`Usage: pnpm runtime <init|run|serve|status|recover|experiment|cognition> [--seed N] [--ticks N] [--population N] [--interval MS]`);
 }
 
 main().catch((error: unknown) => {

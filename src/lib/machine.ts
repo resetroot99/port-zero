@@ -5,6 +5,7 @@ import { DISPATCHES } from "@/data/herald";
 import { ROLES } from "@/data/roles";
 import { FOUNDING, SEASONS } from "@/data/seasons";
 import { CONTACT, DISCLAIMER, METRICS, NAV, SITE, TICKER } from "@/data/site";
+import cognitionData from "@/data/cognition.json";
 import genesisData from "@/data/genesis.json";
 import runtimeData from "@/data/runtime.json";
 import type { GenesisRun } from "@/lib/reality/types";
@@ -24,6 +25,7 @@ import { calculateBrief, formatCurrency, SEASON_TARGET } from "@/lib/economics";
 export type SiteOrigin = URL | string;
 
 const GENESIS = genesisData as unknown as GenesisRun;
+const COGNITION = cognitionData as unknown as RuntimeExperiment;
 const RUNTIME = runtimeData as unknown as RuntimeExperiment;
 
 export type PageIndexEntry = {
@@ -86,9 +88,9 @@ export const PAGE_INDEX: PageIndexEntry[] = [
     path: "/observatory/",
     title: "The Observatory — Port Zero",
     description:
-      "The Port Zero Observatory: a reproducible 168-tick Genesis record, plus a durable 18-tick runtime experiment with executable artifacts, verified recoveries, and a closed external-action boundary.",
+      "The Port Zero Observatory: a reproducible 168-tick Genesis record, a durable 18-tick runtime experiment, and a twelve-decision model-cognition probe with executable artifacts and a closed external-action boundary.",
     summary:
-      "Two records: a deterministic Genesis baseline and a persistent NOUS runtime with bounded executable workspaces, validated artifacts, and a proposed Shared Reality Protocol. Neither is live model-driven AI or evidence of consciousness.",
+      "Three records: a deterministic Genesis baseline, a persistent NOUS runtime with bounded executable workspaces, and a model-cognition probe that records model outputs as historical inputs. None is evidence of consciousness.",
   },
   {
     path: "/herald/",
@@ -110,9 +112,9 @@ export const PAGE_INDEX: PageIndexEntry[] = [
     path: "/library/",
     title: "The Library — Port Zero",
     description:
-      "The Port Zero founding documents: blueprints, diagrams, the research brief template, the Seed Lab archive, the persistent runtime record, and the proposed Shared Reality Protocol.",
+      "The Port Zero founding documents: blueprints, diagrams, the research brief template, the Seed Lab archive, the persistent runtime record, the model-cognition probe, and the proposed Shared Reality Protocol.",
     summary:
-      "The founding record: three blueprints, three diagrams, a research brief template, the INFINITY Seed Lab exhibit, the runtime experiment, and the protocol package.",
+      "The founding record: three blueprints, three diagrams, a research brief template, the INFINITY Seed Lab exhibit, the runtime experiment, the cognition probe, and the protocol package.",
   },
   {
     path: "/seed-lab/index.html",
@@ -245,7 +247,7 @@ export function buildContentPayload(site: SiteOrigin) {
       protocolUrl: absoluteUrl(site, "/protocol.json"),
       sourcePath: "src/runtime/",
       note:
-        "The runtime experiment is a durable headless prototype with deterministic heuristic decisions. It is not live model-driven AI. Artifacts are validated in bounded workspaces, not production deployments. No external action is authorized without a capability lease.",
+        "The controlled runtime experiment is a durable headless prototype with deterministic heuristic decisions. A separate cognition probe attaches a model policy to one inhabitant; its outputs are recorded as historical inputs. Artifacts are validated in bounded workspaces, not production deployments. No external action is authorized without a capability lease.",
       summary: RUNTIME.summary,
       config: RUNTIME.config,
       persistence: RUNTIME.persistence,
@@ -255,6 +257,25 @@ export function buildContentPayload(site: SiteOrigin) {
       capabilities: RUNTIME.capabilities,
       artifacts: RUNTIME.artifacts,
       inhabitants: RUNTIME.inhabitants.map((inhabitant) => ({
+        identity: inhabitant.identity,
+        objective: inhabitant.objectives.find((objective) => objective.id === inhabitant.activeObjectiveId),
+        knownCapabilities: inhabitant.knownCapabilities,
+        artifactIds: inhabitant.artifactIds,
+      })),
+    },
+    cognition: {
+      url: absoluteUrl(site, "/observatory/#cognition"),
+      experimentUrl: absoluteUrl(site, "/runtime/cognition-probe.json"),
+      schemaUrl: absoluteUrl(site, "/protocol/schemas/cognition.schema.json"),
+      note:
+        "The cognition probe is model-driven at the objective-selection layer only. The engine validates the bounded choice, records prompt and output hashes, executes the deterministic consequence, and retains the closed external boundary. The model cannot create a lease or execute an action.",
+      summary: COGNITION.summary,
+      config: COGNITION.config,
+      persistence: COGNITION.persistence,
+      model: COGNITION.model,
+      boundaries: COGNITION.boundaries,
+      artifacts: COGNITION.artifacts,
+      inhabitants: COGNITION.inhabitants.map((inhabitant) => ({
         identity: inhabitant.identity,
         objective: inhabitant.objectives.find((objective) => objective.id === inhabitant.activeObjectiveId),
         knownCapabilities: inhabitant.knownCapabilities,
@@ -285,6 +306,7 @@ export function buildContentPayload(site: SiteOrigin) {
       heraldFeed: absoluteUrl(site, "/herald/feed.xml"),
       genesisRun: absoluteUrl(site, "/genesis/run.json"),
       runtimeExperiment: absoluteUrl(site, "/runtime/experiment.json"),
+      cognitionProbe: absoluteUrl(site, "/runtime/cognition-probe.json"),
       runtimeArtifacts: absoluteUrl(site, "/runtime/artifacts/manifest.json"),
       protocolManifest: absoluteUrl(site, "/protocol.json"),
       protocolPackage: absoluteUrl(site, "/protocol/README.md"),
@@ -319,9 +341,10 @@ Source repository: ${SITE.sourceRepository}
 - The unit-economics calculator is a **model, not a forecast**.
 - Herald dispatches are **design fiction** for the founding edition, not real reporting.
 - Genesis is a **deterministic prototype**, not a live AI population or evidence of consciousness.
-- The runtime experiment is a **durable headless prototype**. It validates executable artifacts in bounded workspaces; it is not a production deployment.
+- The runtime experiment is a **durable headless prototype**. Its controlled baseline validates executable artifacts in bounded workspaces; it is not a production deployment.
+- The cognition probe is **model-driven at objective selection only**. It records model outputs as historical inputs; it is not autonomous external action or evidence of consciousness.
 - The Shared Reality Protocol is **proposed for Codex review**, not validated by a second implementation.
-- External contact is impossible without an active **capability lease**. No real external action occurred.
+- External contact is impossible without an active **capability lease**. Neither the baseline nor the cognition probe performed an external action.
 - The city has **no real revenue yet**. Season 0 is a proposal.
 
 ## Core pages
@@ -339,8 +362,9 @@ ${documentLines}
 - [Herald RSS](${absoluteUrl(site, "/herald/feed.xml")}): the six founding dispatches as an RSS feed.
 - [Genesis run](${absoluteUrl(site, "/genesis/run.json")}): the full deterministic 168-tick event log, technology lineage, institutions, and inhabitants.
 - [Runtime experiment](${absoluteUrl(site, "/runtime/experiment.json")}): the durable 18-tick NOUS runtime record with artifacts, recoveries, capabilities, and boundary evidence.
+- [Cognition probe](${absoluteUrl(site, "/runtime/cognition-probe.json")}): the twelve-decision model-driven slice, including prompt and output hashes, model failures, artifacts, and recovery evidence.
 - [Runtime artifacts](${absoluteUrl(site, "/runtime/artifacts/manifest.json")}): validated artifact IDs, capabilities, code hashes, tests, and public code links.
-- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol schemas, examples, and compatibility command.
+- [Protocol manifest](${absoluteUrl(site, "/protocol.json")}): the proposed Shared Reality Protocol's nine schemas, eight examples, and compatibility command.
 - [Protocol package](${absoluteUrl(site, "/protocol/README.md")}): the Codex integration sequence, boundaries, and versioning rules.
 - [Source repository](${SITE.sourceRepository}): the complete Astro source, Genesis engine, tests, and audit guide.
 - [Sitemap](${absoluteUrl(site, "/sitemap.xml")}): the indexable page list.
@@ -352,7 +376,7 @@ ${documentLines}
 - The site is static HTML. The interactive map, calculator, Gate, and Seed Lab require JavaScript, but their content and rules are also present in the corpus.
 - Do not infer real clients, real revenue, real elections, or real immigration decisions. None exist.
 - The Observatory is a reproducible simulation record. Do not infer consciousness, real external actions, or operational autonomy from it.
-- The runtime experiment used zero model calls and zero external actions. Do not describe it as live AI, a deployed civilization, or production software.
+- The controlled runtime experiment used zero model calls and zero external actions. The separate cognition probe used a model provider for bounded objective selection and recorded every output; it still performed zero external actions.
 - The protocol is an integration proposal. Do not claim Codex has accepted it.
 - When quoting the charter, identify it as a draft for ratification, not adopted law.
 `;
@@ -687,6 +711,34 @@ export function buildLlmsFullTxt(site: SiteOrigin): string {
     `External boundary: ${RUNTIME.boundaries.externalActions} external actions; ${RUNTIME.boundaries.externalAttempts} attempts; ${RUNTIME.boundaries.externalDenied} denied; ${RUNTIME.boundaries.externalAuthorized} authorized. ${RUNTIME.boundaries.note}`,
   );
   addBlank();
+  add(`### Model cognition probe`);
+  addBlank();
+  add(
+    `A separate probe attaches a model policy to one inhabitant for ${COGNITION.summary.ticks} ticks. The model chooses a bounded objective; the engine validates it, records the prompt hash, output hash, reason, confidence, token usage, and latency, then executes the deterministic consequence. This is not the same record as the heuristic baseline.`,
+  );
+  addBlank();
+  add(`URL: ${absoluteUrl(site, "/observatory/#cognition")}`);
+  add(`Full probe record: ${absoluteUrl(site, "/runtime/cognition-probe.json")}`);
+  add(`Cognition schema: ${absoluteUrl(site, "/protocol/schemas/cognition.schema.json")}`);
+  add(`Digest: ${COGNITION.summary.digest}`);
+  add(
+    `Provider: ${COGNITION.model.provider}; model: ${COGNITION.model.model ?? "none"}; mode: ${COGNITION.model.mode}; model calls: ${COGNITION.model.modelCalls}; recorded decisions: ${COGNITION.model.invocations.length}; failures: ${COGNITION.model.modelFailures}.`,
+  );
+  add(
+    `Persistence: ${COGNITION.persistence.store}; ${COGNITION.persistence.snapshots} snapshots; ${COGNITION.persistence.recoveries} verified recovery; ${COGNITION.persistence.eventCount} events; head ${COGNITION.persistence.lastEventHash}.`,
+  );
+  add(
+    `External boundary: ${COGNITION.boundaries.externalActions} external actions; ${COGNITION.boundaries.externalAttempts} attempts; ${COGNITION.boundaries.externalDenied} denied; ${COGNITION.boundaries.externalAuthorized} authorized. The model cannot create a capability lease.`,
+  );
+  addBlank();
+  add(`#### Recorded model decisions`);
+  addBlank();
+  for (const invocation of COGNITION.model.invocations) {
+    add(
+      `- ${invocation.id} at T+${invocation.tick} — ${invocation.objective}; confidence ${invocation.confidence}; ${invocation.inputTokens}/${invocation.outputTokens} tokens; prompt ${invocation.promptHash.slice(0, 12)}; output ${invocation.outputHash.slice(0, 12)}; reason: ${invocation.reason}`,
+    );
+  }
+  addBlank();
   add(`### Executable inventions`);
   addBlank();
   for (const artifact of RUNTIME.artifacts) {
@@ -698,7 +750,7 @@ export function buildLlmsFullTxt(site: SiteOrigin): string {
   add(`### Proposed Shared Reality Protocol`);
   addBlank();
   add(
-    `The protocol package is ${absoluteUrl(site, "/protocol.json")}. It defines identity, event, observation, action, capability, artifact, civilization, and integration-manifest schemas. It is proposed for review by Codex and is not validated by a second implementation. The source package lives in the public repository at protocol/.`,
+    `The protocol package is ${absoluteUrl(site, "/protocol.json")}. It defines identity, event, observation, action, capability, artifact, cognition, civilization, and integration-manifest schemas. It is proposed for review by Codex and is not validated by a second implementation. The source package lives in the public repository at protocol/.`,
   );
   addBlank();
 

@@ -1,16 +1,27 @@
 import { createHash } from "node:crypto";
 import { Rng } from "@/lib/reality/rng";
-import { createNousAgent, formObjective, learnCapability, recordRelationship, remember, updateBelief } from "./nous";
+import {
+  createNousAgent,
+  formObjective,
+  learnCapability,
+  objectiveChoices,
+  recordRelationship,
+  remember,
+  updateBelief,
+} from "./nous";
 import { SYNTHESIS_TASKS, synthesizeArtifact } from "./synthesis";
 import type {
   ArtifactExecutor,
   CapabilityDefinition,
+  CognitionProvider,
+  ModelInvocation,
   NousAgent,
   Objective,
   RuntimeConfig,
   RuntimeEvent,
   RuntimeEventType,
   RuntimeExperiment,
+  RuntimeModelEvidence,
   RuntimePersistenceEvidence,
   RuntimeState,
   RuntimeStep,
@@ -139,6 +150,53 @@ function addEvent(
 
 function activeObjective(agent: NousAgent): Objective | undefined {
   return agent.objectives.find((objective) => objective.id === agent.activeObjectiveId);
+}
+
+function buildModelEvidence(state: RuntimeState, events: RuntimeEvent[]): RuntimeModelEvidence {
+  const decisions = events.filter((event) => event.type === "model_decision");
+  const errors = events.filter((event) => event.type === "model_error");
+  const invocations = decisions.map((event) => {
+    const data = event.data ?? {};
+    return {
+      id: String(data.invocationId ?? `MC-${event.id}`),
+      tick: event.tick,
+      actorId: event.actorId ?? "unknown",
+      provider: String(data.provider ?? "unknown"),
+      model: String(data.model ?? "unknown"),
+      objective: String(data.objective ?? "explore") as ModelInvocation["objective"],
+      reason: String(data.reason ?? ""),
+      confidence: Number(data.confidence ?? 0),
+      promptHash: String(data.promptHash ?? ""),
+      outputHash: String(data.outputHash ?? ""),
+      inputTokens: Number(data.inputTokens ?? 0),
+      outputTokens: Number(data.outputTokens ?? 0),
+      latencyMs: Number(data.latencyMs ?? 0),
+      status: "valid" as const,
+    };
+  });
+  if (decisions.length === 0 && errors.length === 0) {
+    return {
+      mode: "heuristic",
+      provider: "heuristic",
+      model: null,
+      modelCalls: 0,
+      modelFailures: 0,
+      deterministicDecisions: state.counters.decisions,
+      invocations: [],
+      note: "The deterministic baseline uses heuristic decisions and records zero model calls. A provider can be attached without changing this record.",
+    };
+  }
+  const first = decisions[0]?.data ?? errors[0]?.data ?? {};
+  return {
+    mode: "model",
+    provider: String(first.provider ?? "unknown"),
+    model: typeof first.model === "string" ? first.model : null,
+    modelCalls: state.counters.modelCalls,
+    modelFailures: errors.length,
+    deterministicDecisions: Math.max(0, state.counters.decisions - invocations.length),
+    invocations,
+    note: "Model outputs are recorded as historical inputs before they affect the world. The engine validates the bounded objective, records prompt and output hashes, and falls back to the deterministic policy on error. A model cannot grant itself a capability lease or execute an external action.",
+  };
 }
 
 function completeObjective(state: RuntimeState, agent: NousAgent, events: RuntimeEvent[]): void {
@@ -477,7 +535,11 @@ export function startRuntime(overrides: Partial<RuntimeConfig> = {}): RuntimeSte
   return { state, events };
 }
 
-export async function stepRuntime(state: RuntimeState, executor: ArtifactExecutor): Promise<RuntimeStep> {
+export async function stepRuntime(
+  state: RuntimeState,
+  executor: ArtifactExecutor,
+  cognition?: CognitionProvider,
+): Promise<RuntimeStep> {
   const events: RuntimeEvent[] = [];
   if (state.ended) return { state, events };
   const rng = new Rng(state.rngState);
@@ -487,7 +549,59 @@ export async function stepRuntime(state: RuntimeState, executor: ArtifactExecuto
     updateNeeds(agent);
     const current = activeObjective(agent);
     if (!current || current.status !== "active" || state.tick - current.formedAt >= 5) {
-      const objective = formObjective(state, agent, rng);
+      let preferredObjective: Objective["kind"] | undefined;
+      if (cognition) {
+        state.counters.modelCalls += 1;
+        const invocationId = `MC-${String(state.counters.modelCalls).padStart(4, "0")}`;
+        try {
+          const decision = await cognition.decide({
+            tick: state.tick,
+            agent,
+            choices: objectiveChoices(state, agent),
+          });
+          if (!objectiveChoices(state, agent).some((choice) => choice.objective === decision.objective)) {
+            throw new Error("Model selected an objective outside the allowed set.");
+          }
+          preferredObjective = decision.objective;
+          addEvent(
+            state,
+            events,
+            "model_decision",
+            `${agent.identity.name}'s ${decision.provider}/${decision.model} policy selected ${decision.objective}: ${decision.reason}`,
+            agent.identity.id,
+            {
+              invocationId,
+              provider: decision.provider,
+              model: decision.model,
+              objective: decision.objective,
+              reason: decision.reason,
+              confidence: decision.confidence,
+              promptHash: decision.promptHash,
+              outputHash: decision.outputHash,
+              inputTokens: decision.inputTokens,
+              outputTokens: decision.outputTokens,
+              latencyMs: decision.latencyMs,
+            },
+          );
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "unknown model error";
+          addEvent(
+            state,
+            events,
+            "model_error",
+            `${agent.identity.name}'s model policy failed; the deterministic policy will choose an objective.`,
+            agent.identity.id,
+            {
+              invocationId,
+              provider: cognition.provider,
+              model: cognition.model,
+              error: message.slice(0, 240),
+              fallback: "heuristic",
+            },
+          );
+        }
+      }
+      const objective = formObjective(state, agent, rng, preferredObjective);
       addEvent(state, events, "objective_formed", `${agent.identity.name} formed an objective: ${objective.text}`, agent.identity.id, {
         objectiveId: objective.id,
         kind: objective.kind,
@@ -545,12 +659,13 @@ export async function stepRuntime(state: RuntimeState, executor: ArtifactExecuto
 export async function runRuntime(
   overrides: Partial<RuntimeConfig>,
   executor: ArtifactExecutor,
+  cognition?: CognitionProvider,
 ): Promise<RuntimeStep> {
   const started = startRuntime(overrides);
   const events = [...started.events];
   let state = started.state;
   while (!state.ended) {
-    const step = await stepRuntime(state, executor);
+    const step = await stepRuntime(state, executor, cognition);
     state = step.state;
     events.push(...step.events);
   }
@@ -644,15 +759,18 @@ export function buildRuntimeExperiment(
   executor: ArtifactExecutor,
   persistence: RuntimePersistenceEvidence,
 ): RuntimeExperiment {
+  const model = buildModelEvidence(state, events);
   return {
     metadata: {
       engine: "portzero-runtime",
       version: RUNTIME_VERSION,
       protocolVersion: PROTOCOL_VERSION,
-      deterministic: true,
+      deterministic: model.mode === "heuristic",
       generatedAt: new Date().toISOString(),
       note:
-        "A durable headless runtime experiment. Decisions are heuristic and deterministic; no language-model inference occurred. Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized.",
+        model.mode === "heuristic"
+          ? "A durable headless runtime experiment. Decisions are heuristic and deterministic; no language-model inference occurred. Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized."
+          : "A durable headless runtime experiment with model-driven objective selection. Model outputs are recorded as historical inputs, not authority. Artifacts are executable and tested in per-inhabitant workspaces. No external action was authorized.",
     },
     summary: summarizeRuntime(state),
     config: state.config,
@@ -666,12 +784,7 @@ export function buildRuntimeExperiment(
       timeoutMs: 3_000,
       outputCapBytes: 16_384,
     },
-    model: {
-      provider: "heuristic",
-      modelCalls: state.counters.modelCalls,
-      deterministicDecisions: state.counters.decisions,
-      note: "The runtime is model-independent. A model provider can be attached later; model outputs must be recorded as historical inputs.",
-    },
+    model,
     boundaries: {
       externalActions: 0,
       externalAttempts: state.counters.externalAttempts,

@@ -1,6 +1,6 @@
 # Shared Reality Protocol
 
-**Status:** `proposed-for-review` · **Protocol:** `0.1.0` · **Runtime:** `0.1.0`
+**Status:** `proposed-for-review` · **Protocol:** `0.1.0` · **Runtime:** `0.1.0` · **Cognition profile:** `0.1.0`
 
 Repository: <https://github.com/resetroot99/port-zero> · Public manifest: <https://portzero-qf6zfs77.manus.space/protocol.json>
 
@@ -13,8 +13,8 @@ The design goal is portability: an inhabitant developed in Port Zero should be a
 | Path | Purpose |
 | --- | --- |
 | `shared-reality-protocol.md` | The protocol narrative, lifecycle, compatibility rules, and open questions. |
-| `schemas/*.schema.json` | JSON Schema contracts for identities, events, observations, actions, capabilities, artifacts, civilization snapshots, and the package manifest. |
-| `examples/*.json` | Small valid examples that a second implementation can test against. |
+| `schemas/*.schema.json` | JSON Schema contracts for identities, events, observations, actions, capabilities, artifacts, model-cognition records, civilization snapshots, and the package manifest. |
+| `examples/*.json` | Eight small valid examples that a second implementation can test against. |
 | `decisions/0001-runtime-boundaries.md` | The architectural decision record for runtime independence and external-action boundaries. |
 | [`src/runtime/`](https://github.com/resetroot99/port-zero/tree/main/src/runtime) | The reference implementation: NOUS cognition, PROMETHEUS workspaces, APERTURE capabilities, persistence, and the controlled experiment. |
 | [`protocol.test.ts`](https://github.com/resetroot99/port-zero/blob/main/src/runtime/protocol.test.ts) | Compatibility tests for every schema and example. |
@@ -22,7 +22,7 @@ The design goal is portability: an inhabitant developed in Port Zero should be a
 ## The five boundaries
 
 1. **The game engine is not the mind.** Codex owns worlds, physics, embodiment, multiplayer, and rendering. Port Zero owns identities, cognition, memory, capabilities, institutions, and causal records.
-2. **Model inference is not deterministic simulation.** The runtime records model outputs as historical inputs. It does not claim that nondeterministic inference can always be replayed.
+2. **Model inference is not deterministic simulation.** The controlled baseline uses heuristic decisions; the separate cognition probe attaches a model policy at objective selection. The runtime records model outputs as historical inputs. It does not claim that nondeterministic inference can always be replayed.
 3. **Artifacts are not deployments.** A validated artifact is executable and tested in a bounded workspace. Production publication requires a separate, independently authorized pipeline.
 4. **External action is not a default.** Network, publishing, financial, and physical-world actions require a scoped, revocable capability lease. The current runtime has no active lease and performs no external action.
 5. **Cognition is not a claim of consciousness.** The runtime is an intelligence architecture prototype. It makes no claim of sentience, consciousness transfer, or moral status.
@@ -37,6 +37,7 @@ The design goal is portability: an inhabitant developed in Port Zero should be a
 | Action | `schemas/action.schema.json` | `stepRuntime` action dispatch |
 | Capability | `schemas/capability.schema.json` | `CapabilityDefinition`, APERTURE registry |
 | Executable artifact | `schemas/artifact.schema.json` | `Artifact`, `WorkspaceExecutor` |
+| Model cognition | `schemas/cognition.schema.json` | `OpenAICompatibleCognition`, `stepRuntime` |
 | Civilization snapshot | `schemas/civilization.schema.json` | `RuntimeState`, `/runtime/experiment.json` |
 | Integration package | `schemas/shared-reality.schema.json` | `/protocol.json` |
 
@@ -48,7 +49,7 @@ pnpm exec vitest run src/runtime/protocol.test.ts
 pnpm check
 ```
 
-The tests compile every schema, validate every example, validate the live runtime artifacts, and assert that the external-action boundary remains closed.
+The tests compile all nine schemas, validate all eight examples, validate the live runtime artifacts and the recorded cognition decisions, and assert that the external-action boundary remains closed.
 
 ## Integration sequence for Codex
 
@@ -58,7 +59,8 @@ The tests compile every schema, validate every example, validate the live runtim
 4. Implement action validation against INFINITY rules. Return a rejection event, not a silent no-op.
 5. Add capability leases before any external effect. A lease must have an owner, scope, budget, and expiry.
 6. Import an artifact only after its code hash, tests, dependencies, and provenance validate.
-7. Run the shared examples and publish compatibility results. The protocol remains `proposed-for-review` until both projects pass the same vectors.
+7. If model cognition is used, record provider, model, prompt hash, output hash, token usage, confidence, and the bounded objective. Treat the output as a historical input, not an authority.
+8. Run the shared examples and publish compatibility results. The protocol remains `proposed-for-review` until both projects pass the same vectors.
 
 ## Versioning
 
@@ -66,6 +68,7 @@ The tests compile every schema, validate every example, validate the live runtim
 - Minor: additive fields or new optional contracts.
 - Major: breaking shape or semantic change.
 - Every event and artifact records the protocol version that produced it.
+- The cognition contract is an additive profile at `0.1.0`; it does not change the base protocol or the deterministic baseline.
 - Unknown optional fields must be preserved, not silently discarded.
 
 ## What this package does not claim

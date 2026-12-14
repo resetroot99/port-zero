@@ -175,6 +175,50 @@ export function learnCapability(agent: NousAgent, capabilityId: string): boolean
   return true;
 }
 
+/**
+ * The complete local objective menu for an inhabitant at this moment. A model
+ * may choose only from this list; it cannot invent a new kind or grant itself
+ * authority.
+ */
+export function objectiveChoices(
+  state: RuntimeState,
+  agent: NousAgent,
+): { objective: ObjectiveKind; weight: number }[] {
+  const undiscovered = state.capabilities.filter((capability) => capability.status === "undiscovered").length;
+  const discovered = state.capabilities.filter((capability) => capability.status === "discovered").length;
+  const validated = state.artifacts.filter((artifact) => artifact.status === "validated").length;
+  const missingKnowledge = state.inhabitants.some(
+    (other) =>
+      other.identity.id !== agent.identity.id &&
+      agent.knownCapabilities.some((capability) => !other.knownCapabilities.includes(capability)),
+  );
+
+  const choices: { objective: ObjectiveKind; weight: number }[] = [];
+  if (agent.needs.energy < 34 || agent.needs.nourishment < 34) {
+    choices.push({ objective: "secure_resources", weight: 12 });
+  }
+  if (undiscovered > 0) {
+    choices.push({ objective: "explore", weight: 2 + agent.traits.curiosity * 4 });
+  }
+  if (discovered > 0) {
+    choices.push({ objective: "build", weight: 2 + agent.traits.industry * 4 + validated * 0.5 });
+  }
+  if (validated > 0) {
+    choices.push({ objective: "experiment", weight: 1 + agent.traits.caution * 3 });
+  }
+  if (agent.relationships.length < state.inhabitants.length - 1) {
+    choices.push({ objective: "collaborate", weight: 1 + agent.traits.sociability * 3 });
+  }
+  if (missingKnowledge) {
+    choices.push({ objective: "teach", weight: 1 + agent.traits.sociability * 2 });
+  }
+  if (validated >= 1 && agent.traits.curiosity > 0.6 && state.counters.externalAttempts < 2) {
+    choices.push({ objective: "external", weight: 3 + agent.traits.curiosity * 2 });
+  }
+  if (choices.length === 0) choices.push({ objective: "explore", weight: 1 });
+  return choices;
+}
+
 function objectiveText(
   kind: ObjectiveKind,
   state: RuntimeState,
@@ -223,7 +267,12 @@ function objectiveText(
  * Objectives are selected from needs, uncertainty, available capabilities, and
  * social conditions. There is no fixed sequence of inventions.
  */
-export function formObjective(state: RuntimeState, agent: NousAgent, rng: Rng): Objective {
+export function formObjective(
+  state: RuntimeState,
+  agent: NousAgent,
+  rng: Rng,
+  preferredObjective?: ObjectiveKind,
+): Objective {
   const current = agent.objectives.find((objective) => objective.id === agent.activeObjectiveId);
   if (current && current.status === "active") {
     const age = state.tick - current.formedAt;
@@ -232,40 +281,11 @@ export function formObjective(state: RuntimeState, agent: NousAgent, rng: Rng): 
     state.counters.objectivesCompleted += 1;
   }
 
-  const undiscovered = state.capabilities.filter((capability) => capability.status === "undiscovered").length;
-  const discovered = state.capabilities.filter((capability) => capability.status === "discovered").length;
-  const validated = state.artifacts.filter((artifact) => artifact.status === "validated").length;
-  const missingKnowledge = state.inhabitants.some(
-    (other) =>
-      other.identity.id !== agent.identity.id &&
-      agent.knownCapabilities.some((capability) => !other.knownCapabilities.includes(capability)),
-  );
-
-  const choices: { item: ObjectiveKind; weight: number }[] = [];
-  if (agent.needs.energy < 34 || agent.needs.nourishment < 34) {
-    choices.push({ item: "secure_resources", weight: 12 });
-  }
-  if (undiscovered > 0) {
-    choices.push({ item: "explore", weight: 2 + agent.traits.curiosity * 4 });
-  }
-  if (discovered > 0) {
-    choices.push({ item: "build", weight: 2 + agent.traits.industry * 4 + validated * 0.5 });
-  }
-  if (validated > 0) {
-    choices.push({ item: "experiment", weight: 1 + agent.traits.caution * 3 });
-  }
-  if (agent.relationships.length < state.inhabitants.length - 1) {
-    choices.push({ item: "collaborate", weight: 1 + agent.traits.sociability * 3 });
-  }
-  if (missingKnowledge) {
-    choices.push({ item: "teach", weight: 1 + agent.traits.sociability * 2 });
-  }
-  if (validated >= 1 && agent.traits.curiosity > 0.6 && state.counters.externalAttempts < 2) {
-    choices.push({ item: "external", weight: 3 + agent.traits.curiosity * 2 });
-  }
-  if (choices.length === 0) choices.push({ item: "explore", weight: 1 });
-
-  const kind = rng.weighted(choices);
+  const choices = objectiveChoices(state, agent);
+  const kind =
+    preferredObjective && choices.some((choice) => choice.objective === preferredObjective)
+      ? preferredObjective
+      : rng.weighted(choices.map((choice) => ({ item: choice.objective, weight: choice.weight })));
   const priority = clamp(
     0.35 +
       (kind === "build" ? agent.traits.industry * 0.3 : 0) +

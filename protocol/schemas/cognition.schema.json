@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://portzero-qf6zfs77.manus.space/protocol/schemas/cognition.schema.json",
+  "title": "Model Cognition Record",
+  "description": "A historical record of a bounded model-driven decision. The output is an input to the runtime, not an authority to act.",
+  "type": "object",
+  "required": [
+    "id",
+    "tick",
+    "actorId",
+    "provider",
+    "model",
+    "objective",
+    "reason",
+    "confidence",
+    "promptHash",
+    "outputHash",
+    "inputTokens",
+    "outputTokens",
+    "latencyMs",
+    "status"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^MC-[0-9]{4}$" },
+    "tick": { "type": "integer", "minimum": 0 },
+    "actorId": { "type": "string", "pattern": "^I-[0-9]{3}$" },
+    "provider": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "model": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "objective": {
+      "type": "string",
+      "enum": [
+        "secure_resources",
+        "explore",
+        "build",
+        "experiment",
+        "collaborate",
+        "teach",
+        "external"
+      ]
+    },
+    "reason": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "promptHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "outputHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "inputTokens": { "type": "integer", "minimum": 0 },
+    "outputTokens": { "type": "integer", "minimum": 0 },
+    "latencyMs": { "type": "number", "minimum": 0 },
+    "status": { "type": "string", "enum": ["valid"] }
+  },
+  "additionalProperties": false
+}

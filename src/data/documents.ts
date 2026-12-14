@@ -101,13 +101,23 @@ export const DOCUMENTS: DocumentEntry[] = [
     accent: "amber",
   },
   {
+    id: "cognition-probe",
+    title: "The Cognition Probe",
+    description:
+      "The first model-driven runtime slice: one computational inhabitant, twelve bounded objective decisions, prompt and output hashes, a verified recovery, three validated artifacts, and no external authority.",
+    href: "/observatory#cognition",
+    kind: "DATASET",
+    meta: "12 model calls · 12 recorded decisions · 0 external actions",
+    accent: "cyan",
+  },
+  {
     id: "shared-reality-protocol",
     title: "The Shared Reality Protocol",
     description:
-      "The proposed integration contract for Codex and INFINITY: identity, observations, actions, resources, capabilities, artifacts, events, and civilization snapshots, with explicit boundaries.",
+      "The proposed integration contract for Codex and INFINITY: identity, observations, actions, resources, capabilities, artifacts, events, model-cognition records, and civilization snapshots, with explicit boundaries.",
     href: "/protocol/README.md",
     kind: "CONTRACT",
-    meta: "Protocol 0.1.0 · 8 schemas · 7 examples",
+    meta: "Protocol 0.1.0 · 9 schemas · 8 examples",
     accent: "cyan",
   },
 ];

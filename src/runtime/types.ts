@@ -165,6 +165,8 @@ export type RuntimeEventType =
   | "teaching"
   | "resource_allocated"
   | "rest"
+  | "model_decision"
+  | "model_error"
   | "external_denied"
   | "checkpoint"
   | "runtime_ended";
@@ -176,6 +178,63 @@ export interface RuntimeEvent {
   actorId?: string;
   summary: string;
   data?: Record<string, string | number | boolean>;
+}
+
+export type CognitionMode = "heuristic" | "model";
+
+export interface ModelUsage {
+  inputTokens: number;
+  outputTokens: number;
+}
+
+/**
+ * A model output is a historical input, never an authority. The record keeps
+ * the bounded decision, its hashes, and its accounting next to the causal event
+ * that used it.
+ */
+export interface ModelInvocation extends ModelUsage {
+  id: string;
+  tick: number;
+  actorId: string;
+  provider: string;
+  model: string;
+  objective: ObjectiveKind;
+  reason: string;
+  confidence: number;
+  promptHash: string;
+  outputHash: string;
+  latencyMs: number;
+  status: "valid";
+}
+
+export interface CognitionChoice {
+  objective: ObjectiveKind;
+  weight: number;
+}
+
+export interface CognitionInput {
+  tick: number;
+  agent: NousAgent;
+  choices: CognitionChoice[];
+}
+
+export interface CognitionDecision {
+  objective: ObjectiveKind;
+  reason: string;
+  confidence: number;
+  provider: string;
+  model: string;
+  promptHash: string;
+  outputHash: string;
+  inputTokens: number;
+  outputTokens: number;
+  latencyMs: number;
+}
+
+export interface CognitionProvider {
+  readonly provider: string;
+  readonly model: string;
+  decide(input: CognitionInput): Promise<CognitionDecision>;
 }
 
 export interface RuntimeConfig {
@@ -276,7 +335,7 @@ export interface RuntimeSummary {
 
 export interface RuntimePersistenceEvidence {
   store: "append-only-jsonl+atomic-snapshot";
-  restartMode: "child-process-segments";
+  restartMode: "child-process-segments" | "in-process-recovery";
   processes: number;
   snapshots: number;
   restarts: number;
@@ -297,9 +356,13 @@ export interface RuntimeIsolationEvidence {
 }
 
 export interface RuntimeModelEvidence {
-  provider: "heuristic";
+  mode: CognitionMode;
+  provider: string;
+  model: string | null;
   modelCalls: number;
+  modelFailures: number;
   deterministicDecisions: number;
+  invocations: ModelInvocation[];
   note: string;
 }
 
@@ -317,7 +380,7 @@ export interface RuntimeExperiment {
     engine: "portzero-runtime";
     version: string;
     protocolVersion: string;
-    deterministic: true;
+    deterministic: boolean;
     generatedAt: string;
     note: string;
   };
@@ -343,6 +406,7 @@ export interface ArtifactExecutor {
 export interface SharedRealityManifest {
   protocol: typeof PROTOCOL_VERSION;
   runtime: typeof RUNTIME_VERSION;
+  profiles: { cognition: string };
   status: "proposed-for-review";
   schemas: { name: string; path: string; url: string }[];
   examples: { name: string; path: string }[];
