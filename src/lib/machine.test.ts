@@ -140,6 +140,7 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain(`${site}/runtime/invention-probe.json`);
     expect(text).toContain(`${site}/runtime/continuity/I-001.json`);
     expect(text).toContain(`${site}/protocol.json`);
+    expect(text).toContain(`${site}/protocol/srp-bridge.md`);
     expect(text).toContain("https://github.com/resetroot99/port-zero");
   });
 
