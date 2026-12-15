@@ -109,7 +109,7 @@ Every Astro page carries a schema.org `@graph` with `Organization`, `WebSite`, a
 The published version passed:
 
 - `pnpm check` with zero errors, warnings, or hints.
-- `pnpm test` with 152 tests passing across economics, visa, machine-record, RSS, Genesis determinism, runtime persistence and recovery, program synthesis, workspace timeouts, resource accounting, capability boundaries, model adapter validation, model fallback, model-authored invention, continuity verification, protocol schemas and frontier contracts, habitat isolation, egress policy, internal services, frontier agent bounds, artifact inheritance, capability leases, continuum store and event-chain recovery, supervisor fairness, event-driven wakeups, experiment ledger limits, control-plane public/auth/admin boundaries, model budget reservation, internal DNS, participant SDK contracts, published evidence integrity, deployment configuration plus real backup/restore and off-site hook drills, the SRP HMAC bridge with replay/idempotency checks, deterministic HMAC vectors, and the human first-contact return path.
+- `pnpm test` with 176 tests in 32 files passing across economics, visa, machine-record, RSS, Genesis determinism, runtime persistence and recovery, program synthesis, workspace timeouts, resource accounting, capability boundaries, model adapter validation, model fallback, model-authored invention, continuity verification, protocol schemas and frontier contracts, habitat isolation, egress policy, internal services, frontier agent bounds, artifact inheritance, capability leases, continuum store and event-chain recovery, supervisor fairness, event-driven wakeups, experiment ledger limits, control-plane public/auth/admin boundaries, model budget reservation, internal DNS, participant SDK contracts, published evidence integrity, deployment configuration plus real backup/restore and off-site hook drills, the SRP HMAC bridge with replay/idempotency checks, deterministic HMAC vectors, and the human first-contact return path.
 - `pnpm build` producing 19 routes (20 HTML files including `404.html`) plus the machine files, including `/genesis/run.json`, `/runtime/experiment.json`, `/runtime/frontier.json`, `/runtime/continuum.json`, `/runtime/continuum/` evidence, and a `/protocol.json` manifest with 21 schemas and 21 examples.
 - Browser QA at desktop, tablet, and mobile widths across every route and interaction.
 - An internal link audit with every built target resolving.
@@ -206,7 +206,7 @@ replayed nonces, and a first-contact return path using the real
 cover Caddy SRP blocking and operator basic auth, Genesis VI budgets, the
 bridge/backup/health units, the pinned installer, the preflight contract, the
 local edge, the 20i static package, migration, the off-site hook, and the
-existing backup/restore drill. The full gate is 159 tests, 21 schemas, and 21
+existing backup/restore drill. The full gate is 176 tests in 32 files, 21 schemas, and 21
 examples. A black-box `pnpm srp:conformance` runner passed all seven signed
 and unsigned checks against a local bridge and mock upstream; it has not yet
 run against the Codex-owned INFINITY backend.

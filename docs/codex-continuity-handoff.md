@@ -1,6 +1,6 @@
 # Codex continuity handoff
 
-This handoff accompanies the encrypted recovery bundle prepared on 2026-12-14. It is written for Codex's local deployment and INFINITY integration. The encrypted bundle, its passphrase, and any plaintext inhabitant credential are intentionally **not** committed to Git.
+This handoff accompanies the authenticated recovery transport prepared on 2026-12-14. It is written for Codex's local deployment and INFINITY integration. The encrypted archive, its age private key, and any plaintext inhabitant credential are intentionally **not** committed to Git.
 
 ## Source points
 
@@ -9,6 +9,9 @@ This handoff accompanies the encrypted recovery bundle prepared on 2026-12-14. I
 | Manus integration commit | `b90d9af` — merge of Codex `b252651` into the `b0303a7` baseline |
 | Codex branch head | `b252651` — "Add guest installation and first-contact evidence checks" |
 | Codex merge base | `e9b58b0` |
+| Handoff tag | `genesis-vi-codex-handoff-2026-12-14` — final documentation and archival commit |
+| Final transport | `portzero-genesis-vi-handoff.tar.gz.age`, format `portzero.recovery-bundle/2` |
+| Transport encryption | age v1 X25519 + ChaCha20-Poly1305; fresh recipient `age12dzpwkfmg98km86z8ql7fyc77ggj97uem6qakz6vn292lj4nwgtqpd2k8t` |
 | Continuum schema | `portzero.continuum/1`, `portzero.inhabitant/1`, `portzero.continuum-event/1`, `portzero.message/1`, `portzero.capability-request/1`, `portzero.budget/1` |
 | Frontier schema | `portzero.frontier/1`, `portzero.frontier-artifact/1` |
 | Knowledge schema | `portzero.knowledge/1` |
@@ -16,9 +19,9 @@ This handoff accompanies the encrypted recovery bundle prepared on 2026-12-14. I
 | Capsule schema | `portzero.inhabitant-capsule/1` |
 | Historical packet | `public/runtime/continuity/I-001.json`, canonical checksum `9b9a3b476813ebffef6522634fbd40616d2fa6e1f99c49ea4c062c18650c382c` |
 | Recovery archive SHA-256 | `a2c8d1969a10523c8ddcf95f96a35e8fa9e942d879c6accf5c427e79da5c9364` |
-| Encrypted bundle SHA-256 | `4f5c597a62fbce5db7740347e549b92c47819d07c710ed3f727ac02263b898a5` |
+| Final encrypted archive SHA-256 | Delivered separately with the transport; not stored in Git |
 
-See [the public recovery manifest](noa-recovery-bundle.md) for the full checksum and fingerprint table. The encrypted bundle and passphrase are kept outside Git.
+See [the public recovery manifest](noa-recovery-bundle.md) for the full checksum and fingerprint table. The encrypted archive and its age identity are kept outside Git.
 
 The historical packet is a Genesis II export. Its approved checksum is the canonical JSON checksum of the packet with the `checksum` field removed, **not** the SHA-256 of the packet file. The file SHA-256 is `40d51643df48bbf329705a8aba7509492763bf4450c0cf725d910c3f0230a6fc`. Codex's `port-zero.mjs` already validates the canonical convention. The packet is a separate historical record and must never be used to create or overwrite the live 33-event Continuum identity.
 
@@ -34,14 +37,14 @@ Both original participants are recoverable in the encrypted archive. No replacem
 | Habitat | `i-001` | `i-002` |
 | Budget | `budget-I-001` | `budget-I-002` |
 | Model at creation | `manus-proxy/gpt-6-luna` | `manus-proxy/gpt-6-luna` |
-| Credential fingerprint | `0ed43f3d82ca49b5f2687083478318e833123c6da97ff81a5639f4bdcf241a4f` | see encrypted recovery manifest |
-| Identity fingerprint | `dbc9b5c4ebe9d188a9d5760bfc38011335e951e417d247f66f7a49682a416397` | see encrypted recovery manifest |
+| Credential fingerprint | `0ed43f3d82ca49b5f2687083478318e833123c6da97ff81a5639f4bdcf241a4f` | `b053e3369e8250f91d5e1c6357e826fcabe51ecd39e05dc7feec68f4b63c3568` |
+| Identity fingerprint | `dbc9b5c4ebe9d188a9d5760bfc38011335e951e417d247f66f7a49682a416397` | `05ed18deb6f47e0ea094742172fa6ddc231d434d902a48f77be0ff0f239d5c5c` |
 
 The Continuum has 33 events and event head `64349292fc9334ae009ee0affb3e25fab949a704b1e0effd8e0fa54dd7193ba7`. It contains one message (`msg-744455bd0c228705`, Noa to Maren, "Working agreement") and one approved capability request (`cap-49b7b07a6f280053`, operator-seeded rather than model-authored). Noa's completed project is `continuum-i-001`; its workspace contains `jsonl_check.py` and `test_jsonl_check.py`, with recorded test evidence and two durable legacy memory notes imported into the hashed knowledge ledger.
 
 ### What is recoverable
 
-The encrypted archive contains the full Continuum store, both inhabitants and budgets, all events and derived records, the full frontier state, both habitats, both project histories and run evidence, legacy memory, the new `portzero.knowledge/1` ledger for Noa, and every recorded artifact. The capsule projection contains Noa's identity, event history, project, messages, capability request, memories, knowledge, workspace hashes, and artifact hashes. The archive also includes the manifest with per-file hashes and the migration receipt checks.
+The encrypted archive contains the full Continuum store, both inhabitants and budgets, all events and derived records, the full frontier state, both habitats, both project histories and run evidence, both workspaces, legacy memory, the new `portzero.knowledge/1` ledger for Noa, and every recorded artifact. The capsule projection contains Noa's identity, event history, project, messages, capability request, memories, knowledge, workspace hashes, and artifact hashes. The archive also includes the manifest with per-file hashes and the migration receipt checks.
 
 ### What is lost
 
@@ -69,25 +72,31 @@ The INFINITY reply path (`answerInfinityMail`) emits `participant.reply.generate
 Use a stopped host. Do not restore over a running universe.
 
 ```sh
-# 1. Decrypt the transport bundle with the separately supplied passphrase.
-openssl enc -d -aes-256-cbc -pbkdf2 -in portzero-recovery-bundle.tar.gz.enc \
-  -out portzero-recovery-bundle.tar.gz
-sha256sum -c portzero-recovery-bundle.tar.gz.sha256
-tar -xzf portzero-recovery-bundle.tar.gz -C recovery
+# 1. Verify the outer checksum supplied with the transport.
+shasum -a 256 portzero-genesis-vi-handoff.tar.gz.age
 
-# 2. Verify the migration archive before touching a target directory.
+# 2. Decrypt with the separately delivered age identity.
+age -d -i age-key.txt \
+  -o portzero-genesis-vi-handoff.tar.gz \
+  portzero-genesis-vi-handoff.tar.gz.age
+
+# 3. Extract and verify every inner file.
+tar -xzf portzero-genesis-vi-handoff.tar.gz -C recovery
+cd recovery && shasum -a 256 -c SHA256SUMS
+
+# 4. Verify the migration archive before touching a target directory.
 cd /path/to/portzero
 pnpm continuum migration verify --from recovery/noa-universe.tar.gz
 
-# 3. Verify the identity-bound capsule projection.
+# 5. Verify the identity-bound capsule projection.
 pnpm continuum capsule verify --from recovery/noa-capsule.json \
   --archive recovery/noa-universe.tar.gz
 
-# 4. Restore atomically. Existing state is preserved as a sibling if --force is used.
+# 6. Restore atomically. Existing state is preserved as a sibling if --force is used.
 pnpm continuum migration import --from recovery/noa-universe.tar.gz \
   --state-root /var/lib/portzero --force
 
-# 5. Confirm identity and event head before activation.
+# 7. Confirm identity and event head before activation.
 pnpm continuum status --root /var/lib/portzero/continuum \
   --frontier-root /var/lib/portzero/frontier
 pnpm continuum knowledge verify --frontier-root /var/lib/portzero/frontier \
@@ -118,7 +127,7 @@ A non-loopback provider must declare a positive input or output price per millio
 ## Evidence commands already run
 
 - `pnpm check`: 0 Astro errors/warnings.
-- `pnpm test`: 175 tests in 32 files at the time of this handoff.
+- `pnpm test`: 176 tests in 32 files at the time of this handoff.
 - `node --test integration/infinity/spikes/infinity-authority/port-zero.test.mjs`: 4/4 passing against the published historical packet.
 - `pnpm continuum migration verify`: archive checksum, manifest, event chain, identities, and no-reset checks passed.
 - `pnpm continuum capsule verify`: projection and archive matched; 33 events, knowledge ledger verified, workspace source hashes present.
