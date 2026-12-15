@@ -12,6 +12,7 @@ import { ContinuumControlPlane } from "./control-plane";
 import { runConformance } from "./conformance";
 import { InternalDns } from "./dns";
 import { answerInfinityMail } from "./infinity-mail";
+import { answerSrpMail } from "./srp-mail";
 import { ModelGateway } from "./model-gateway";
 import { buildModelProviders } from "./provider-config";
 import { defaultHistoricalContinuityPacket, exportInhabitantCapsule, verifyInhabitantCapsule } from "./capsule";
@@ -235,6 +236,13 @@ async function serve(): Promise<void> {
   const mailTraveler = process.env.PORTZERO_INFINITY_TRAVELER_ID;
   const mailInhabitant = process.env.PORTZERO_INFINITY_INHABITANT_ID || "I-001";
   const modelMail = process.env.PORTZERO_INFINITY_MODEL_MAIL === "true";
+  const srpModelMail = process.env.PORTZERO_SRP_MODEL_MAIL === "true";
+  const srpHuman = process.env.PORTZERO_SRP_HUMAN_ID;
+  const srpInhabitant = process.env.PORTZERO_SRP_INHABITANT_ID;
+  if (srpModelMail && (modelMail || !srpHuman || !srpInhabitant || !providers.some(provider => provider.capabilities.includes("mail")))) {
+    throw new Error("SRP model mail requires one configured human, inhabitant and mail provider; relay model mail must be disabled.");
+  }
+  if (srpModelMail && srpInhabitant) store.getInhabitant(srpInhabitant);
   if (modelMail && (!mailTraveler || mailTraveler === mailInhabitant || !providers.some((provider) => provider.capabilities.includes("mail")))) {
     throw new Error("Model mail requires a paired relay and a provider explicitly enabled for the mail capability.");
   }
@@ -310,11 +318,12 @@ async function serve(): Promise<void> {
     artifacts: () => artifacts.list().length,
     activeLeases: () => leases.active().length,
     projectsFallback: () => publicProjectsFromDisk(manager.root),
-    afterCycle: modelMail && mailTraveler ? async () => {
+    afterCycle: (modelMail && mailTraveler) || (srpModelMail && srpHuman && srpInhabitant) ? async () => {
       try {
-        await answerInfinityMail({
+        if (modelMail && mailTraveler) await answerInfinityMail({
           store, gateway: modelGateway, traveler: mailTraveler, inhabitant: mailInhabitant, projects: supervisor.world().projects,
         });
+        if (srpModelMail && srpHuman && srpInhabitant) await answerSrpMail({ store, gateway: modelGateway, humanId: srpHuman, inhabitant: srpInhabitant, projects: supervisor.world().projects });
       } catch (error) {
         console.error("INFINITY mail remains pending:", error instanceof Error ? error.name : "unknown error");
       }

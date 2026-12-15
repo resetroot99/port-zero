@@ -100,6 +100,7 @@ export interface HumanReplyInput {
   subject: string;
   body: string;
   thread?: string;
+  requestId?: string;
 }
 
 export interface HumanPresenceInput {
@@ -602,10 +603,15 @@ export class ContinuumStore {
     if (!prior) throw new Error("An inhabitant can reply only to a human who has initiated contact.");
     const subject = validText(input.subject, "Subject", 200);
     const body = validText(input.body, "Message body", 8_000);
-    const message: ContinuumMessage = {
+    const messageId = input.requestId === undefined ? `msg-${randomBytes(8).toString("hex")}` : requestMessageId(from, input.requestId);
+    const existing = input.requestId === undefined ? undefined : this.messages.find(message => message.id === messageId);
+    if (existing && (existing.to !== to || existing.subject !== subject || existing.body !== body ||
+        (input.thread !== undefined && existing.thread !== input.thread))) throw new MessageConflictError("Message request ID already used for different content.");
+    if (existing?.causalEventId) return existing;
+    const message: ContinuumMessage = existing ?? {
       format: CONTINUUM_MESSAGE_PROTOCOL,
       version: CONTINUUM_VERSION,
-      id: `msg-${randomBytes(8).toString("hex")}`,
+      id: messageId,
       at: new Date().toISOString(),
       from,
       to,
@@ -617,9 +623,9 @@ export class ContinuumStore {
       toKind: "human",
       toName: input.humanName ? validText(input.humanName, "Human name", 80) : prior.fromName,
     };
-    this.messages.push(message);
-    writeJson(this.messagesPath, this.messages);
-    const event = this.record("message.sent", from, {
+    if (!existing) { this.messages.push(message); writeJson(this.messagesPath, this.messages); }
+    const recorded = existing && this.events.find(event => event.type === "message.sent" && event.data.messageId === messageId);
+    const event = recorded || this.record("message.sent", from, {
       messageId: message.id,
       to,
       subject,
