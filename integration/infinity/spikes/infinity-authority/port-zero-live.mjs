@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
@@ -34,6 +35,7 @@ export function createPortZeroLive({ url, token, covenantId, travelerId, inhabit
     ) STRICT;
   `);
   const key = JSON.stringify([origin.origin, covenantId, travelerId, inhabitantId]);
+  const expectedThread = 'infinity-' + createHash('sha256').update(JSON.stringify([travelerId, inhabitantId])).digest('hex').slice(0, 32);
   const get = db.prepare('SELECT state FROM reality_links WHERE pairing=?');
   const save = db.prepare('INSERT INTO reality_links VALUES (?,?) ON CONFLICT(pairing) DO UPDATE SET state=excluded.state');
   const getEvent = db.prepare('SELECT payload FROM reality_events WHERE pairing=? AND id=?');
@@ -88,7 +90,7 @@ export function createPortZeroLive({ url, token, covenantId, travelerId, inhabit
     if (page.format !== 'portzero.infinity-link/1' || relationship?.relayId !== travelerId ||
         relationship.inhabitantId !== inhabitantId || typeof relationship.name !== 'string' ||
         !['active', 'paused', 'retired'].includes(relationship.status) ||
-        !/^infinity-[a-f0-9]{32}$/.test(relationship.thread) ||
+        relationship.thread !== expectedThread ||
         (previous && previous.relationship.thread !== relationship.thread) ||
         !Number.isSafeInteger(cursor?.offset) || cursor.offset < (previous?.cursor.offset ?? 0) ||
         (cursor.offset ? !HASH.test(cursor.hash) : cursor.hash !== '') ||
@@ -154,7 +156,7 @@ export function createPortZeroLive({ url, token, covenantId, travelerId, inhabit
         throw failure(400, 'A request ID and a message of up to 500 characters are required.');
       }
       const { message } = await request(ROUTE, { inhabitantId, requestId: input.requestId, text: input.text.trim() });
-      if (!visible(message, message?.thread) || message.from !== travelerId || message.body !== input.text.trim()) {
+      if (!visible(message, expectedThread) || message.from !== travelerId || message.body !== input.text.trim()) {
         throw failure(502, 'Port Zero did not confirm the request.');
       }
       return view(message);
