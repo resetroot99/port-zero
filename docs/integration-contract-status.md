@@ -1,6 +1,6 @@
 # INFINITY and Continuum integration contract status
 
-This document records the current implementation boundary; it does not claim that the two existing wire protocols are interchangeable or that a live encounter has passed.
+This document records the current implementation boundary; it does not claim that the two existing wire protocols are interchangeable or that a live encounter has passed. The proposed open-universe direction is recorded in [decision 0002](decisions/0002-open-universe.md); it does not change the current contracts or first-contact priority.
 
 ## Authorities and identity
 
