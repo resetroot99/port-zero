@@ -156,7 +156,7 @@ export function createUniverseServer({
       }
       if (request.method === 'GET' && route === api + '/health') {
         return json(response, 200, {
-          available: true, portZeroArchive: Boolean(portZeroArchive), portZeroContact: Boolean(portZeroLive),
+          available: true, portZeroArchive: Boolean(portZeroArchive), portZeroContact: Boolean(portZeroLive), portZeroPresence: Boolean(portZeroLive?.presence),
         });
       }
       if (request.method === 'POST' && route === api + '/accounts') {

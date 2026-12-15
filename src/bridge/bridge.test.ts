@@ -148,9 +148,13 @@ describe("INFINITY SRP transport", () => {
     let adapter = createPortZeroSrp(config);
     const input = { requestId: "abcdefab-cdef-abcd-efab-cdefabcdefab", text: "Hello" };
     await expect(adapter.read("00000000-0000-0000-0000-000000000000")).rejects.toMatchObject({ status: 404 });
+    const entered = { requestId: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", state: "entered" };
+    await adapter.presence(covenantId, entered);
+    expect((await adapter.presence(covenantId, entered)).replayed).toBe(true);
     const sent = await adapter.ask(covenantId, input);
     expect((await adapter.ask(covenantId, input)).id).toBe(sent.id);
     expect((await adapter.read(covenantId)).messages).toHaveLength(1);
+    await adapter.presence(covenantId, { requestId: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", state: "left" });
     store.createReplyToHuman({ fromInhabitantId: "I-001", humanId: "test-human", subject: "Reply", body: "A test reply" });
     adapter.close();
     adapter = createPortZeroSrp(config);

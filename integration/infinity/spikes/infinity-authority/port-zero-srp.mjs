@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
 import { createSrpClient } from './srp-client.mjs';
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -16,7 +17,7 @@ export function createPortZeroSrp({ url, keyId, secret, covenantId, humanId, hum
   const pairing = JSON.stringify([new URL(url).origin, covenantId, humanId, inhabitantId]);
   const read = db.prepare('SELECT state FROM srp_contact WHERE pairing=?');
   const write = db.prepare('INSERT INTO srp_contact VALUES (?,?) ON CONFLICT(pairing) DO UPDATE SET state=excluded.state');
-  const empty = () => ({ eventsCursor: 0, messagesCursor: 0, messages: [], events: [], projects: [], relationship: null, syncedAt: null });
+  const empty = () => ({ eventsCursor: 0, eventHead: '', messagesCursor: 0, messages: [], events: [], projects: [], relationship: null, syncedAt: null });
   const cached = () => JSON.parse(read.get(pairing)?.state ?? 'null') ?? empty();
   const paired = id => { if (id !== covenantId) throw fail(404, 'No live Port Zero pairing for this Covenant.'); };
   const view = (state, status) => ({ status, relationship: state.relationship, syncedAt: state.syncedAt,
@@ -24,6 +25,7 @@ export function createPortZeroSrp({ url, keyId, secret, covenantId, humanId, hum
   let syncing;
   async function sync() {
     let state = cached();
+    if (typeof state.eventHead !== 'string' || (state.eventsCursor > 0 && !/^[a-f0-9]{64}$/.test(state.eventHead))) throw fail(409, 'Saved SRP cursor has no verified chain head; operator review is required.');
     try {
       for (let page = 0; page < 3; page++) {
         const result = await client.digest({ humanId, afterEvent: state.eventsCursor, afterMessage: state.messagesCursor, limit: 100 });
@@ -32,6 +34,15 @@ export function createPortZeroSrp({ url, keyId, secret, covenantId, humanId, hum
             !Array.isArray(result.messages) || !Number.isSafeInteger(ec) || ec < state.eventsCursor ||
             !Number.isSafeInteger(mc) || mc < state.messagesCursor || !Array.isArray(result.world?.inhabitants) ||
             !Array.isArray(result.world?.projects)) throw fail(502, 'Invalid SRP digest.');
+        if (ec !== state.eventsCursor + result.events.length) throw fail(409, 'SRP event cursor diverged.');
+        let head = state.eventHead;
+        for (const event of result.events) {
+          if (!event || typeof event !== 'object' || Array.isArray(event)) throw fail(409, 'Invalid causal event.');
+          const { hash, ...payload } = event;
+          if (event.prevHash !== head || typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash) ||
+              createHash('sha256').update(JSON.stringify(payload)).digest('hex') !== hash) throw fail(409, 'SRP causal chain verification failed.');
+          head = hash;
+        }
         const inhabitant = result.world.inhabitants.find(item => item.id === inhabitantId);
         if (!inhabitant || typeof inhabitant.name !== 'string') throw fail(502, 'Paired inhabitant is unavailable.');
         const address = 'human.' + humanId;
@@ -39,7 +50,7 @@ export function createPortZeroSrp({ url, keyId, secret, covenantId, humanId, hum
           ((m.from === address && m.to === inhabitantId) || (m.from === inhabitantId && m.to === address)) &&
           typeof m.id === 'string' && typeof m.body === 'string' && typeof m.at === 'string' && typeof m.causalEventId === 'string');
         const merge = (old, incoming) => [...new Map([...old, ...incoming].map(item => [item.id, item])).values()].slice(-100);
-        state = { eventsCursor: ec, messagesCursor: mc, messages: merge(state.messages, messages),
+        state = { eventsCursor: ec, eventHead: head, messagesCursor: mc, messages: merge(state.messages, messages),
           events: merge(state.events, result.events.filter(e => e?.actor === inhabitantId && ['project.stepped', 'project.completed'].includes(e.type))
             .map(e => ({ id: e.id, type: e.type, projectId: e.data?.projectId, step: e.data?.step ?? e.data?.steps, status: e.data?.status }))),
           projects: result.world.projects.filter(p => p.inhabitantId === inhabitantId),
@@ -50,6 +61,7 @@ export function createPortZeroSrp({ url, keyId, secret, covenantId, humanId, hum
       return view(state, 'stale');
     } catch (error) {
       if ([401, 403].includes(error.status)) throw fail(403, 'SRP pairing credential rejected.');
+      if (error.status === 409) throw error;
       return view(state, state.syncedAt ? 'stale' : 'offline');
     }
   }

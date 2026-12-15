@@ -164,6 +164,17 @@ export function connectJourney(
     contactStatus.textContent = `Port Zero ${result.status}.${when ? ' Last sync ' + when + '.' : ''}`;
   }
   element('port-zero-refresh').addEventListener('click', () => void perform(checkContact, contactStatus));
+  for (const state of ['entered', 'left'] as const) {
+    element(state === 'entered' ? 'port-zero-enter' : 'port-zero-leave').addEventListener('click', () => void perform(async () => {
+      const key = `infinity.presence.${snapshot?.covenant.id}.${state}`;
+      let requestId: string;
+      try { requestId = sessionStorage.getItem(key) ?? crypto.randomUUID(); sessionStorage.setItem(key, requestId); }
+      catch { requestId = crypto.randomUUID(); }
+      await request('/api/infinity/port-zero/presence', 'POST', { requestId, state });
+      try { sessionStorage.removeItem(key); } catch { /* optional storage */ }
+      contactStatus.textContent = state === 'entered' ? 'Entry recorded.' : 'Departure recorded.';
+    }, contactStatus));
+  }
   element('port-zero-message').addEventListener('submit', event => {
     event.preventDefault();
     void perform(async () => {
@@ -407,10 +418,12 @@ export function connectJourney(
   }, imprintStatus));
 
   if (location.protocol !== 'file:' && import.meta.env.MODE !== 'standalone') {
-    void request<{ portZeroArchive?: boolean; portZeroContact?: boolean }>('/api/infinity/health').then(health => {
+    void request<{ portZeroArchive?: boolean; portZeroContact?: boolean; portZeroPresence?: boolean }>('/api/infinity/health').then(health => {
       available = true;
       portZeroAvailable = health.portZeroArchive === true;
       contactAvailable = health.portZeroContact === true;
+      element('port-zero-enter').hidden = health.portZeroPresence !== true;
+      element('port-zero-leave').hidden = health.portZeroPresence !== true;
       panel.hidden = false;
       importJourney.hidden = local().journal?.checkpoint !== 'frontier';
       let previous: string | null = null;
