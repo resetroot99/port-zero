@@ -59,6 +59,43 @@ isolation, genuine first contact, or activity by the original inhabitants. The
 verified recovery checkpoint and original encrypted handoff archive matched
 their previously recorded hashes after the experiment.
 
+## Input-dependent tool trials — 15 December 2026
+
+The isolated probe now asks the model to select its own useful offline tool
+that accepts variable input, define invalid-input behavior, test at least two
+inputs and an invalid input, and register source with an output-checking test.
+The step and token budgets are bounded; `INFINITY_TEST_STEPS` can reduce the
+step budget to an integer from 1 through 25. Probe output distinguishes the
+model's self-reported completion from registered author-test results and states
+that the probe itself does not perform independent behavioral validation.
+
+`llama3.1:8b` chose a C comment-stripper, wrote and revised a shell script,
+and tried to register three versions. All three were marked failed because
+`sh -n` reported an unterminated quote. Despite this, the model recorded a
+successful objective and finished, so project completion is not proof of
+working code. A separate unprivileged, offline container mounted the final
+registered version read-only and independently reproduced the syntax error
+(exit 2); behavioral cases could not meaningfully pass. The test event chain
+verified with 27 events. Scratch evidence remains in
+`work/isolated-artifact-JJ2LZP`.
+
+`qwen2.5:3b-instruct` wrote a greeting and a file about the environment, then
+changed objective to documenting constraints and finished without registering
+an artifact. Its isolated chain verified with 23 events. Scratch evidence is
+in `work/isolated-artifact-xPp1p7`. Neither run established independent creation
+and validation of a useful input-dependent tool; no original identity or
+recovery state was used.
+
+The installed `qwen2.5-coder:32b-instruct` was also tried with a 12-step limit.
+It loaded with Ollama reporting 21 GB and 100% GPU, but had completed only one
+workspace inspection when available disk space fell from about 23 GiB to 12 GiB
+and reported free memory was 9%. The operator stopped the test and unloaded the
+model to avoid further resource pressure. This was not a completed evaluation;
+the cause of the disk-space change was not independently established. Scratch
+state remains in `work/isolated-artifact-E0rw7I`. No models or files were
+deleted. The 35-event encrypted checkpoint and original encrypted archive still
+matched their recorded hashes during these trials.
+
 The experiment is `scripts/isolated-container-project-check.ts`; its scratch
 state and stopped containers remain on the local machine for inspection. It is
 not a production deployment, uses no original inhabitant state, and is not
