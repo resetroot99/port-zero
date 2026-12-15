@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { OpenAICompatibleChat } from "./openai-chat";
 
 describe("OpenAI-compatible multi-turn transport", () => {
+  it("does not request unsupported thinking mode from Ollama", async () => {
+    let body: Record<string, unknown> = {};
+    const chat = new OpenAICompatibleChat({ baseUrl: "http://127.0.0.1:11434/v1", provider: "ollama", model: "local",
+      fetchImpl: async (_url, init) => { body = JSON.parse(String(init?.body)); return new Response(JSON.stringify({ choices: [{ message: { content: '{}' } }] })); } });
+    await chat.completeMessages({ schemaName: "test", schema: { type: "object" }, messages: [{ role: "user", content: "test" }] });
+    expect(body).not.toHaveProperty("reasoning");
+  });
   it("forwards an ordered message history and preserves usage", async () => {
     let body: Record<string, unknown> | undefined;
     const chat = new OpenAICompatibleChat({

@@ -127,7 +127,7 @@ export class OpenAICompatibleChat {
         },
       },
       max_completion_tokens: request.maxOutputTokens ?? this.maxOutputTokens,
-      reasoning: { effort: this.reasoningEffort },
+      ...(this.provider.toLowerCase() === "ollama" ? {} : { reasoning: { effort: this.reasoningEffort } }),
     };
     const promptHash = sha256(JSON.stringify(request.messages));
     const started = Date.now();

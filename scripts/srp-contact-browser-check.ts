@@ -8,6 +8,8 @@ import { chromium } from 'playwright-core';
 import { ContinuumStore } from '../src/continuum/store';
 import { ContinuumControlPlane } from '../src/continuum/control-plane';
 import { SrpBridge } from '../src/bridge/server';
+import { ModelGateway } from '../src/continuum/model-gateway';
+import { OpenAICompatibleChat } from '../src/runtime/openai-chat';
 import { createCovenant, createJournal } from '../integration/infinity/spikes/infinity-core/covenant';
 import { FRONTIER_ROOT } from '../integration/infinity/spikes/infinity-core/frontier';
 import { openAuthority } from '../integration/infinity/spikes/infinity-authority/store.mjs';
@@ -70,8 +72,20 @@ try {
   assert.equal(store.listEventsPage().events.filter(e => e.type === 'human.entered').length, 1);
   assert.equal(store.listEventsPage().events.filter(e => e.type === 'human.left').length, 1);
   await page.close();
-  // Deliberately injected fixture reply, never genuine inhabitant activity.
-  store.createReplyToHuman({ fromInhabitantId: 'TEST-001', humanId: 'test-human', subject: 'Fixture reply', body: 'Test-only reply from isolated state.' });
+  // The harness initiates this model call after departure. This verifies a real
+  // response, but is not an autonomously scheduled inhabitant or project run.
+  const gateway = new ModelGateway(store, [{ id: 'local-test', capabilities: ['mail'], inputUsdPerMillion: 0, outputUsdPerMillion: 0,
+    chat: new OpenAICompatibleChat({ baseUrl: 'http://127.0.0.1:11434/v1', model: 'llama3.1:8b', provider: 'ollama', timeoutMs: 120000 }) }]);
+  const model = await gateway.forInhabitant('TEST-001', 'mail').completeMessages({ schemaName: 'test_reply',
+    schema: { type: 'object', additionalProperties: false, required: ['reply'], properties: { reply: { type: 'string' } } },
+    maxOutputTokens: 160, messages: [{ role: 'system', content: 'You are a test inhabitant. Reply briefly and honestly. No project has been assigned. Return JSON with a reply field.' },
+      { role: 'user', content: prior.messages[0].body }] });
+  const reply = JSON.parse(model.content);
+  assert.equal(typeof reply.reply, 'string');
+  assert.ok(reply.reply.trim().length > 0 && reply.reply.length <= 1000);
+  store.appendEvent('participant.reply.generated', 'TEST-001', { requestMessageId: prior.messages[0].id,
+    provider: 'ollama', model: 'llama3.1:8b', promptHash: model.promptHash, outputHash: model.outputHash }, 'TEST-001');
+  store.createReplyToHuman({ fromInhabitantId: 'TEST-001', humanId: 'test-human', subject: 'Model-generated test reply', body: reply.reply.trim() });
   adapter.close();
   adapter = createPortZeroSrp(options);
   const returned = await context.newPage();
@@ -83,11 +97,12 @@ try {
   await returned.locator('#port-zero-contact').waitFor({ state: 'visible' });
   await returned.locator('#port-zero-contact > summary').click();
   await returned.locator('#port-zero-refresh').click();
-  await returned.getByText(/Test-only reply from isolated state/).waitFor();
+  await returned.getByText(reply.reply.trim(), { exact: false }).waitFor();
   await returned.screenshot({ path: resolve(captures, 'return.png'), fullPage: true });
   assert.equal(errors.length, 0, errors.join('\n'));
   assert.equal(store.verify().ok, true);
-  console.log(JSON.stringify({ result: 'passed', kind: 'isolated synthetic reply', eventChain: store.verify(), screenshots: ['departure.png', 'return.png'] }));
+  console.log(JSON.stringify({ result: 'passed', kind: 'harness-triggered local model reply; not autonomous', model: 'llama3.1:8b',
+    inputTokens: model.inputTokens, outputTokens: model.outputTokens, latencyMs: model.latencyMs, eventChain: store.verify(), screenshots: ['departure.png', 'return.png'] }));
   await context.close();
 } finally {
   await browser.close();
