@@ -11,6 +11,9 @@ import { SrpBridge } from '../src/bridge/server';
 import { ModelGateway } from '../src/continuum/model-gateway';
 import { OpenAICompatibleChat } from '../src/runtime/openai-chat';
 import { answerSrpMail } from '../src/continuum/srp-mail';
+import { FrontierAgent } from '../src/frontier/agent';
+import type { HabitatManager } from '../src/frontier/habitat';
+import { ContinuumSupervisor } from '../src/continuum/supervisor';
 import { createCovenant, createJournal } from '../integration/infinity/spikes/infinity-core/covenant';
 import { FRONTIER_ROOT } from '../integration/infinity/spikes/infinity-core/frontier';
 import { openAuthority } from '../integration/infinity/spikes/infinity-authority/store.mjs';
@@ -73,11 +76,19 @@ try {
   assert.equal(store.listEventsPage().events.filter(e => e.type === 'human.entered').length, 1);
   assert.equal(store.listEventsPage().events.filter(e => e.type === 'human.left').length, 1);
   await page.close();
-  // The harness initiates this model call after departure. This verifies a real
-  // response, but is not an autonomously scheduled inhabitant or project run.
-  const gateway = new ModelGateway(store, [{ id: 'local-test', capabilities: ['mail'], inputUsdPerMillion: 0, outputUsdPerMillion: 0,
+  // One real supervisor cycle after departure; the test habitat denies terminal
+  // execution and does not represent the production Linux isolation boundary.
+  const gateway = new ModelGateway(store, [{ id: 'local-test', capabilities: ['mail', 'reasoning'], inputUsdPerMillion: 0, outputUsdPerMillion: 0,
     chat: new OpenAICompatibleChat({ baseUrl: 'http://127.0.0.1:11434/v1', model: 'llama3.1:8b', provider: 'ollama', timeoutMs: 120000 }) }]);
-  await answerSrpMail({ store, gateway, humanId: 'test-human', inhabitant: 'TEST-001', projects: [] });
+  const workspace = resolve(root, 'workspace'), shared = resolve(root, 'shared');
+  await mkdir(workspace); await mkdir(shared);
+  const manager = { root: resolve(root, 'frontier'), get: () => ({ status: 'ready', workspace, shared, gatewayAddress: 'none', guestAddress: 'none' }),
+    exec: async () => { throw new Error('Terminal execution disabled in browser test.'); } } as unknown as HabitatManager;
+  const agent = new FrontierAgent({ manager, chat: gateway.forInhabitant('TEST-001'), maxSteps: 1, maxModelCalls: 1 });
+  let supervisor: ContinuumSupervisor;
+  supervisor = new ContinuumSupervisor({ store, agentFor: () => agent, maxConcurrent: 1,
+    afterCycle: () => answerSrpMail({ store, gateway, humanId: 'test-human', inhabitant: 'TEST-001', projects: supervisor.world().projects }) });
+  await supervisor.tick();
   const reply = store.listHumanMessages('test-human').messages.at(-1);
   assert.ok(reply && reply.from === 'TEST-001' && reply.causalEventId);
   adapter.close();
@@ -95,7 +106,7 @@ try {
   await returned.screenshot({ path: resolve(captures, 'return.png'), fullPage: true });
   assert.equal(errors.length, 0, errors.join('\n'));
   assert.equal(store.verify().ok, true);
-  console.log(JSON.stringify({ result: 'passed', kind: 'harness-triggered production SRP mail workflow; not autonomous', model: 'llama3.1:8b',
+  console.log(JSON.stringify({ result: 'passed', kind: 'one supervisor cycle with disposable state and restricted test habitat', model: 'llama3.1:8b',
     eventChain: store.verify(), screenshots: ['departure.png', 'return.png'] }));
   await context.close();
 } finally {
