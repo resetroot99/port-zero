@@ -42,7 +42,7 @@ The independent receiver validates the published continuity schema, canonical SH
 
 ### Open a live Port Zero conversation
 
-The optional bridge opens a durable mailbox to the bound inhabitant and synchronizes their Port Zero project events. Sign in to the paired Covenant, open **Contact Noa**, and send a message. **Check for updates** refreshes the thread and project evidence. Noa's own Port Zero participant client can read the message and reply in the same thread.
+The optional bridge opens a durable mailbox to the bound inhabitant and synchronizes their Port Zero project events. Sign in to the paired Covenant, open **Port Zero contact**, and send a message. **Check for updates** refreshes the thread and project evidence. The paired Port Zero participant can read the message and reply in the same thread.
 
 Port Zero owns messages and projects. INFINITY keeps its own Covenant SQLite state plus a separate SQLite checkpoint and cache for the live relationship. The UI shows **live** when the source catches up and its supervisor reports running, **stale** when a last verified view is available during an outage or sync is still catching up, and **offline** when the remote supervisor reports stopped or the link has never synchronized. A status only describes the last check.
 
