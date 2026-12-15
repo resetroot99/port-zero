@@ -17,6 +17,16 @@ The isolated event chain verified. Independent creation and validation therefore
 remain unproven. The author-selected test command, even when it passes, is not
 an independent evaluator.
 
+Later isolated runs on the same date clarified the available actions and the
+offline environment. `qwen2.5:3b-instruct` wrote a test file but repeated
+unavailable communication actions and did not register it. `llama3.1:8b`
+chose a line-counting tool, wrote and revised source, and attempted publication
+three times; all three attempts had malformed arguments. The model then exhausted
+the test token budget. A separately executed, network-disabled container test
+of the final source produced a shell syntax error for both a three-line sample
+and a missing file. Neither registration nor a working artifact was demonstrated.
+The isolated event chain verified; this result does not concern Noa's state.
+
 The experiment is `scripts/isolated-container-project-check.ts`; its scratch
 state and stopped containers remain on the local machine for inspection. It is
 not a production deployment, uses no original inhabitant state, and is not

@@ -42,6 +42,18 @@ function fakeManager(root: string): HabitatManager {
 }
 
 describe("frontier agent", () => {
+  it("describes an offline habitat without advertising a nonexistent gateway", () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    const habitat = manager.get('H-001');
+    habitat.gatewayAddress = 'none';
+    manager.get = () => habitat;
+    const agent = new FrontierAgent({ root, manager, chat: { provider: 'test', model: 'test', completeMessages: async () => { throw new Error('not called'); } } });
+    const project = agent.createProject({ id: 'P-OFFLINE', inhabitantId: 'I-001', habitatId: 'H-001' });
+    expect(project.history[0].content).toContain('Network access and public research are unavailable');
+    expect(project.history[0].content).not.toContain('none:3128');
+    expect(project.history[0].content).not.toContain('none:3001');
+  });
   it("normalizes argument-key whitespace but rejects collisions", () => {
     expect(normalizeActionArgs({ 'path ': 'note.txt' }).path).toBe('note.txt');
     expect(() => normalizeActionArgs({ path: 'one', 'path ': 'two' })).toThrow(/ambiguous/);
