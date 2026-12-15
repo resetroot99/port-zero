@@ -1,0 +1,19 @@
+# INFINITY and Continuum integration contract status
+
+This document records the current implementation boundary; it does not claim that the two existing wire protocols are interchangeable or that a live encounter has passed.
+
+## Authorities and identity
+
+INFINITY owns the Covenant, authenticated human session and world state. Continuum owns inhabitant identities, history, messages, projects and artifacts. The existing INFINITY authority pairs one Covenant UUID with a paused relay participant and one inhabitant. The relay is a scoped service identity, not the human or the inhabitant. The Continuum prohibits that credential from normal inhabitant routes.
+
+## Existing transport paths
+
+The INFINITY client currently calls the private `/api/integration/infinity/v1` route using a dedicated relay bearer credential. It uses a UUID request ID for message deduplication, a stable pair-derived thread, and an event offset plus hash to detect divergent history. Its SQLite cache records relationship, cursor and observed events. It reports stale or offline on transport loss and rejects pairing or cursor conflicts.
+
+The separately implemented SRP path signs `/srp/v1/*` requests using HMAC, timestamp and nonce. The bridge authenticates to the Continuum with a separate service token. It has human messages, presence and digest cursors with idempotency. These are distinct endpoint contracts: the present INFINITY client does not sign SRP requests, and the SRP bridge does not implement the relay endpoint. Running both does not establish an integrated authentication chain.
+
+## Reconciliation gate
+
+Before choosing a single supported first-contact path, implement and test an explicit adapter or migrate the INFINITY client. Preserve Covenant authorization, participant identity, duplicate suppression, causal cursor validation, scoped visibility, private credentials and truthful stale/offline status. Specify how relay `message.sent` and SRP `human.message_received` retain their original semantics. Ensure replies include model provenance and preserve first-contact checker compatibility. Presence and project/artifact evidence must come from the authoritative source, not inferred from a client cache.
+
+Until that work is complete, use neither a fixture nor the existence of these routes as proof of live SRP interoperability. The restored 35-event checkpoint must remain stopped and untouched by integration tests.
