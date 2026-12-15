@@ -1,8 +1,9 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { FrontierAgent, type FrontierContinuumTools } from "./agent";
+import { FrontierAgent, habitatRelativePath, normalizeActionArgs, safeHabitatPath, type FrontierContinuumTools } from "./agent";
+import { ArtifactRegistry } from "./artifacts";
 import type { HabitatManager } from "./habitat";
 
 const roots: string[] = [];
@@ -41,6 +42,53 @@ function fakeManager(root: string): HabitatManager {
 }
 
 describe("frontier agent", () => {
+  it("normalizes argument-key whitespace but rejects collisions", () => {
+    expect(normalizeActionArgs({ 'path ': 'note.txt' }).path).toBe('note.txt');
+    expect(() => normalizeActionArgs({ path: 'one', 'path ': 'two' })).toThrow(/ambiguous/);
+    expect(() => normalizeActionArgs({ ' ': 'value' })).toThrow(/ambiguous/);
+  });
+  it("maps only matching virtual roots and rejects traversal and symlinks", () => {
+    const root = temporaryRoot();
+    const workspace = resolve(root, "workspace"); mkdirSync(workspace);
+    expect(habitatRelativePath('/workspace/note.txt', 'workspace')).toBe('note.txt');
+    expect(safeHabitatPath(workspace, '/workspace/note.txt', 'workspace')).toBe(resolve(workspace, 'note.txt'));
+    expect(() => safeHabitatPath(workspace, '/shared/note.txt', 'workspace')).toThrow();
+    expect(() => safeHabitatPath(workspace, '/workspace/../escape', 'workspace')).toThrow();
+    symlinkSync(resolve(root, 'missing'), resolve(workspace, 'link'));
+    expect(() => safeHabitatPath(workspace, 'link/new.txt', 'workspace')).toThrow(/Symbolic/);
+  });
+
+  it("can create an empty file using the habitat's virtual workspace path", async () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    mkdirSync(manager.get('H-001').workspace, { recursive: true });
+    const agent = new FrontierAgent({ root, manager, chat: { provider: 'test', model: 'test',
+      completeMessages: async () => ({ content: JSON.stringify({ thought: 'Create an empty file.', action: 'file.write', args: { path: '/workspace/empty.txt', content: '' } }),
+        promptHash: 'a'.repeat(64), outputHash: 'b'.repeat(64), inputTokens: 1, outputTokens: 1, latencyMs: 1 }) } });
+    const project = agent.createProject({ id: 'P-EMPTY', inhabitantId: 'I-001', habitatId: 'H-001' });
+    const result = await agent.step(project);
+    expect(result.steps[0].result).toMatchObject({ ok: true, path: 'empty.txt', bytes: 0 });
+    expect(readFileSync(resolve(manager.get('H-001').workspace, 'empty.txt'), 'utf8')).toBe('');
+  });
+
+  it("publishes a workspace file when a model adds whitespace to a path key", async () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    mkdirSync(manager.get('H-001').workspace, { recursive: true });
+    const artifacts = new ArtifactRegistry({ manager });
+    const replies = [
+      { thought: 'Write a file.', action: 'file.write', args: { path: '/workspace/note.txt', content: 'test content' } },
+      { thought: 'Register the file.', action: 'artifact.publish', args: { name: 'note', 'path ': '/workspace/note.txt' } },
+    ];
+    let index = 0;
+    const agent = new FrontierAgent({ root, manager, artifacts, chat: { provider: 'fixture', model: 'fixture',
+      completeMessages: async () => ({ content: JSON.stringify(replies[index++]), promptHash: 'a'.repeat(64), outputHash: 'b'.repeat(64), inputTokens: 1, outputTokens: 1, latencyMs: 1 }) } });
+    const project = agent.createProject({ id: 'P-ART', inhabitantId: 'I-001', habitatId: 'H-001' });
+    await agent.step(project); await agent.step(project);
+    expect(project.steps[1].result.ok).toBe(true);
+    expect(artifacts.list()[0].status).toBe('unvalidated');
+    expect(artifacts.verify(artifacts.list()[0].id).ok).toBe(true);
+  });
   it("executes bounded actions and records causal evidence", async () => {
     const root = temporaryRoot();
     const responses = [

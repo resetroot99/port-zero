@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, resolve } from "node:path";
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve, sep } from "node:path";
 import type { HabitatManager } from "./habitat";
 
 export const ARTIFACT_PROTOCOL = "portzero.frontier-artifact/1";
@@ -162,7 +162,13 @@ export class ArtifactRegistry {
     const name = validateName(input.name);
     const sourcePath = safeRelativePath(input.sourcePath);
     const absolute = resolve(habitat.workspace, sourcePath);
-    if (!absolute.startsWith(resolve(habitat.workspace))) throw new Error("Artifact source escapes the habitat workspace.");
+    const workspace = resolve(habitat.workspace);
+    if (!absolute.startsWith(workspace + sep)) throw new Error("Artifact source escapes the habitat workspace.");
+    let current = workspace;
+    for (const part of ['', ...sourcePath.split('/').filter(Boolean)]) {
+      if (part) current = resolve(current, part);
+      if (lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error("Symbolic links are not allowed in artifact sources.");
+    }
     if (!existsSync(absolute) || !statSync(absolute).isFile()) throw new Error(`Artifact source ${sourcePath} is not a regular file.`);
     const hash = sha256File(absolute);
     const id = artifactId(hash);

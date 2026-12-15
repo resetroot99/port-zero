@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -100,5 +100,13 @@ describe("frontier artifact registry", () => {
     await expect(
       registry.publish({ habitatId: "I-001", inhabitantId: "I-001", name: "bad-tool", sourcePath: "../secret" }),
     ).rejects.toThrow(/relative/);
+  });
+
+  it("refuses symbolic links in artifact sources", async () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    const outside = resolve(root, 'outside.txt'); writeFileSync(outside, 'private');
+    symlinkSync(outside, resolve(manager.get('I-001').workspace, 'link.txt'));
+    await expect(new ArtifactRegistry({ manager }).publish({ habitatId: 'I-001', inhabitantId: 'I-001', name: 'linked', sourcePath: 'link.txt' })).rejects.toThrow(/Symbolic/);
   });
 });
