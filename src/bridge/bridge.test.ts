@@ -11,6 +11,7 @@ import type { PublicProject } from "../continuum/types";
 import { signRequest } from "./auth";
 import { SrpBridge } from "./server";
 import { createSrpClient } from "../../integration/infinity/spikes/infinity-authority/srp-client.mjs";
+import { createPortZeroSrp } from "../../integration/infinity/spikes/infinity-authority/port-zero-srp.mjs";
 
 const roots: string[] = [];
 const bridges: SrpBridge[] = [];
@@ -137,6 +138,26 @@ function messageBody(idempotencyKey = "first-contact-message-0001"): Record<stri
 }
 
 describe("INFINITY SRP transport", () => {
+  it("persists Covenant-scoped messages and replies across adapter restart", async () => {
+    const store = makeStore();
+    const server = await bridge(await plane(store));
+    const root = mkdtempSync(resolve(tmpdir(), "infinity-srp-cache-")); roots.push(root);
+    const covenantId = "12345678-1234-1234-1234-123456789abc";
+    const config = { url: `http://127.0.0.1:${server.address.port}`, keyId: KEY_ID, secret: SECRET,
+      covenantId, humanId: "test-human", humanName: "Test Human", inhabitantId: "I-001", cachePath: resolve(root, "cache.sqlite") };
+    let adapter = createPortZeroSrp(config);
+    const input = { requestId: "abcdefab-cdef-abcd-efab-cdefabcdefab", text: "Hello" };
+    await expect(adapter.read("00000000-0000-0000-0000-000000000000")).rejects.toMatchObject({ status: 404 });
+    const sent = await adapter.ask(covenantId, input);
+    expect((await adapter.ask(covenantId, input)).id).toBe(sent.id);
+    expect((await adapter.read(covenantId)).messages).toHaveLength(1);
+    store.createReplyToHuman({ fromInhabitantId: "I-001", humanId: "test-human", subject: "Reply", body: "A test reply" });
+    adapter.close();
+    adapter = createPortZeroSrp(config);
+    const result = await adapter.read(covenantId);
+    expect(result.messages.map((message: { body: string }) => message.body)).toEqual(["Hello", "A test reply"]);
+    adapter.close();
+  });
   it("sends signed idempotent messages and reads them through the real bridge", async () => {
     const store = makeStore();
     const control = await plane(store);

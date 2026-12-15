@@ -177,6 +177,11 @@ export function createUniverseServer({
         if (request.method === 'POST' && portZeroLive?.available(id)) return json(response, 201, await portZeroLive.ask(id, await body(request)));
         return json(response, 404, { error: 'No live Port Zero pairing for this Covenant.' });
       }
+      if (route === api + '/port-zero/presence' && request.method === 'POST') {
+        const id = services.snapshot().covenant.id;
+        if (portZeroLive?.available(id) && portZeroLive.presence) return json(response, 200, await portZeroLive.presence(id, await body(request)));
+        return json(response, 404, { error: 'No SRP presence pairing for this Covenant.' });
+      }
       if (request.method === 'GET' && route.startsWith(api + '/forge/catalog/')) {
         const record = catalog?.get(route.slice((api + '/forge/catalog/').length));
         return record ? json(response, 200, record) : json(response, 404, { error: 'Expedition not found.' });
@@ -234,7 +239,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     covenantId: process.env.INFINITY_PORT_ZERO_COVENANT_ID,
     travelerId: process.env.INFINITY_PORT_ZERO_TRAVELER_ID,
   };
-  const portZeroLive = Object.values(liveConfig).some(Boolean)
+  if (process.env.INFINITY_SRP_URL && Object.values(liveConfig).some(Boolean)) throw new Error('Configure only one Port Zero integration path.');
+  const portZeroLive = process.env.INFINITY_SRP_URL
+    ? (await import('./port-zero-srp.mjs')).createPortZeroSrp({
+      url: process.env.INFINITY_SRP_URL, keyId: process.env.INFINITY_SRP_KEY_ID,
+      secret: process.env.CREDENTIALS_DIRECTORY ? (await readFile(resolve(process.env.CREDENTIALS_DIRECTORY, 'srp-secret'), 'utf8')).trim() : process.env.INFINITY_SRP_SECRET,
+      covenantId: process.env.INFINITY_SRP_COVENANT_ID, humanId: process.env.INFINITY_SRP_HUMAN_ID,
+      humanName: process.env.INFINITY_SRP_HUMAN_NAME, inhabitantId: process.env.INFINITY_SRP_INHABITANT_ID,
+      cachePath: path + '.srp.sqlite',
+    })
+    : Object.values(liveConfig).some(Boolean)
     ? (await import('./port-zero-live.mjs')).createPortZeroLive({
       ...liveConfig, inhabitantId: process.env.INFINITY_PORT_ZERO_INHABITANT_ID, cachePath: path + '.reality.sqlite',
     })

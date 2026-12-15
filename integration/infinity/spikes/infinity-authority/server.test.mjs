@@ -7,6 +7,22 @@ import { openArchitectCatalog } from './architect-catalog.mjs';
 import { createUniverseServer } from './server.mjs';
 import { openAuthority } from './store.mjs';
 
+test('contact facade requires the paired authenticated Covenant', async t => {
+  const store = openAuthority(':memory:');
+  const make = () => { const covenant = createCovenant(randomUUID(), 'promise'); return store.createAccount(covenant, createJournal(covenant)); };
+  const paired = make(), other = make();
+  const covenantId = paired.snapshot.covenant.id;
+  const portZeroLive = { available: id => id === covenantId, read: async () => ({ status: 'offline', messages: [] }),
+    ask: async (_id, input) => ({ body: input.text }), presence: async () => ({ ok: true }) };
+  const server = createUniverseServer({ store, portZeroLive });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => { await new Promise(resolve => server.close(resolve)); store.close(); });
+  const url = `http://127.0.0.1:${server.address().port}/api/infinity/port-zero/contact`;
+  assert.equal((await fetch(url)).status, 401);
+  assert.equal((await fetch(url, { headers: { Authorization: `Bearer ${other.token}` } })).status, 404);
+  assert.equal((await fetch(url, { headers: { Authorization: `Bearer ${paired.token}` } })).status, 200);
+});
+
 test('Forge HTTP isolates a preview, requires the assigned editor and persists an approved digest', async t => {
   const store = openAuthority(':memory:');
   const catalog = openArchitectCatalog();
