@@ -395,16 +395,27 @@ function initialUserPrompt(project: { inhabitantId: string }, knowledgeDigest?: 
 }
 
 function actionSchema(): Record<string, unknown> {
-  return {
-    type: "object",
-    additionalProperties: false,
-    required: ["thought", "action", "args"],
+  const strings = ["command", "url", "path", "content", "area", "objective", "status", "text", "summary", "name", "language", "testCommand", "description", "entrypoint", "network", "filesystem", "all", "id", "to", "subject", "body", "thread", "unread", "humanId", "humanName", "kind", "title", "limitation", "purpose", "implementation", "estimatedCost", "healthPath"];
+  const numbers = ["timeoutMs", "testTimeoutMs", "port", "limit"];
+  const arrays = ["dependencies", "lineage", "permissions", "risks", "research"];
+  const properties = Object.fromEntries([
+        ...strings.map((key) => [key, { type: "string" }]),
+        ...numbers.map((key) => [key, { type: "number" }]),
+        ...arrays.map((key) => [key, { type: "array", items: { type: "string" } }]),
+      ]);
+  const variant = (actions: readonly string[], args: Record<string, unknown>, required: string[] = []) => ({
+    type: "object", additionalProperties: false, required: ["thought", "action", "args"],
     properties: {
       thought: { type: "string", minLength: 1, maxLength: 1_000 },
-      action: { type: "string", enum: [...FRONTIER_ACTIONS] },
-      args: { type: "object", properties: { command: { type: "string" }, timeoutMs: { type: "number" }, url: { type: "string" }, path: { type: "string" }, content: { type: "string" }, area: { type: "string" }, objective: { type: "string" }, status: { type: "string" }, text: { type: "string" }, summary: { type: "string" }, name: { type: "string" }, language: { type: "string" }, testCommand: { type: "string" } }, additionalProperties: true },
+      action: { type: "string", enum: actions },
+      args: { type: "object", properties: args, required, additionalProperties: false },
     },
-  };
+  });
+  const artifactKeys = ["name", "path", "description", "entrypoint", "language", "dependencies", "lineage", "testCommand", "testTimeoutMs", "network", "filesystem"];
+  return { anyOf: [
+    variant(["artifact.publish"], Object.fromEntries(artifactKeys.map((key) => [key, properties[key]])), ["name", "path"]),
+    variant(FRONTIER_ACTIONS.filter((action) => action !== "artifact.publish"), properties),
+  ] };
 }
 
 /**

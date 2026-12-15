@@ -148,4 +148,19 @@ describe("frontier artifact registry", () => {
     const artifact = await new ArtifactRegistry({ manager }).publish({ habitatId: "I-001", inhabitantId: "I-001", name: "tool", sourcePath: "tool.sh", testCommand: "true" });
     expect(artifact.status).toBe("failed");
   });
+
+  it("checks shell syntax before running an author-supplied test", async () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    writeFileSync(resolve(manager.get("I-001").workspace, "bad'file.sh"), "if )\n");
+    const commands: string[] = [];
+    manager.exec = async (_id, command) => {
+      commands.push(command);
+      return { command, exitCode: 2, stdout: "", stderr: "syntax error", durationMs: 1, timedOut: false, truncated: false };
+    };
+    const artifact = await new ArtifactRegistry({ manager }).publish({ habitatId: "I-001", inhabitantId: "I-001", name: "bad-tool", sourcePath: "bad'file.sh", testCommand: "true" });
+    expect(artifact.status).toBe("failed");
+    expect(commands).toEqual(["sh -n '/workspace/bad'\\''file.sh'"]);
+    expect(artifact.tests[0].output).toContain("syntax error");
+  });
 });

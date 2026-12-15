@@ -193,18 +193,24 @@ export class ArtifactRegistry {
     if (sha256File(stored) !== hash) throw new Error('Artifact source changed while it was copied.');
     const tests: ArtifactTest[] = [];
     if (input.testCommand?.trim()) {
-      const result = await this.manager.exec(input.habitatId, input.testCommand, {
-        timeoutMs: Math.min(Math.max(input.testTimeoutMs ?? 60_000, 1_000), 180_000),
-      });
-      const stable = lstatSync(absolute, { throwIfNoEntry: false })?.isFile() === true && sha256File(absolute) === hash && sha256File(stored) === hash;
-      tests.push({
-        command: input.testCommand,
-        exitCode: result.exitCode,
-        passed: result.exitCode === 0 && !result.timedOut && !result.truncated && stable,
-        output: `${result.stdout}${result.stderr}${stable ? '' : '\nSource changed during testing.'}${result.timedOut ? '\nTest timed out.' : ''}${result.truncated ? '\nTest output was truncated.' : ''}`.slice(0, 4_000),
-        ranAt: new Date().toISOString(),
-        durationMs: result.durationMs,
-      });
+      const commands = /\.sh$/i.test(sourcePath) || /^(sh|shell)$/i.test(input.language ?? "")
+        ? [`sh -n '${(`/workspace/${sourcePath}`).replaceAll("'", "'\\''")}'`, input.testCommand]
+        : [input.testCommand];
+      for (const command of commands) {
+        const result = await this.manager.exec(input.habitatId, command, {
+          timeoutMs: Math.min(Math.max(input.testTimeoutMs ?? 60_000, 1_000), 180_000),
+        });
+        const stable = lstatSync(absolute, { throwIfNoEntry: false })?.isFile() === true && sha256File(absolute) === hash && sha256File(stored) === hash;
+        tests.push({
+          command,
+          exitCode: result.exitCode,
+          passed: result.exitCode === 0 && !result.timedOut && !result.truncated && stable,
+          output: `${result.stdout}${result.stderr}${stable ? '' : '\nSource changed during testing.'}${result.timedOut ? '\nTest timed out.' : ''}${result.truncated ? '\nTest output was truncated.' : ''}`.slice(0, 4_000),
+          ranAt: new Date().toISOString(),
+          durationMs: result.durationMs,
+        });
+        if (!tests.at(-1)?.passed) break;
+      }
     }
     const now = new Date().toISOString();
     const artifact: FrontierArtifact = {

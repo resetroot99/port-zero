@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import Ajv from "ajv";
 import { FrontierAgent, habitatRelativePath, normalizeActionArgs, safeHabitatPath, type FrontierContinuumTools } from "./agent";
 import { ArtifactRegistry } from "./artifacts";
 import type { HabitatManager } from "./habitat";
@@ -42,6 +43,18 @@ function fakeManager(root: string): HabitatManager {
 }
 
 describe("frontier agent", () => {
+  it("requires an explicit name and path for model-generated artifact registrations", async () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    let schema: Record<string, unknown> | undefined;
+    const agent = new FrontierAgent({ root, manager, chat: { provider: 'test', model: 'test',
+      completeMessages: async (request) => { schema = request.schema; return { content: JSON.stringify({ thought: 'Observe.', action: 'world.observe', args: {} }), promptHash: 'a', outputHash: 'b', inputTokens: 1, outputTokens: 1, latencyMs: 1 }; } } });
+    await agent.step(agent.createProject({ id: 'P-SCHEMA', inhabitantId: 'I-001', habitatId: 'H-001' }));
+    const validate = new Ajv().compile(schema!);
+    expect(validate({ thought: 'Publish.', action: 'artifact.publish', args: { name: 'tool' } })).toBe(false);
+    expect(validate({ thought: 'Publish.', action: 'artifact.publish', args: { name: 'tool', path: 'tool.sh', testCommand: 'sh tool.sh' } })).toBe(true);
+    expect(validate({ thought: 'Inspect.', action: 'terminal.run', args: { command: 'pwd' } })).toBe(true);
+  });
   it("describes an offline habitat without advertising a nonexistent gateway", () => {
     const root = temporaryRoot();
     const manager = fakeManager(root);
