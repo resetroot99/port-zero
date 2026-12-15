@@ -12,6 +12,8 @@ The INFINITY client currently calls the private `/api/integration/infinity/v1` r
 
 The separately implemented SRP path signs `/srp/v1/*` requests using HMAC, timestamp and nonce. The bridge authenticates to the Continuum with a separate service token. It has human messages, presence and digest cursors with idempotency. These are distinct endpoint contracts: the present INFINITY client does not sign SRP requests, and the SRP bridge does not implement the relay endpoint. Running both does not establish an integrated authentication chain.
 
+An independent INFINITY-side SRP transport now signs requests and has passed isolated tests against the real bridge and disposable Continuum for presence, message replay and digest reads. It is not yet wired to the Covenant-authenticated game facade, durable cursors or a reply workflow; it does not replace the existing relay. Test results do not establish live first contact.
+
 ## Reconciliation gate
 
 Before choosing a single supported first-contact path, implement and test an explicit adapter or migrate the INFINITY client. Preserve Covenant authorization, participant identity, duplicate suppression, causal cursor validation, scoped visibility, private credentials and truthful stale/offline status. Specify how relay `message.sent` and SRP `human.message_received` retain their original semantics. Ensure replies include model provenance and preserve first-contact checker compatibility. Presence and project/artifact evidence must come from the authoritative source, not inferred from a client cache.

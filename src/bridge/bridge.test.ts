@@ -10,6 +10,7 @@ import { ContinuumSupervisor } from "../continuum/supervisor";
 import type { PublicProject } from "../continuum/types";
 import { signRequest } from "./auth";
 import { SrpBridge } from "./server";
+import { createSrpClient } from "../../integration/infinity/spikes/infinity-authority/srp-client.mjs";
 
 const roots: string[] = [];
 const bridges: SrpBridge[] = [];
@@ -134,6 +135,26 @@ function messageBody(idempotencyKey = "first-contact-message-0001"): Record<stri
     body: "I am entering from INFINITY. What are you working on?",
   };
 }
+
+describe("INFINITY SRP transport", () => {
+  it("sends signed idempotent messages and reads them through the real bridge", async () => {
+    const store = makeStore();
+    const control = await plane(store);
+    const server = await bridge(control);
+    const client = createSrpClient({ url: `http://127.0.0.1:${server.address.port}`, keyId: KEY_ID, secret: SECRET });
+    const presence = { human: { id: "human-001", name: "Amina Yusuf" }, state: "entered", idempotencyKey: "infinity-test-presence-0001" };
+    await client.presence(presence);
+    expect((await client.presence(presence)).replayed).toBe(true);
+    const first = await client.message(messageBody("infinity-isolated-message-0001"));
+    const second = await client.message(messageBody("infinity-isolated-message-0001"));
+    expect(first.message.id).toBe(second.message.id);
+    expect(second.replayed || second.duplicate).toBe(true);
+    const digest = await client.digest({ humanId: "human-001" });
+    expect(digest.messages).toHaveLength(1);
+    expect(digest.messages[0].id).toBe(first.message.id);
+    expect(digest.events.some((event: { type: string }) => event.type === "human.entered")).toBe(true);
+  });
+});
 
 function fakeAgent() {
   let project: FrontierProject | undefined;
