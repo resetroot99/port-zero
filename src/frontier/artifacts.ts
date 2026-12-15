@@ -106,9 +106,19 @@ function artifactId(hash: string): string {
   return `art-${hash.slice(0, 12)}`;
 }
 
+function safeEntrypoint(value: string): string {
+  const name = value.trim();
+  if (!name || name === '.' || name === '..' || name.includes('/') || name.includes('\\') || name.includes('\0')) {
+    throw new Error('Artifact entrypoint must be a single file name.');
+  }
+  return name;
+}
+
 /**
  * A durable registry for executable technology. Publishing records source,
- * tests, permissions, lineage, and adoption. Adoption installs a verified copy
+ * tests, permissions, lineage, and adoption. A validated status records the
+ * author's test result and source integrity, not independent quality or safety
+ * review. Adoption installs a verified copy
  * into the shared exchange area so another habitat can inspect and reuse it.
  * The registry never executes an artifact on behalf of an inhabitant; tests are
  * explicit commands run inside the owning habitat.
@@ -170,23 +180,28 @@ export class ArtifactRegistry {
       if (lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error("Symbolic links are not allowed in artifact sources.");
     }
     if (!existsSync(absolute) || !statSync(absolute).isFile()) throw new Error(`Artifact source ${sourcePath} is not a regular file.`);
+    if (statSync(absolute).size === 0) throw new Error('Artifact source must not be empty.');
+    const entrypoint = safeEntrypoint(input.entrypoint?.trim() || basename(sourcePath));
+    if (input.permissions?.network && !['none', 'gateway', 'public-read'].includes(input.permissions.network)) throw new Error('Unsupported artifact network permission.');
+    if (input.permissions?.filesystem && !['workspace', 'shared'].includes(input.permissions.filesystem)) throw new Error('Unsupported artifact filesystem permission.');
     const hash = sha256File(absolute);
     const id = artifactId(hash);
     const directory = resolve(this.directory, id);
     mkdirSync(directory, { recursive: true });
     const stored = this.sourcePath(id);
     copyFileSync(absolute, stored);
-    const entrypoint = input.entrypoint?.trim() || basename(sourcePath);
+    if (sha256File(stored) !== hash) throw new Error('Artifact source changed while it was copied.');
     const tests: ArtifactTest[] = [];
     if (input.testCommand?.trim()) {
       const result = await this.manager.exec(input.habitatId, input.testCommand, {
         timeoutMs: Math.min(Math.max(input.testTimeoutMs ?? 60_000, 1_000), 180_000),
       });
+      const stable = lstatSync(absolute, { throwIfNoEntry: false })?.isFile() === true && sha256File(absolute) === hash && sha256File(stored) === hash;
       tests.push({
         command: input.testCommand,
         exitCode: result.exitCode,
-        passed: result.exitCode === 0,
-        output: `${result.stdout}${result.stderr}`.slice(0, 4_000),
+        passed: result.exitCode === 0 && !result.timedOut && !result.truncated && stable,
+        output: `${result.stdout}${result.stderr}${stable ? '' : '\nSource changed during testing.'}${result.timedOut ? '\nTest timed out.' : ''}${result.truncated ? '\nTest output was truncated.' : ''}`.slice(0, 4_000),
         ranAt: new Date().toISOString(),
         durationMs: result.durationMs,
       });
@@ -233,7 +248,7 @@ export class ArtifactRegistry {
     if (!verification.ok) throw new Error(`Artifact ${id} failed its source-hash verification.`);
     const habitat = this.manager.get(habitatId);
     if (habitat.status !== "ready") throw new Error(`Habitat ${habitatId} is not ready.`);
-    const target = resolve(habitat.shared, "artifacts", id, artifact.entrypoint);
+    const target = resolve(habitat.shared, "artifacts", id, safeEntrypoint(artifact.entrypoint));
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(this.sourcePath(id), target);
     const existing = artifact.adoptions.find((adoption) => adoption.habitatId === habitatId);

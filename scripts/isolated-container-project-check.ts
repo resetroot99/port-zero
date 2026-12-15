@@ -50,7 +50,7 @@ const artifacts = new ArtifactRegistry({ manager });
 let supervisor: ContinuumSupervisor;
 const agent = new FrontierAgent({ manager, artifacts, chat: gateway.forInhabitant('TEST-001'), maxSteps: 15, maxModelCalls: 15,
   continuum: new ContinuumTools({ store, world: () => supervisor.world() }),
-  environmentContext: 'This is a disposable test environment, not the normal habitat. Terminal commands run as an unprivileged user in a network-disabled Alpine container with BusyBox shell only; /workspace is read-only to commands. To create or edit files, use file.write with args.path and args.content, not shell redirection. Browser and service managers are unavailable. Choose your own small useful objective, not a prescribed invention. Test honestly and register any created file with artifact.publish.' });
+  environmentContext: 'This is a disposable offline test environment, not the normal habitat. Choose and independently build one small useful offline artifact; choose its purpose yourself. Do not investigate network access: it is disabled and cannot be enabled. Terminal commands run as an unprivileged user in an Alpine container with BusyBox shell only; /workspace is read-only to commands. Create or edit files with file.write using args.path and args.content, not shell redirection. Browser and service managers are unavailable. Test the file honestly and register it with artifact.publish, specifying the file path and a meaningful testCommand.' });
 supervisor = new ContinuumSupervisor({ store, agentFor: () => agent, maxConcurrent: 1, budgetCheckTokens: 2000 });
 for (let i = 0; i < 15; i++) await supervisor.tick();
 const project = agent.listProjects()[0];

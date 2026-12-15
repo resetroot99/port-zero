@@ -109,4 +109,43 @@ describe("frontier artifact registry", () => {
     symlinkSync(outside, resolve(manager.get('I-001').workspace, 'link.txt'));
     await expect(new ArtifactRegistry({ manager }).publish({ habitatId: 'I-001', inhabitantId: 'I-001', name: 'linked', sourcePath: 'link.txt' })).rejects.toThrow(/Symbolic/);
   });
+
+  it("rejects unsafe entrypoints, including in existing metadata", async () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    writeFileSync(resolve(manager.get("I-001").workspace, "tool.sh"), "echo ok\n");
+    const registry = new ArtifactRegistry({ manager });
+    const input = { habitatId: "I-001", inhabitantId: "I-001", name: "tool", sourcePath: "tool.sh" };
+    await expect(registry.publish({ ...input, entrypoint: "../../escape" })).rejects.toThrow(/entrypoint/);
+    const artifact = await registry.publish(input);
+    const metadata = resolve(registry.directory, artifact.id, "artifact.json");
+    const record = JSON.parse(readFileSync(metadata, "utf8"));
+    record.entrypoint = "../../escape";
+    writeFileSync(metadata, JSON.stringify(record));
+    expect(() => registry.adopt(artifact.id, "I-002", "I-002")).toThrow(/entrypoint/);
+  });
+
+  it("does not validate source changed during a successful test", async () => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    const source = resolve(manager.get("I-001").workspace, "tool.sh");
+    writeFileSync(source, "echo original\n");
+    const exec = manager.exec.bind(manager);
+    manager.exec = async (...args) => { writeFileSync(source, "echo altered\n"); return exec(...args); };
+    const registry = new ArtifactRegistry({ manager });
+    const artifact = await registry.publish({ habitatId: "I-001", inhabitantId: "I-001", name: "tool", sourcePath: "tool.sh", testCommand: "true" });
+    expect(artifact.status).toBe("failed");
+    expect(artifact.tests[0].output).toContain("Source changed");
+    expect(registry.verify(artifact.id).ok).toBe(true);
+  });
+
+  it.each(["timedOut", "truncated"] as const)("rejects a nominally successful but %s test", async (flag) => {
+    const root = temporaryRoot();
+    const manager = fakeManager(root);
+    writeFileSync(resolve(manager.get("I-001").workspace, "tool.sh"), "echo ok\n");
+    const exec = manager.exec.bind(manager);
+    manager.exec = async (...args) => ({ ...await exec(...args), [flag]: true });
+    const artifact = await new ArtifactRegistry({ manager }).publish({ habitatId: "I-001", inhabitantId: "I-001", name: "tool", sourcePath: "tool.sh", testCommand: "true" });
+    expect(artifact.status).toBe("failed");
+  });
 });
